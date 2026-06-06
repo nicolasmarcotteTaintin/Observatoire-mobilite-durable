@@ -713,7 +713,8 @@ h4 {
   background: #fff;
 }
 
-#seasonalRollingChart {
+#seasonalRollingChart,
+#aveloSeasonalRollingChart {
   width: 100%;
   min-width: 720px;
   height: auto;
@@ -733,7 +734,8 @@ h4 {
   font-weight: 900;
 }
 
-#seasonalChartCaption {
+#seasonalChartCaption,
+#aveloSeasonalChartCaption {
   padding: 12px 14px 14px;
   color: var(--muted);
   font-size: 13px;

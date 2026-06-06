@@ -515,12 +515,21 @@
       bars.append(item);
     });
 
-    const seasonalFilters = $("#seasonalYearFilters");
-    const seasonalSvg = $("#seasonalRollingChart");
-    const seasonalCaption = $("#seasonalChartCaption");
-    const seasonalRows = [...(data.seasonalRolling || [])].sort((a, b) => a.year - b.year);
-    const selectedSeasonalYears = new Set(seasonalRows.map((row) => row.year));
-    if (seasonalFilters && seasonalSvg && seasonalRows.length) {
+    function initRollingAverageChart({
+      filters,
+      svg,
+      caption,
+      sourceRows,
+      chartTitle,
+      chartDesc,
+      captionLabel,
+      emptyLabel,
+    }) {
+      const seasonalRows = [...(sourceRows || [])].sort((a, b) => a.year - b.year);
+      if (!filters || !svg || !caption || !seasonalRows.length) {
+        return;
+      }
+      const selectedSeasonalYears = new Set(seasonalRows.map((row) => row.year));
       const monthTicks = [
         [1, "Jan"],
         [32, "Fév"],
@@ -538,17 +547,24 @@
 
       function renderSeasonalRolling() {
         const visibleRows = seasonalRows.filter((row) => selectedSeasonalYears.has(row.year));
-        seasonalSvg.replaceChildren();
+        svg.replaceChildren();
 
+        const labelledBy = (svg.getAttribute("aria-labelledby") || "")
+          .split(/\s+/)
+          .filter(Boolean);
         const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-        title.id = "seasonalRollingTitle";
-        title.textContent = "Comparaison des moyennes glissantes sur 15 jours";
+        if (labelledBy[0]) {
+          title.id = labelledBy[0];
+        }
+        title.textContent = chartTitle;
         const desc = document.createElementNS("http://www.w3.org/2000/svg", "desc");
-        desc.id = "seasonalRollingDesc";
+        if (labelledBy[1]) {
+          desc.id = labelledBy[1];
+        }
         desc.textContent = visibleRows.length
-          ? `Années affichées: ${visibleRows.map((row) => row.year).join(", ")}.`
+          ? `Séries affichées: ${visibleRows.map((row) => row.label || row.year).join(", ")}. ${chartDesc}`
           : "Aucune année affichée.";
-        seasonalSvg.append(title, desc);
+        svg.append(title, desc);
 
         const width = 900;
         const height = 430;
@@ -575,7 +591,7 @@
           label.setAttribute("y", String(yPos + 4));
           label.setAttribute("class", "annual-axis-label annual-axis-label-y");
           label.textContent = formatTrips(value);
-          seasonalSvg.append(grid, label);
+          svg.append(grid, label);
         });
 
         monthTicks.forEach(([day, labelText]) => {
@@ -591,7 +607,7 @@
           label.setAttribute("y", String(height - margin.bottom + 28));
           label.setAttribute("class", "annual-axis-label annual-axis-label-x");
           label.textContent = labelText;
-          seasonalSvg.append(tick, label);
+          svg.append(tick, label);
         });
 
         const axisX = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -606,16 +622,16 @@
         axisY.setAttribute("y1", String(margin.top));
         axisY.setAttribute("y2", String(height - margin.bottom));
         axisY.setAttribute("class", "annual-axis-line");
-        seasonalSvg.append(axisX, axisY);
+        svg.append(axisX, axisY);
 
         if (!visibleRows.length) {
           const empty = document.createElementNS("http://www.w3.org/2000/svg", "text");
           empty.setAttribute("x", String(width / 2));
           empty.setAttribute("y", String(height / 2));
           empty.setAttribute("class", "annual-empty");
-          empty.textContent = "Coche au moins une année";
-          seasonalSvg.append(empty);
-          seasonalCaption.textContent = "Aucune année sélectionnée.";
+          empty.textContent = emptyLabel;
+          svg.append(empty);
+          caption.textContent = "Aucune année sélectionnée.";
           return;
         }
 
@@ -630,7 +646,7 @@
           );
           path.setAttribute("class", "seasonal-line");
           path.setAttribute("style", `--line-color: ${color}`);
-          seasonalSvg.append(path);
+          svg.append(path);
 
           const lastPoint = row.points[row.points.length - 1];
           const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -638,10 +654,10 @@
           label.setAttribute("y", String(y(lastPoint.rollingAvg) + 4));
           label.setAttribute("class", "seasonal-line-label");
           label.setAttribute("style", `--line-color: ${color}`);
-          label.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
-          seasonalSvg.append(label);
+          label.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
+          svg.append(label);
         });
-        seasonalCaption.textContent = `Moyenne glissante 15 jours: ${visibleRows.map((row) => row.year).join(", ")}.`;
+        caption.textContent = `${captionLabel}: ${visibleRows.map((row) => row.label || row.year).join(", ")}.`;
       }
 
       seasonalRows.forEach((row, index) => {
@@ -663,12 +679,34 @@
         swatch.className = "year-filter-swatch";
         swatch.style.background = colors[index % colors.length];
         const text = document.createElement("span");
-        text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
+        text.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
         label.append(checkbox, swatch, text);
-        seasonalFilters.append(label);
+        filters.append(label);
       });
       renderSeasonalRolling();
     }
+
+    initRollingAverageChart({
+      filters: $("#seasonalYearFilters"),
+      svg: $("#seasonalRollingChart"),
+      caption: $("#seasonalChartCaption"),
+      sourceRows: data.seasonalRolling,
+      chartTitle: "Comparaison des moyennes glissantes sur 15 jours",
+      chartDesc: "Moyenne mobile de 15 jours des trajets BIXI.",
+      captionLabel: "Moyenne glissante 15 jours",
+      emptyLabel: "Coche au moins une année",
+    });
+
+    initRollingAverageChart({
+      filters: $("#aveloSeasonalYearFilters"),
+      svg: $("#aveloSeasonalRollingChart"),
+      caption: $("#aveloSeasonalChartCaption"),
+      sourceRows: data.aveloSeasonalRolling,
+      chartTitle: "àVélo - moyenne glissante sur 15 jours",
+      chartDesc: "Série saisonnière calibrée à partir des scénarios àVélo.",
+      captionLabel: "Moyenne glissante 15 jours àVélo",
+      emptyLabel: "Coche la série àVélo",
+    });
   }
 
   function initCoverage() {
