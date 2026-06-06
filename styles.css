@@ -662,11 +662,24 @@ h4 {
   background: #fff;
 }
 
-#annualChart {
+#seasonalRollingChart {
   width: 100%;
   min-width: 720px;
   height: auto;
-  border-radius: 6px;
+}
+
+.seasonal-line {
+  fill: none;
+  stroke: var(--line-color);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seasonal-line-label {
+  fill: var(--line-color);
+  font-size: 13px;
+  font-weight: 900;
 }
 
 #seasonalChartCaption {

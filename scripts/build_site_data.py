@@ -9,6 +9,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,8 @@ SENIOR_SAFETY = SAAQ_ROOT / "data" / "processed" / "senior_safety"
 OUTPUT = ROOT / "data" / "site-data.js"
 
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
+ROLLING_WINDOW_DAYS = 15
+LOCAL_TIMEZONE = ZoneInfo("America/Toronto")
 EXCLUDED_LANDMARK_NAMES = {"Jardin Jeanne-d'Arc"}
 PUBLISHED_ANNUAL_TRIPS = [
     {
@@ -113,6 +116,70 @@ def count_csv_trips(path: Path) -> int:
         while chunk := handle.read(1024 * 1024):
             line_count += chunk.count(b"\n")
     return max(0, line_count - 1)
+
+
+def load_rolling_averages() -> list[dict]:
+    series = []
+    for year in CSV_YEARS:
+        path = BIXI_ROOT / f"data/DonneesOuvertes{year}.csv"
+        counts_by_date = {}
+        with path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            for row in reader:
+                value = row.get("STARTTIMEMS")
+                if not value:
+                    continue
+                try:
+                    timestamp_ms = int(float(value))
+                except ValueError:
+                    continue
+                local_dt = datetime.fromtimestamp(
+                    timestamp_ms / 1000,
+                    timezone.utc,
+                ).astimezone(LOCAL_TIMEZONE)
+                if local_dt.year != year:
+                    continue
+                local_date = local_dt.date()
+                counts_by_date[local_date] = counts_by_date.get(local_date, 0) + 1
+
+        if not counts_by_date:
+            continue
+
+        start_date = datetime(year, 1, 1).date()
+        last_date = min(max(counts_by_date), datetime(year, 12, 31).date())
+        days = (last_date - start_date).days + 1
+        daily_counts = [
+            counts_by_date.get(
+                datetime.fromordinal(start_date.toordinal() + offset).date(),
+                0,
+            )
+            for offset in range(days)
+        ]
+        points = []
+        for index, trips in enumerate(daily_counts):
+            window = daily_counts[max(0, index - ROLLING_WINDOW_DAYS + 1) : index + 1]
+            rolling = sum(window) / len(window)
+            date = datetime.fromordinal(start_date.toordinal() + index).date()
+            points.append(
+                {
+                    "day": index + 1,
+                    "date": date.isoformat(),
+                    "trips": trips,
+                    "rollingAvg": round(rolling, 1),
+                }
+            )
+
+        series.append(
+            {
+                "year": year,
+                "label": f"{year}",
+                "partial": last_date.month != 12 or last_date.day != 31,
+                "lastDate": last_date.isoformat(),
+                "windowDays": ROLLING_WINDOW_DAYS,
+                "points": points,
+            }
+        )
+    return series
 
 
 def load_coverage() -> list[dict]:
@@ -419,6 +486,7 @@ def main() -> None:
     coverage = load_coverage()
     stations, station_summary = load_stations()
     longueuil_stations = load_longueuil_stations()
+    seasonal_rolling = load_rolling_averages()
 
     animations = []
     for spec in ANIMATIONS:
@@ -426,31 +494,11 @@ def main() -> None:
         animation.update(parse_animation(spec["js_source"]))
         animations.append(animation)
 
-    charts = [
-        {
-            "id": "2022-2026",
-            "label": "2022-2026",
-            "src": "assets/annual/moyenne-15-jours-2022-2026.png",
-            "caption": "Moyenne mobile sur 15 jours, avec 2025 et 2026.",
-        },
-        {
-            "id": "2022-2024-2026",
-            "label": "Sans 2025",
-            "src": "assets/annual/moyenne-15-jours-2022-2024-2026.png",
-            "caption": "Comparaison historique sans la courbe 2025.",
-        },
-        {
-            "id": "2022-2024",
-            "label": "Archive",
-            "src": "assets/annual/moyenne-15-jours-2022-2024.png",
-            "caption": "Version archive 2022-2024.",
-        },
-    ]
-
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "sourceAttribution": SOURCE_ATTRIBUTION,
         "annualTrips": annual_trips,
+        "seasonalRolling": seasonal_rolling,
         "coverage": coverage,
         "stations": stations,
         "stationSummary": station_summary,
@@ -478,7 +526,6 @@ def main() -> None:
             },
         ],
         "animations": animations,
-        "charts": charts,
         "pedestrians": load_pedestrian_safety(),
     }
 

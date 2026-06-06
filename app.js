@@ -512,37 +512,159 @@
       bars.append(item);
     });
 
-    const chartTabs = $("#chartTabs");
-    const annualChart = $("#annualChart");
+    const seasonalFilters = $("#seasonalYearFilters");
+    const seasonalSvg = $("#seasonalRollingChart");
     const seasonalCaption = $("#seasonalChartCaption");
-    const seasonalCharts = data.charts || [];
-    if (chartTabs && annualChart && seasonalCharts.length) {
-      function setSeasonalChart(chart) {
-        annualChart.src = chart.src;
-        annualChart.alt = chart.caption;
-        setText("seasonalChartCaption", chart.caption);
-        chartTabs.querySelectorAll("button").forEach((button) => {
-          const isActive = button.dataset.chartId === chart.id;
-          button.classList.toggle("is-active", isActive);
-          button.setAttribute("aria-selected", String(isActive));
+    const seasonalRows = [...(data.seasonalRolling || [])].sort((a, b) => a.year - b.year);
+    const selectedSeasonalYears = new Set(seasonalRows.map((row) => row.year));
+    if (seasonalFilters && seasonalSvg && seasonalRows.length) {
+      const monthTicks = [
+        [1, "Jan"],
+        [32, "Fév"],
+        [60, "Mar"],
+        [91, "Avr"],
+        [121, "Mai"],
+        [152, "Juin"],
+        [182, "Juil"],
+        [213, "Août"],
+        [244, "Sept"],
+        [274, "Oct"],
+        [305, "Nov"],
+        [335, "Déc"],
+      ];
+
+      function renderSeasonalRolling() {
+        const visibleRows = seasonalRows.filter((row) => selectedSeasonalYears.has(row.year));
+        seasonalSvg.replaceChildren();
+
+        const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+        title.id = "seasonalRollingTitle";
+        title.textContent = "Comparaison des moyennes glissantes sur 15 jours";
+        const desc = document.createElementNS("http://www.w3.org/2000/svg", "desc");
+        desc.id = "seasonalRollingDesc";
+        desc.textContent = visibleRows.length
+          ? `Années affichées: ${visibleRows.map((row) => row.year).join(", ")}.`
+          : "Aucune année affichée.";
+        seasonalSvg.append(title, desc);
+
+        const width = 900;
+        const height = 430;
+        const margin = { top: 30, right: 30, bottom: 66, left: 82 };
+        const plotWidth = width - margin.left - margin.right;
+        const plotHeight = height - margin.top - margin.bottom;
+        const allValues = seasonalRows.flatMap((row) => row.points.map((point) => point.rollingAvg));
+        const maxRolling = Math.max(...allValues);
+        const yMax = Math.ceil(maxRolling / 10000) * 10000;
+        const x = (day) => margin.left + ((day - 1) / 365) * plotWidth;
+        const y = (value) => margin.top + plotHeight - (value / yMax) * plotHeight;
+
+        [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
+          const value = yMax * ratio;
+          const yPos = y(value);
+          const grid = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          grid.setAttribute("x1", String(margin.left));
+          grid.setAttribute("x2", String(width - margin.right));
+          grid.setAttribute("y1", String(yPos));
+          grid.setAttribute("y2", String(yPos));
+          grid.setAttribute("class", "annual-grid-line");
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("x", String(margin.left - 12));
+          label.setAttribute("y", String(yPos + 4));
+          label.setAttribute("class", "annual-axis-label annual-axis-label-y");
+          label.textContent = formatTrips(value);
+          seasonalSvg.append(grid, label);
         });
+
+        monthTicks.forEach(([day, labelText]) => {
+          const xPos = x(day);
+          const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          tick.setAttribute("x1", String(xPos));
+          tick.setAttribute("x2", String(xPos));
+          tick.setAttribute("y1", String(height - margin.bottom));
+          tick.setAttribute("y2", String(height - margin.bottom + 6));
+          tick.setAttribute("class", "annual-axis-tick");
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("x", String(xPos));
+          label.setAttribute("y", String(height - margin.bottom + 28));
+          label.setAttribute("class", "annual-axis-label annual-axis-label-x");
+          label.textContent = labelText;
+          seasonalSvg.append(tick, label);
+        });
+
+        const axisX = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        axisX.setAttribute("x1", String(margin.left));
+        axisX.setAttribute("x2", String(width - margin.right));
+        axisX.setAttribute("y1", String(height - margin.bottom));
+        axisX.setAttribute("y2", String(height - margin.bottom));
+        axisX.setAttribute("class", "annual-axis-line");
+        const axisY = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        axisY.setAttribute("x1", String(margin.left));
+        axisY.setAttribute("x2", String(margin.left));
+        axisY.setAttribute("y1", String(margin.top));
+        axisY.setAttribute("y2", String(height - margin.bottom));
+        axisY.setAttribute("class", "annual-axis-line");
+        seasonalSvg.append(axisX, axisY);
+
+        if (!visibleRows.length) {
+          const empty = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          empty.setAttribute("x", String(width / 2));
+          empty.setAttribute("y", String(height / 2));
+          empty.setAttribute("class", "annual-empty");
+          empty.textContent = "Coche au moins une année";
+          seasonalSvg.append(empty);
+          seasonalCaption.textContent = "Aucune année sélectionnée.";
+          return;
+        }
+
+        visibleRows.forEach((row) => {
+          const color = colors[seasonalRows.findIndex((item) => item.year === row.year) % colors.length];
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute(
+            "d",
+            row.points
+              .map((point, index) => `${index === 0 ? "M" : "L"} ${x(point.day).toFixed(2)} ${y(point.rollingAvg).toFixed(2)}`)
+              .join(" "),
+          );
+          path.setAttribute("class", "seasonal-line");
+          path.setAttribute("style", `--line-color: ${color}`);
+          seasonalSvg.append(path);
+
+          const lastPoint = row.points[row.points.length - 1];
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("x", String(Math.min(width - margin.right - 6, x(lastPoint.day) + 8)));
+          label.setAttribute("y", String(y(lastPoint.rollingAvg) + 4));
+          label.setAttribute("class", "seasonal-line-label");
+          label.setAttribute("style", `--line-color: ${color}`);
+          label.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
+          seasonalSvg.append(label);
+        });
+        seasonalCaption.textContent = `Moyenne glissante 15 jours: ${visibleRows.map((row) => row.year).join(", ")}.`;
       }
 
-      seasonalCharts.forEach((chart, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = chart.label;
-        button.dataset.chartId = chart.id;
-        button.setAttribute("role", "tab");
-        button.setAttribute("aria-selected", String(index === 0));
-        button.classList.toggle("is-active", index === 0);
-        button.addEventListener("click", () => setSeasonalChart(chart));
-        chartTabs.append(button);
+      seasonalRows.forEach((row, index) => {
+        const label = document.createElement("label");
+        label.className = "year-filter";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.value = String(row.year);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selectedSeasonalYears.add(row.year);
+          } else {
+            selectedSeasonalYears.delete(row.year);
+          }
+          renderSeasonalRolling();
+        });
+        const swatch = document.createElement("span");
+        swatch.className = "year-filter-swatch";
+        swatch.style.background = colors[index % colors.length];
+        const text = document.createElement("span");
+        text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
+        label.append(checkbox, swatch, text);
+        seasonalFilters.append(label);
       });
-      if (seasonalCaption) {
-        seasonalCaption.textContent = seasonalCharts[0].caption;
-      }
-      setSeasonalChart(seasonalCharts[0]);
+      renderSeasonalRolling();
     }
   }
 

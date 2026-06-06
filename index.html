@@ -112,11 +112,14 @@
           </div>
 
           <figure class="chart-panel seasonal-chart-panel">
-            <div id="chartTabs" class="chart-tabs" role="tablist" aria-label="Comparaisons de moyennes mobiles"></div>
+            <div id="seasonalYearFilters" class="chart-tabs" role="group" aria-label="Années affichées dans la moyenne mobile"></div>
             <div class="seasonal-chart-wrap">
-              <img id="annualChart" src="assets/annual/moyenne-15-jours-2022-2026.png" alt="Moyenne mobile sur 15 jours des trajets BIXI par année">
+              <svg id="seasonalRollingChart" viewBox="0 0 900 430" role="img" aria-labelledby="seasonalRollingTitle seasonalRollingDesc">
+                <title id="seasonalRollingTitle">Comparaison des moyennes glissantes sur 15 jours</title>
+                <desc id="seasonalRollingDesc">Moyenne mobile de 15 jours des trajets BIXI selon les années sélectionnées.</desc>
+              </svg>
             </div>
-            <figcaption id="seasonalChartCaption">Moyenne mobile sur 15 jours.</figcaption>
+            <figcaption id="seasonalChartCaption">Moyenne mobile sur 15 jours, années sélectionnées.</figcaption>
           </figure>
         </section>
 
