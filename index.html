@@ -14,9 +14,14 @@
       <span>L'Observatoire de la mobilité durable</span>
     </a>
     <nav class="header-nav" aria-label="Sections">
-      <a href="#tendance">Tendance</a>
-      <a href="#couverture">Couverture</a>
-      <a href="#animations">Animations</a>
+      <details class="nav-menu">
+        <summary>Vélo en libre partage</summary>
+        <div class="nav-submenu">
+          <a href="#velo-montreal">Montréal</a>
+          <a href="#velo-longueuil">Longueuil</a>
+          <a href="#velo-quebec">Québec</a>
+        </div>
+      </details>
     </nav>
   </header>
 
@@ -63,94 +68,202 @@
       </div>
     </section>
 
-    <section id="tendance" class="content-band" aria-labelledby="trend-title">
+    <section id="velo-libre-partage" class="content-band shared-bike-band" aria-labelledby="shared-bike-title">
       <div class="section-heading">
-        <p class="eyebrow">Saisonnalité</p>
-        <h2 id="trend-title">Comparaison annuelle des trajets</h2>
+        <p class="eyebrow">Vélo en libre partage</p>
+        <h2 id="shared-bike-title">Réseaux par ville</h2>
       </div>
 
-      <div class="trend-layout">
-        <figure class="chart-panel">
-          <div id="chartTabs" class="segmented-control" role="tablist" aria-label="Graphiques annuels"></div>
-          <img id="annualChart" src="assets/annual/moyenne-15-jours-2022-2026.png" alt="Comparaison des moyennes mobiles de trajets BIXI sur 15 jours">
-          <figcaption id="chartCaption">Moyenne mobile sur 15 jours, avec 2025 et 2026.</figcaption>
-        </figure>
-
-        <aside class="annual-panel" aria-labelledby="annual-title">
-          <h3 id="annual-title">Volumes par année</h3>
-          <div id="annualBars" class="annual-bars"></div>
-        </aside>
+      <div class="city-index" aria-label="Villes">
+        <a href="#velo-montreal">Montréal</a>
+        <a href="#velo-longueuil">Longueuil</a>
+        <a href="#velo-quebec">Québec</a>
       </div>
-    </section>
 
-    <section id="couverture" class="content-band" aria-labelledby="coverage-title">
-      <div class="coverage-top">
-        <div class="section-heading">
-          <p class="eyebrow">Accès aux stations</p>
-          <h2 id="coverage-title">Couverture par arrondissement</h2>
+      <section id="velo-montreal" class="city-section" aria-labelledby="montreal-title">
+        <div class="city-heading">
+          <p class="eyebrow">Montréal</p>
+          <h3 id="montreal-title">BIXI Montréal</h3>
         </div>
-        <div class="segmented-control" role="group" aria-label="Tri des arrondissements">
-          <button type="button" class="is-active" data-coverage-sort="coverage">Stations / 10k</button>
-          <button type="button" data-coverage-sort="walk">Marche</button>
-          <button type="button" data-coverage-sort="stations">Stations</button>
-          <button type="button" data-coverage-sort="pressure">Pression</button>
-        </div>
-      </div>
 
-      <div class="coverage-layout">
-        <div id="coverageHighlights" class="coverage-highlights" aria-label="Faits saillants"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Arrondissement</th>
-                <th>Stations</th>
-                <th>Stations / 10k</th>
-                <th>Marche moyenne</th>
-                <th>Résidents / station</th>
-              </tr>
-            </thead>
-            <tbody id="coverageRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="animations" class="content-band animation-band" aria-labelledby="animation-title">
-      <div class="section-heading">
-        <p class="eyebrow">Journées animées</p>
-        <h2 id="animation-title">Flux de déplacements</h2>
-      </div>
-
-      <div class="animation-layout">
-        <aside class="animation-side">
-          <div id="animationTabs" class="animation-tabs" role="tablist" aria-label="Animations disponibles"></div>
-          <dl class="animation-stats">
-            <div>
-              <dt>Rendus</dt>
-              <dd id="animationRendered">--</dd>
-            </div>
-            <div>
-              <dt>Heure de pointe</dt>
-              <dd id="animationPeak">--</dd>
-            </div>
-            <div>
-              <dt>Durée moyenne</dt>
-              <dd id="animationDuration">--</dd>
-            </div>
-          </dl>
-          <p id="animationDescription" class="animation-description">--</p>
-          <a id="animationOpen" class="open-link" href="assets/animations/bixi_particules_2026-04-30.html" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
-        </aside>
-
-        <div class="frame-shell">
-          <div id="framePlaceholder" class="frame-placeholder">
-            <strong id="frameTitle">BIXI 2026</strong>
-            <button type="button" id="loadAnimation">Charger la carte</button>
+        <section id="tendance" class="city-module" aria-labelledby="trend-title">
+          <div class="section-heading">
+            <p class="eyebrow">Saisonnalité</p>
+            <h4 id="trend-title">Comparaison annuelle des trajets</h4>
           </div>
-          <iframe id="animationFrame" title="Animation de déplacements vélo" loading="lazy"></iframe>
+
+          <div class="trend-layout">
+            <figure class="chart-panel">
+              <div id="chartTabs" class="segmented-control" role="tablist" aria-label="Graphiques annuels"></div>
+              <img id="annualChart" src="assets/annual/moyenne-15-jours-2022-2026.png" alt="Comparaison des moyennes mobiles de trajets BIXI sur 15 jours">
+              <figcaption id="chartCaption">Moyenne mobile sur 15 jours, avec 2025 et 2026.</figcaption>
+            </figure>
+
+            <aside class="annual-panel" aria-labelledby="annual-title">
+              <h4 id="annual-title">Volumes par année</h4>
+              <div id="annualBars" class="annual-bars"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="couverture" class="city-module" aria-labelledby="coverage-title">
+          <div class="coverage-top">
+            <div class="section-heading">
+              <p class="eyebrow">Accès aux stations</p>
+              <h4 id="coverage-title">Couverture par arrondissement</h4>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Tri des arrondissements">
+              <button type="button" class="is-active" data-coverage-sort="coverage">Stations / 10k</button>
+              <button type="button" data-coverage-sort="walk">Marche</button>
+              <button type="button" data-coverage-sort="stations">Stations</button>
+              <button type="button" data-coverage-sort="pressure">Pression</button>
+            </div>
+          </div>
+
+          <div class="coverage-layout">
+            <div id="coverageHighlights" class="coverage-highlights" aria-label="Faits saillants"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Arrondissement</th>
+                    <th>Stations</th>
+                    <th>Stations / 10k</th>
+                    <th>Marche moyenne</th>
+                    <th>Résidents / station</th>
+                  </tr>
+                </thead>
+                <tbody id="coverageRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="flux-montreal" class="city-module animation-module" aria-labelledby="montreal-animation-title">
+          <div class="section-heading">
+            <p class="eyebrow">Journées animées</p>
+            <h4 id="montreal-animation-title">Flux de déplacements</h4>
+          </div>
+
+          <div class="animation-layout" data-animation-city="montreal">
+            <aside class="animation-side">
+              <div class="animation-tabs" role="tablist" aria-label="Animations Montréal"></div>
+              <dl class="animation-stats">
+                <div>
+                  <dt>Rendus</dt>
+                  <dd data-animation-rendered>--</dd>
+                </div>
+                <div>
+                  <dt>Heure de pointe</dt>
+                  <dd data-animation-peak>--</dd>
+                </div>
+                <div>
+                  <dt>Durée moyenne</dt>
+                  <dd data-animation-duration>--</dd>
+                </div>
+              </dl>
+              <p class="animation-description" data-animation-description>--</p>
+              <a class="open-link" data-animation-open href="assets/animations/bixi_particules_2026-04-30.html" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
+            </aside>
+
+            <div class="frame-shell">
+              <div class="frame-placeholder">
+                <strong data-frame-title>BIXI Montréal</strong>
+                <button type="button" data-load-animation>Charger la carte</button>
+              </div>
+              <iframe data-animation-frame title="Animation de déplacements vélo à Montréal" loading="lazy"></iframe>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="velo-longueuil" class="city-section" aria-labelledby="longueuil-title">
+        <div class="city-heading">
+          <p class="eyebrow">Longueuil</p>
+          <h3 id="longueuil-title">BIXI Longueuil</h3>
         </div>
-      </div>
+
+        <section id="flux-longueuil" class="city-module animation-module" aria-labelledby="longueuil-animation-title">
+          <div class="section-heading">
+            <p class="eyebrow">Journée animée</p>
+            <h4 id="longueuil-animation-title">Flux de déplacements</h4>
+          </div>
+
+          <div class="animation-layout" data-animation-city="longueuil">
+            <aside class="animation-side">
+              <div class="animation-tabs" role="tablist" aria-label="Animations Longueuil"></div>
+              <dl class="animation-stats">
+                <div>
+                  <dt>Rendus</dt>
+                  <dd data-animation-rendered>--</dd>
+                </div>
+                <div>
+                  <dt>Heure de pointe</dt>
+                  <dd data-animation-peak>--</dd>
+                </div>
+                <div>
+                  <dt>Durée moyenne</dt>
+                  <dd data-animation-duration>--</dd>
+                </div>
+              </dl>
+              <p class="animation-description" data-animation-description>--</p>
+              <a class="open-link" data-animation-open href="assets/animations/bixi_longueuil_particules_2025-06-11.html" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
+            </aside>
+
+            <div class="frame-shell">
+              <div class="frame-placeholder">
+                <strong data-frame-title>BIXI Longueuil</strong>
+                <button type="button" data-load-animation>Charger la carte</button>
+              </div>
+              <iframe data-animation-frame title="Animation de déplacements vélo à Longueuil" loading="lazy"></iframe>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="velo-quebec" class="city-section" aria-labelledby="quebec-title">
+        <div class="city-heading">
+          <p class="eyebrow">Québec</p>
+          <h3 id="quebec-title">àVélo Québec</h3>
+        </div>
+
+        <section id="flux-quebec" class="city-module animation-module" aria-labelledby="quebec-animation-title">
+          <div class="section-heading">
+            <p class="eyebrow">Journées animées</p>
+            <h4 id="quebec-animation-title">Flux de déplacements</h4>
+          </div>
+
+          <div class="animation-layout" data-animation-city="quebec">
+            <aside class="animation-side">
+              <div class="animation-tabs" role="tablist" aria-label="Animations Québec"></div>
+              <dl class="animation-stats">
+                <div>
+                  <dt>Rendus</dt>
+                  <dd data-animation-rendered>--</dd>
+                </div>
+                <div>
+                  <dt>Heure de pointe</dt>
+                  <dd data-animation-peak>--</dd>
+                </div>
+                <div>
+                  <dt>Durée moyenne</dt>
+                  <dd data-animation-duration>--</dd>
+                </div>
+              </dl>
+              <p class="animation-description" data-animation-description>--</p>
+              <a class="open-link" data-animation-open href="assets/animations/avelo_particules_journee_typique.html" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
+            </aside>
+
+            <div class="frame-shell">
+              <div class="frame-placeholder">
+                <strong data-frame-title>àVélo Québec</strong>
+                <button type="button" data-load-animation>Charger la carte</button>
+              </div>
+              <iframe data-animation-frame title="Animation de déplacements vélo à Québec" loading="lazy"></iframe>
+            </div>
+          </div>
+        </section>
+      </section>
     </section>
   </main>
 

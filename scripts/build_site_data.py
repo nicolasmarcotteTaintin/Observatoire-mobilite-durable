@@ -35,6 +35,7 @@ ANIMATIONS = [
     {
         "id": "bixi-2026-04-30",
         "label": "BIXI 2026",
+        "city": "montreal",
         "network": "BIXI Montreal",
         "description": "Journee type de printemps, extraite des donnees ouvertes 2026.",
         "html": "assets/animations/bixi_particules_2026-04-30.html",
@@ -43,6 +44,7 @@ ANIMATIONS = [
     {
         "id": "bixi-2025-06-11",
         "label": "BIXI STM",
+        "city": "montreal",
         "network": "BIXI Montreal",
         "description": "Journee du 11 juin 2025, annotee comme greve STM dans le graphique annuel.",
         "html": "assets/animations/bixi_particules_2025-06-11.html",
@@ -51,6 +53,7 @@ ANIMATIONS = [
     {
         "id": "longueuil-2025-06-11",
         "label": "Longueuil",
+        "city": "longueuil",
         "network": "BIXI Longueuil",
         "description": "Trajets touchant le reseau BIXI de Longueuil le 11 juin 2025.",
         "html": "assets/animations/bixi_longueuil_particules_2025-06-11.html",
@@ -59,6 +62,7 @@ ANIMATIONS = [
     {
         "id": "avelo-typique",
         "label": "aVelo type",
+        "city": "quebec",
         "network": "aVelo Quebec",
         "description": "Animation d'une journee typique du reseau aVelo a Quebec.",
         "html": "assets/animations/avelo_particules_journee_typique.html",
@@ -67,6 +71,7 @@ ANIMATIONS = [
     {
         "id": "avelo-feq-2025-07-08",
         "label": "aVelo FEQ",
+        "city": "quebec",
         "network": "aVelo Quebec",
         "description": "Pic du Festival d'ete de Quebec, le 8 juillet 2025.",
         "html": "assets/animations/avelo_particules_feq_peak_2025-07-08.html",

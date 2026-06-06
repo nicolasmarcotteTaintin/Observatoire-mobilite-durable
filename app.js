@@ -121,6 +121,16 @@
     });
   }
 
+  function initNavigation() {
+    document.querySelectorAll(".nav-menu").forEach((menu) => {
+      menu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          menu.open = false;
+        });
+      });
+    });
+  }
+
   function initStationMap() {
     const svg = $("#stationMap");
     if (!svg) {
@@ -464,78 +474,113 @@
   }
 
   function initAnimations() {
-    const tabs = $("#animationTabs");
-    const frame = $("#animationFrame");
-    const frameShell = $(".frame-shell");
-    const placeholder = $("#framePlaceholder");
-    const loadButton = $("#loadAnimation");
-    const openLink = $("#animationOpen");
-    let selected = data.animations[0];
-    let loaded = false;
+    const layouts = document.querySelectorAll("[data-animation-city]");
+    if (!layouts.length) {
+      return;
+    }
 
-    function setSelected(animation, shouldLoad = loaded) {
-      selected = animation;
-      tabs.querySelectorAll("button").forEach((button) => {
-        const active = button.dataset.animationId === animation.id;
-        button.classList.toggle("is-active", active);
-        button.setAttribute("aria-selected", String(active));
+    function setNodeText(node, value) {
+      if (node) {
+        node.textContent = value;
+      }
+    }
+
+    layouts.forEach((layout) => {
+      const cityAnimations = data.animations.filter(
+        (animation) => animation.city === layout.dataset.animationCity,
+      );
+      if (!cityAnimations.length) {
+        return;
+      }
+
+      const tabs = layout.querySelector(".animation-tabs");
+      const frame = layout.querySelector("[data-animation-frame]");
+      const frameShell = layout.querySelector(".frame-shell");
+      const placeholder = layout.querySelector(".frame-placeholder");
+      const loadButton = layout.querySelector("[data-load-animation]");
+      const openLink = layout.querySelector("[data-animation-open]");
+      const rendered = layout.querySelector("[data-animation-rendered]");
+      const peak = layout.querySelector("[data-animation-peak]");
+      const duration = layout.querySelector("[data-animation-duration]");
+      const description = layout.querySelector("[data-animation-description]");
+      const frameTitle = layout.querySelector("[data-frame-title]");
+      let selected = cityAnimations[0];
+      let loaded = false;
+
+      function loadFrame() {
+        loaded = true;
+        if (frame && frame.getAttribute("src") !== selected.html) {
+          frame.src = selected.html;
+        }
+        frameShell?.classList.add("is-loaded");
+        placeholder?.setAttribute("aria-hidden", "true");
+      }
+
+      function setSelected(animation, shouldLoad = loaded) {
+        selected = animation;
+        tabs?.querySelectorAll("button").forEach((button) => {
+          const active = button.dataset.animationId === animation.id;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-selected", String(active));
+        });
+        setNodeText(
+          rendered,
+          formatTrips(animation.rendered_rows || animation.tripCountInExport || 0),
+        );
+        setNodeText(peak, formatHour(animation.peakHour));
+        setNodeText(
+          duration,
+          animation.averageDurationMin
+            ? `${formatDecimal(animation.averageDurationMin)} min`
+            : "--",
+        );
+        setNodeText(description, animation.description);
+        setNodeText(frameTitle, animation.label);
+        if (openLink) {
+          openLink.href = animation.html;
+        }
+        if (frame) {
+          frame.title = `Animation ${animation.label}`;
+        }
+        if (shouldLoad) {
+          loadFrame();
+        } else {
+          frameShell?.classList.remove("is-loaded");
+          frame?.removeAttribute("src");
+        }
+      }
+
+      cityAnimations.forEach((animation, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = cityAnimations.length > 1 ? animation.label : "Voir l'animation";
+        button.dataset.animationId = animation.id;
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-selected", index === 0 ? "true" : "false");
+        button.classList.toggle("is-active", index === 0);
+        button.addEventListener("click", () => setSelected(animation, true));
+        tabs?.append(button);
       });
-      setText("animationRendered", formatTrips(animation.rendered_rows || animation.tripCountInExport || 0));
-      setText("animationPeak", formatHour(animation.peakHour));
-      setText(
-        "animationDuration",
-        animation.averageDurationMin ? `${formatDecimal(animation.averageDurationMin)} min` : "--",
-      );
-      setText("animationDescription", animation.description);
-      setText("frameTitle", animation.label);
-      openLink.href = animation.html;
-      frame.title = `Animation ${animation.label}`;
-      if (shouldLoad) {
-        loadFrame();
-      } else {
-        frameShell.classList.remove("is-loaded");
-        frame.removeAttribute("src");
-      }
-    }
 
-    function loadFrame() {
-      loaded = true;
-      if (frame.getAttribute("src") !== selected.html) {
-        frame.src = selected.html;
-      }
-      frameShell.classList.add("is-loaded");
-      placeholder.setAttribute("aria-hidden", "true");
-    }
+      loadButton?.addEventListener("click", loadFrame);
+      setSelected(selected, false);
 
-    data.animations.forEach((animation, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = `${animation.label} · ${animation.network}`;
-      button.dataset.animationId = animation.id;
-      button.setAttribute("role", "tab");
-      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
-      button.classList.toggle("is-active", index === 0);
-      button.addEventListener("click", () => setSelected(animation, true));
-      tabs.append(button);
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              loadFrame();
+              observer.disconnect();
+            }
+          },
+          { rootMargin: "220px" },
+        );
+        observer.observe(layout.closest(".animation-module") || layout);
+      }
     });
-
-    loadButton.addEventListener("click", loadFrame);
-    setSelected(selected, false);
-
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            loadFrame();
-            observer.disconnect();
-          }
-        },
-        { rootMargin: "220px" },
-      );
-      observer.observe($("#animations"));
-    }
   }
 
+  initNavigation();
   initOverview();
   initStationMap();
   initCharts();
