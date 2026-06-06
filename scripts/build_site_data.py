@@ -92,7 +92,7 @@ def load_coverage() -> list[dict]:
     return rows
 
 
-def parse_animation(path: Path) -> dict:
+def read_js_payload(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     match = re.match(r"window\.[A-Z_]+_DATA\s*=\s*", text)
     if not match:
@@ -101,6 +101,11 @@ def parse_animation(path: Path) -> dict:
         raise ValueError(f"Cannot find JS data assignment in {path}")
 
     data, _ = json.JSONDecoder().raw_decode(text[match.end() :])
+    return data
+
+
+def parse_animation(path: Path) -> dict:
+    data = read_js_payload(path)
     trips = data.get("trips", [])
     hour_bins = [0] * 24
     durations = []
@@ -127,6 +132,28 @@ def parse_animation(path: Path) -> dict:
     metadata["peakHour"] = peak_hour
     metadata["stationCountInExport"] = len(data.get("stations", []))
     return metadata
+
+
+def load_longueuil_stations() -> list[dict]:
+    data = read_js_payload(BIXI_ROOT / "output/bixi_longueuil_particules_2025-06-11.js")
+    stations = []
+    for index, station in enumerate(data.get("stations", []), start=1):
+        stations.append(
+            {
+                "id": f"longueuil-{index}",
+                "name": station["name"],
+                "lat": float(station["lat"]),
+                "lon": float(station["lon"]),
+                "capacity": 0,
+                "bikes": None,
+                "ebikes": None,
+                "docks": None,
+                "renting": None,
+                "returning": None,
+                "state": "reference",
+            }
+        )
+    return stations
 
 
 def load_stations() -> tuple[list[dict], dict]:
@@ -210,6 +237,7 @@ def main() -> None:
 
     coverage = load_coverage()
     stations, station_summary = load_stations()
+    longueuil_stations = load_longueuil_stations()
 
     animations = []
     for spec in ANIMATIONS:
@@ -245,6 +273,29 @@ def main() -> None:
         "coverage": coverage,
         "stations": stations,
         "stationSummary": station_summary,
+        "stationNetworks": [
+            {
+                "id": "bixi-current",
+                "label": "BIXI courant",
+                "title": "Stations BIXI en service",
+                "description": "Stations installees dans le flux GBFS courant, avec disponibilite velo/borne.",
+                "hasAvailability": True,
+                "summary": station_summary,
+            },
+            {
+                "id": "longueuil",
+                "label": "Longueuil",
+                "title": "Stations BIXI Longueuil",
+                "description": "Stations Longueuil extraites de l'export particules du 11 juin 2025.",
+                "hasAvailability": False,
+                "summary": {
+                    "sourceDate": "2025-06-11",
+                    "stationsInstalled": len(longueuil_stations),
+                    "stationsInFeed": len(longueuil_stations),
+                },
+                "stations": longueuil_stations,
+            },
+        ],
         "animations": animations,
         "charts": charts,
     }

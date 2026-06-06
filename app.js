@@ -98,17 +98,82 @@
 
   function initStationMap() {
     const svg = $("#stationMap");
+    const networkControls = $("#stationNetworkControls");
     const controls = document.querySelectorAll("[data-state-filter]");
+    const fallbackNetwork = {
+      id: "bixi-current",
+      label: "BIXI courant",
+      title: "Stations BIXI en service",
+      description: "Stations installees dans le flux GBFS courant, avec disponibilite velo/borne.",
+      hasAvailability: true,
+      summary: data.stationSummary,
+      stations: data.stations,
+    };
+    const stationNetworks = (data.stationNetworks && data.stationNetworks.length
+      ? data.stationNetworks
+      : [fallbackNetwork]
+    ).map((network) => ({
+      ...fallbackNetwork,
+      ...network,
+      summary: network.summary || data.stationSummary,
+      stations: network.stations || data.stations,
+    }));
+    let currentNetwork = stationNetworks[0];
     let currentFilter = "all";
+
+    function updateNetworkHeader() {
+      const summary = currentNetwork.summary || {};
+      setText("station-title", currentNetwork.title);
+      setText("stationMapTitle", `Carte schématique - ${currentNetwork.title}`);
+      setText("stationMapDesc", currentNetwork.description);
+      if (currentNetwork.hasAvailability && summary.statusUpdatedUtc) {
+        setText(
+          "stationUpdated",
+          `Mis à jour le ${dateTime.format(new Date(summary.statusUpdatedUtc))}`,
+        );
+      } else if (summary.sourceDate) {
+        setText("stationUpdated", `Référence: export du ${summary.sourceDate}`);
+      } else {
+        setText("stationUpdated", currentNetwork.description);
+      }
+    }
+
+    function updateStateControls() {
+      controls.forEach((button) => {
+        const isAll = button.dataset.stateFilter === "all";
+        const disabled = !currentNetwork.hasAvailability && !isAll;
+        button.disabled = disabled;
+        button.setAttribute("aria-disabled", String(disabled));
+        if (!currentNetwork.hasAvailability && isAll) {
+          button.classList.add("is-active");
+          button.setAttribute("aria-pressed", "true");
+        } else if (!currentNetwork.hasAvailability) {
+          button.classList.remove("is-active");
+          button.setAttribute("aria-pressed", "false");
+        }
+      });
+    }
+
+    function activateStateFilter(button) {
+      currentFilter = button.dataset.stateFilter;
+      controls.forEach((control) => {
+        const isActive = control === button;
+        control.classList.toggle("is-active", isActive);
+        control.setAttribute("aria-pressed", String(isActive));
+      });
+    }
 
     function drawMap() {
       svg.querySelectorAll("g").forEach((group) => group.remove());
+      updateNetworkHeader();
+      updateStateControls();
 
       const width = 960;
       const height = 620;
       const pad = 54;
-      const lons = data.stations.map((station) => station.lon);
-      const lats = data.stations.map((station) => station.lat);
+      const stations = currentNetwork.stations;
+      const lons = stations.map((station) => station.lon);
+      const lats = stations.map((station) => station.lat);
       const minLon = Math.min(...lons);
       const maxLon = Math.max(...lons);
       const minLat = Math.min(...lats);
@@ -150,50 +215,89 @@
       svg.append(backdrop);
 
       const layer = document.createElementNS(ns, "g");
-      const matchingStations = data.stations.filter(
-        (station) => currentFilter === "all" || station.state === currentFilter,
+      const matchingStations = stations.filter(
+        (station) =>
+          currentFilter === "all" ||
+          (currentNetwork.hasAvailability && station.state === currentFilter),
       );
 
-      data.stations.forEach((station) => {
+      stations.forEach((station) => {
         const x = pad + ((station.lon - minLon) / (maxLon - minLon)) * (width - pad * 2);
         const y =
           height -
           pad -
           ((station.lat - minLat) / (maxLat - minLat)) * (height - pad * 2);
-        const visible = currentFilter === "all" || station.state === currentFilter;
-        const radius = Math.max(2.2, Math.min(7.4, 2.3 + station.capacity / 13));
+        const visible =
+          currentFilter === "all" ||
+          (currentNetwork.hasAvailability && station.state === currentFilter);
+        const state = currentNetwork.hasAvailability ? station.state : "reference";
+        const radius = station.capacity
+          ? Math.max(2.2, Math.min(7.4, 2.3 + station.capacity / 13))
+          : 5.2;
         const point = document.createElementNS(ns, "circle");
         point.setAttribute("cx", x.toFixed(2));
         point.setAttribute("cy", y.toFixed(2));
         point.setAttribute("r", visible ? radius.toFixed(2) : "2.1");
         point.setAttribute(
           "class",
-          `station-point station-point-${station.state}${visible ? "" : " station-point-muted"}`,
+          `station-point station-point-${state}${visible ? "" : " station-point-muted"}`,
         );
         const title = document.createElementNS(ns, "title");
-        title.textContent = `${station.name}: ${station.bikes} vélos, ${station.docks} bornes libres`;
+        title.textContent = currentNetwork.hasAvailability
+          ? `${station.name}: ${station.bikes} vélos, ${station.docks} bornes libres`
+          : `${station.name}: station Longueuil`;
         point.append(title);
         layer.append(point);
       });
       svg.append(layer);
 
-      const empty = data.stations.filter((station) => station.state === "empty").length;
-      const low = data.stations.filter((station) => station.state === "low").length;
-      const full = data.stations.filter((station) => station.state === "full").length;
-      setText(
-        "stationMapSummary",
-        `${formatTrips(matchingStations.length)} stations affichées. ${formatTrips(empty)} vides, ${formatTrips(low)} faibles, ${formatTrips(full)} pleines.`,
-      );
+      if (currentNetwork.hasAvailability) {
+        const empty = stations.filter((station) => station.state === "empty").length;
+        const low = stations.filter((station) => station.state === "low").length;
+        const full = stations.filter((station) => station.state === "full").length;
+        setText(
+          "stationMapSummary",
+          `${formatTrips(matchingStations.length)} stations affichées. ${formatTrips(empty)} vides, ${formatTrips(low)} faibles, ${formatTrips(full)} pleines.`,
+        );
+      } else {
+        setText(
+          "stationMapSummary",
+          `${formatTrips(matchingStations.length)} stations Longueuil affichées. Données de référence sans disponibilité temps réel.`,
+        );
+      }
     }
 
-    controls.forEach((button) => {
+    stationNetworks.forEach((network, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = network.label;
+      button.dataset.stationNetwork = network.id;
+      button.classList.toggle("is-active", index === 0);
+      button.setAttribute("aria-pressed", String(index === 0));
       button.addEventListener("click", () => {
-        currentFilter = button.dataset.stateFilter;
-        controls.forEach((control) => {
+        currentNetwork = network;
+        currentFilter = "all";
+        networkControls.querySelectorAll("button").forEach((control) => {
           const isActive = control === button;
           control.classList.toggle("is-active", isActive);
           control.setAttribute("aria-pressed", String(isActive));
         });
+        controls.forEach((control) => {
+          const isAll = control.dataset.stateFilter === "all";
+          control.classList.toggle("is-active", isAll);
+          control.setAttribute("aria-pressed", String(isAll));
+        });
+        drawMap();
+      });
+      networkControls.append(button);
+    });
+
+    controls.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.disabled) {
+          return;
+        }
+        activateStateFilter(button);
         drawMap();
       });
     });

@@ -267,7 +267,9 @@ h3 {
   text-align: right;
 }
 
+.station-controls,
 .state-controls,
+.network-controls,
 .segmented-control,
 .animation-tabs {
   display: flex;
@@ -275,11 +277,28 @@ h3 {
   gap: 8px;
 }
 
-.state-controls {
+.station-controls {
+  flex-direction: column;
   margin-top: 18px;
 }
 
+.network-controls,
+.state-controls {
+  margin-top: 0;
+}
+
+.network-controls {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.state-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
 .state-controls button,
+.network-controls button,
 .segmented-control button,
 .animation-tabs button,
 .frame-placeholder button,
@@ -294,12 +313,14 @@ h3 {
 }
 
 .state-controls button,
+.network-controls button,
 .segmented-control button,
 .animation-tabs button {
   padding: 8px 11px;
 }
 
 .state-controls button.is-active,
+.network-controls button.is-active,
 .segmented-control button.is-active,
 .animation-tabs button.is-active {
   border-color: var(--green-dark);
@@ -354,6 +375,10 @@ h3 {
 }
 
 .station-point-full {
+  fill: var(--blue);
+}
+
+.station-point-reference {
   fill: var(--blue);
 }
 
@@ -635,6 +660,7 @@ tbody tr:last-child td {
 .open-link:hover,
 .frame-placeholder button:hover,
 .state-controls button:hover,
+.network-controls button:hover,
 .segmented-control button:hover,
 .animation-tabs button:hover {
   border-color: var(--green-dark);

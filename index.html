@@ -69,12 +69,15 @@
             <p id="stationUpdated" class="timestamp">--</p>
           </div>
 
-          <div class="state-controls" role="group" aria-label="Filtrer les stations">
-            <button type="button" class="is-active" data-state-filter="all" aria-pressed="true">Toutes</button>
-            <button type="button" data-state-filter="balanced" aria-pressed="false">Équilibrées</button>
-            <button type="button" data-state-filter="low" aria-pressed="false">Faibles</button>
-            <button type="button" data-state-filter="empty" aria-pressed="false">Vides</button>
-            <button type="button" data-state-filter="full" aria-pressed="false">Pleines</button>
+          <div class="station-controls">
+            <div id="stationNetworkControls" class="network-controls" role="group" aria-label="Choisir le réseau de stations"></div>
+            <div class="state-controls" role="group" aria-label="Filtrer les stations">
+              <button type="button" class="is-active" data-state-filter="all" aria-pressed="true">Toutes</button>
+              <button type="button" data-state-filter="balanced" aria-pressed="false">Équilibrées</button>
+              <button type="button" data-state-filter="low" aria-pressed="false">Faibles</button>
+              <button type="button" data-state-filter="empty" aria-pressed="false">Vides</button>
+              <button type="button" data-state-filter="full" aria-pressed="false">Pleines</button>
+            </div>
           </div>
 
           <figure class="station-map-wrap">
