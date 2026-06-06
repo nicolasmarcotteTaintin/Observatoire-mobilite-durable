@@ -524,12 +524,15 @@
       chartDesc,
       captionLabel,
       emptyLabel,
+      domainStartDay = null,
+      domainEndDay = null,
     }) {
       const seasonalRows = [...(sourceRows || [])].sort((a, b) => a.year - b.year);
       if (!filters || !svg || !caption || !seasonalRows.length) {
         return;
       }
       const selectedSeasonalYears = new Set(seasonalRows.map((row) => row.year));
+      const monthOffsets = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
       const monthTicks = [
         [1, "Jan"],
         [32, "Fév"],
@@ -544,6 +547,22 @@
         [305, "Nov"],
         [335, "Déc"],
       ];
+      const pointDay = (point) => {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(point.date || "");
+        if (!match) {
+          return point.day;
+        }
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        return monthOffsets[month - 1] + day;
+      };
+      const inDomain = (point) => {
+        const day = pointDay(point);
+        return (
+          (domainStartDay === null || day >= domainStartDay) &&
+          (domainEndDay === null || day <= domainEndDay)
+        );
+      };
 
       function renderSeasonalRolling() {
         const visibleRows = seasonalRows.filter((row) => selectedSeasonalYears.has(row.year));
@@ -571,12 +590,14 @@
         const margin = { top: 30, right: 30, bottom: 66, left: 82 };
         const plotWidth = width - margin.left - margin.right;
         const plotHeight = height - margin.top - margin.bottom;
-        const allValues = seasonalRows.flatMap((row) => row.points.map((point) => point.rollingAvg));
+        const domainPoints = seasonalRows.flatMap((row) => row.points.filter(inDomain));
+        const allValues = domainPoints.map((point) => point.rollingAvg);
         const maxRolling = Math.max(...allValues);
         const yMax = Math.ceil(maxRolling / 10000) * 10000;
-        const maxDay = Math.max(...seasonalRows.flatMap((row) => row.points.map((point) => point.day)));
-        const daySpan = Math.max(1, maxDay - 1);
-        const x = (day) => margin.left + ((day - 1) / daySpan) * plotWidth;
+        const minDay = domainStartDay ?? Math.min(...domainPoints.map(pointDay));
+        const maxDay = domainEndDay ?? Math.max(...domainPoints.map(pointDay));
+        const daySpan = Math.max(1, maxDay - minDay);
+        const x = (day) => margin.left + ((day - minDay) / daySpan) * plotWidth;
         const y = (value) => margin.top + plotHeight - (value / yMax) * plotHeight;
 
         [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
@@ -596,21 +617,23 @@
           svg.append(grid, label);
         });
 
-        monthTicks.forEach(([day, labelText]) => {
-          const xPos = x(day);
-          const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
-          tick.setAttribute("x1", String(xPos));
-          tick.setAttribute("x2", String(xPos));
-          tick.setAttribute("y1", String(height - margin.bottom));
-          tick.setAttribute("y2", String(height - margin.bottom + 6));
-          tick.setAttribute("class", "annual-axis-tick");
-          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          label.setAttribute("x", String(xPos));
-          label.setAttribute("y", String(height - margin.bottom + 28));
-          label.setAttribute("class", "annual-axis-label annual-axis-label-x");
-          label.textContent = labelText;
-          svg.append(tick, label);
-        });
+        monthTicks
+          .filter(([day]) => day >= minDay && day <= maxDay)
+          .forEach(([day, labelText]) => {
+            const xPos = x(day);
+            const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            tick.setAttribute("x1", String(xPos));
+            tick.setAttribute("x2", String(xPos));
+            tick.setAttribute("y1", String(height - margin.bottom));
+            tick.setAttribute("y2", String(height - margin.bottom + 6));
+            tick.setAttribute("class", "annual-axis-tick");
+            const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            label.setAttribute("x", String(xPos));
+            label.setAttribute("y", String(height - margin.bottom + 28));
+            label.setAttribute("class", "annual-axis-label annual-axis-label-x");
+            label.textContent = labelText;
+            svg.append(tick, label);
+          });
 
         const axisX = document.createElementNS("http://www.w3.org/2000/svg", "line");
         axisX.setAttribute("x1", String(margin.left));
@@ -638,21 +661,25 @@
         }
 
         visibleRows.forEach((row) => {
+          const rowPoints = row.points.filter(inDomain);
+          if (!rowPoints.length) {
+            return;
+          }
           const color = colors[seasonalRows.findIndex((item) => item.year === row.year) % colors.length];
           const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
           path.setAttribute(
             "d",
-            row.points
-              .map((point, index) => `${index === 0 ? "M" : "L"} ${x(point.day).toFixed(2)} ${y(point.rollingAvg).toFixed(2)}`)
+            rowPoints
+              .map((point, index) => `${index === 0 ? "M" : "L"} ${x(pointDay(point)).toFixed(2)} ${y(point.rollingAvg).toFixed(2)}`)
               .join(" "),
           );
           path.setAttribute("class", "seasonal-line");
           path.setAttribute("style", `--line-color: ${color}`);
           svg.append(path);
 
-          const lastPoint = row.points[row.points.length - 1];
+          const lastPoint = rowPoints[rowPoints.length - 1];
           const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          label.setAttribute("x", String(Math.min(width - margin.right - 6, x(lastPoint.day) + 8)));
+          label.setAttribute("x", String(Math.min(width - margin.right - 6, x(pointDay(lastPoint)) + 8)));
           label.setAttribute("y", String(y(lastPoint.rollingAvg) + 4));
           label.setAttribute("class", "seasonal-line-label");
           label.setAttribute("style", `--line-color: ${color}`);
@@ -705,9 +732,11 @@
       caption: $("#aveloSeasonalChartCaption"),
       sourceRows: data.aveloSeasonalRolling,
       chartTitle: "àVélo - moyenne glissante sur 15 jours",
-      chartDesc: "Séries saisonnières calibrées à partir des repères publiés et des scénarios àVélo.",
-      captionLabel: "Moyenne glissante 15 jours àVélo",
+      chartDesc: "Séries saisonnières calibrées à partir des repères publiés et des scénarios àVélo, cadrées d'avril à novembre.",
+      captionLabel: "Moyenne glissante 15 jours àVélo, avril-novembre",
       emptyLabel: "Coche la série àVélo",
+      domainStartDay: 91,
+      domainEndDay: 334,
     });
   }
 
