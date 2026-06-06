@@ -133,8 +133,10 @@
       -webkit-appearance: none;
       appearance: none;
       position: absolute;
-      inset: 0;
-      width: 100%;
+      top: 0;
+      bottom: 0;
+      left: -12px;
+      width: calc(100% + 24px);
       height: 14px;
       margin: 0;
       background: transparent;
@@ -154,8 +156,7 @@
       border: 0;
       border-radius: 999px;
       background:
-        radial-gradient(circle, #fff 0 5px, transparent 5.5px),
-        radial-gradient(circle, var(--accent) 0 3.5px, transparent 4px);
+        radial-gradient(circle, #fff 0 6px, var(--accent) 6.5px 8px, transparent 8.5px);
       filter: drop-shadow(0 1px 2px rgba(23, 32, 42, 0.25));
       pointer-events: auto;
     }
@@ -170,8 +171,7 @@
       border: 0;
       border-radius: 999px;
       background:
-        radial-gradient(circle, #fff 0 5px, transparent 5.5px),
-        radial-gradient(circle, var(--accent) 0 3.5px, transparent 4px);
+        radial-gradient(circle, #fff 0 6px, var(--accent) 6.5px 8px, transparent 8.5px);
       filter: drop-shadow(0 1px 2px rgba(23, 32, 42, 0.25));
       pointer-events: auto;
     }
