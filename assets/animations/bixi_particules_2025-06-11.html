@@ -29,7 +29,7 @@
     }
     .topbar {
       position: fixed;
-      top: 16px;
+      top: 72px;
       left: 16px;
       right: 16px;
       z-index: 5;
@@ -47,30 +47,54 @@
       box-shadow: 0 14px 40px rgba(31, 41, 55, 0.16);
       backdrop-filter: blur(12px);
     }
-    .return-link {
+    .animation-nav {
       position: fixed;
-      left: 16px;
-      bottom: 16px;
-      z-index: 8;
-      display: inline-flex;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(23, 32, 42, 0.14);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 1px 8px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(14px);
+    }
+    .animation-nav__inner {
+      display: flex;
       align-items: center;
-      min-height: 38px;
-      padding: 8px 12px;
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      border-radius: 8px;
-      background: var(--panel);
-      box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
+      gap: 10px;
+      width: min(1180px, calc(100vw - 40px));
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 10px 0;
+    }
+    .animation-nav__home {
       color: var(--text);
       font-size: 13px;
       font-weight: 760;
       text-decoration: none;
-      backdrop-filter: blur(12px);
+      white-space: nowrap;
     }
-    .return-link[hidden] {
-      display: none;
+    .animation-nav__home:hover {
+      text-decoration: underline;
     }
-    .return-link:hover {
-      border-color: rgba(0, 0, 0, 0.28);
+    .animation-nav__meta {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+    .animation-nav__meta::before {
+      content: "/";
+      margin-right: 10px;
+      color: rgba(93, 109, 126, 0.58);
+    }
+    .animation-nav__title {
+      overflow: hidden;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 760;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .summary {
       padding: 13px 16px 14px;
@@ -266,7 +290,21 @@
     }
     @media (max-width: 760px) {
       .topbar {
+        top: 112px;
         grid-template-columns: 1fr;
+      }
+      .animation-nav__inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+        width: min(100vw - 24px, 1180px);
+      }
+      .animation-nav__meta::before {
+        content: "";
+        margin: 0;
+      }
+      .animation-nav__title {
+        white-space: normal;
       }
       .summary {
         max-width: none;
@@ -278,7 +316,13 @@
   </style>
 </head>
 <body>
-  <a id="returnLink" class="return-link" href="../../index.html" hidden>Retour à l'observatoire</a>
+  <nav class="animation-nav" aria-label="Navigation de l'animation">
+    <div class="animation-nav__inner">
+      <a id="returnLink" class="animation-nav__home" href="../../index.html">Retour à l'observatoire</a>
+      <span class="animation-nav__meta">Vélo en libre partage</span>
+      <span class="animation-nav__title">BIXI Montréal - trajets du 2025-06-11</span>
+    </div>
+  </nav>
   <div id="map"></div>
   <div class="topbar">
     <section class="panel summary">
@@ -325,7 +369,6 @@
     const returnTarget = new URLSearchParams(window.location.search).get("retour");
     if (returnTarget) {
       returnLink.href = returnTarget;
-      returnLink.hidden = false;
     }
     const trips = day.trips;
 
