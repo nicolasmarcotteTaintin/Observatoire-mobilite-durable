@@ -364,11 +364,53 @@
       droppedMetric.style.display = "none";
     }
 
+    function getMapCameraLimits() {
+      let minLon = Infinity;
+      let minLat = Infinity;
+      let maxLon = -Infinity;
+      let maxLat = -Infinity;
+
+      function include(lon, lat) {
+        if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+          return;
+        }
+        minLon = Math.min(minLon, lon);
+        minLat = Math.min(minLat, lat);
+        maxLon = Math.max(maxLon, lon);
+        maxLat = Math.max(maxLat, lat);
+      }
+
+      trips.forEach(([startLon, startLat, endLon, endLat]) => {
+        include(startLon, startLat);
+        include(endLon, endLat);
+      });
+      stations.forEach((station) => include(station.lon, station.lat));
+
+      const lonSpan = maxLon - minLon;
+      const latSpan = maxLat - minLat;
+      const largestSpan = Math.max(lonSpan, latSpan);
+      const lonPad = Math.max(lonSpan * 0.18, 0.03);
+      const latPad = Math.max(latSpan * 0.18, 0.02);
+
+      return {
+        minZoom: largestSpan > 0.28 ? 9.25 : 9.8,
+        maxZoom: 18.6,
+        maxBounds: [
+          [minLon - lonPad, minLat - latPad],
+          [maxLon + lonPad, maxLat + latPad]
+        ]
+      };
+    }
+
+    const mapLimits = getMapCameraLimits();
     const map = new maplibregl.Map({
       container: "map",
       style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
       center: [-73.49, 45.522],
       zoom: 11.55,
+      minZoom: mapLimits.minZoom,
+      maxZoom: mapLimits.maxZoom,
+      maxBounds: mapLimits.maxBounds,
       pitch: 35,
       bearing: -8,
       attributionControl: false
