@@ -47,6 +47,31 @@
       box-shadow: 0 14px 40px rgba(31, 41, 55, 0.16);
       backdrop-filter: blur(12px);
     }
+    .return-link {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 760;
+      text-decoration: none;
+      backdrop-filter: blur(12px);
+    }
+    .return-link[hidden] {
+      display: none;
+    }
+    .return-link:hover {
+      border-color: rgba(0, 0, 0, 0.28);
+    }
     .summary {
       padding: 13px 16px 14px;
       max-width: 700px;
@@ -259,6 +284,7 @@
   </style>
 </head>
 <body>
+  <a id="returnLink" class="return-link" href="../../index.html" hidden>Retour à l'observatoire</a>
   <div id="map"></div>
   <div class="topbar">
     <section class="panel summary">
@@ -305,6 +331,12 @@
   <script src="./bixi_longueuil_particules_2025-06-11.js"></script>
   <script>
     const day = window.BIXI_LONGUEUIL_PARTICLE_DATA;
+    const returnLink = document.getElementById("returnLink");
+    const returnTarget = new URLSearchParams(window.location.search).get("retour");
+    if (returnTarget) {
+      returnLink.href = returnTarget;
+      returnLink.hidden = false;
+    }
     const trips = day.trips;
     const stations = day.stations;
 

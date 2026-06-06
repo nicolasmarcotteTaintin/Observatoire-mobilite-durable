@@ -633,6 +633,7 @@
       const duration = layout.querySelector("[data-animation-duration]");
       const description = layout.querySelector("[data-animation-description]");
       const frameTitle = layout.querySelector("[data-frame-title]");
+      const returnTarget = `../../index.html#${layout.closest(".animation-module")?.id || "top"}`;
       let selected = cityAnimations[0];
       let loaded = false;
 
@@ -666,7 +667,7 @@
         setNodeText(description, animation.description);
         setNodeText(frameTitle, animation.label);
         if (openLink) {
-          openLink.href = animation.html;
+          openLink.href = `${animation.html}?retour=${encodeURIComponent(returnTarget)}`;
         }
         if (frame) {
           frame.title = `Animation ${animation.label}`;
