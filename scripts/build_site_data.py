@@ -22,9 +22,35 @@ OUTPUT = ROOT / "data" / "site-data.js"
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
 ROLLING_WINDOW_DAYS = 15
 LOCAL_TIMEZONE = ZoneInfo("America/Toronto")
-AVELO_SEASON_YEAR = 2025
-AVELO_TYPICAL_DAILY_TRIPS = 9_950
-AVELO_FEQ_PEAK_TRIPS = 19_000
+AVELO_SERIES_SPECS = [
+    {
+        "year": 2024,
+        "label": "2024 publiée",
+        "seasonStart": date(2024, 5, 1),
+        "seasonEnd": date(2024, 10, 31),
+        "totalTrips": 1_280_000,
+        "peakDate": date(2024, 7, 4),
+        "peakDailyTrips": 10_731,
+        "feqTotalTrips": 103_000,
+        "feqStart": date(2024, 7, 4),
+        "feqEnd": date(2024, 7, 14),
+        "stations": 115,
+        "bikes": 1_300,
+        "source": "RTC, bilan de la quatrième saison àVélo 2024.",
+    },
+    {
+        "year": 2025,
+        "label": "2025 calibrée",
+        "seasonStart": date(2025, 4, 15),
+        "seasonEnd": date(2025, 11, 15),
+        "typicalDailyTrips": 9_950,
+        "peakDate": date(2025, 7, 8),
+        "peakDailyTrips": 19_000,
+        "stations": 165,
+        "bikes": 1_800,
+        "source": "Scénarios àVélo calibrés: journée typique 2025 et pic FEQ 2025-07-08.",
+    },
+]
 EXCLUDED_LANDMARK_NAMES = {"Jardin Jeanne-d'Arc"}
 PUBLISHED_ANNUAL_TRIPS = [
     {
@@ -46,6 +72,10 @@ SOURCE_ATTRIBUTION = [
     {
         "label": "àVélo Québec - flux GBFS",
         "url": "https://quebec.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
+    },
+    {
+        "label": "RTC - bilan àVélo 2024",
+        "url": "https://www.rtcquebec.ca/medias/communiques/pres-de-13-m-de-deplacements-pour-la-quatrieme-saison-davelo",
     },
     {
         "label": "Ville de Montréal - limites administratives de l'agglomération",
@@ -186,15 +216,21 @@ def load_rolling_averages() -> list[dict]:
     return series
 
 
-def load_avelo_rolling_averages() -> list[dict]:
-    start_date = date(AVELO_SEASON_YEAR, 1, 1)
-    season_start = date(AVELO_SEASON_YEAR, 4, 15)
-    season_end = date(AVELO_SEASON_YEAR, 11, 15)
-    feq_peak = date(AVELO_SEASON_YEAR, 7, 8)
-    season_days = (season_end - season_start).days
+def build_avelo_daily_counts(spec: dict) -> list[int]:
+    year = spec["year"]
+    start_date = date(year, 1, 1)
+    end_date = date(year, 12, 31)
+    season_start = spec["seasonStart"]
+    season_end = spec["seasonEnd"]
+    season_days = max(1, (season_end - season_start).days)
+    peak_date = spec["peakDate"]
+    peak_daily_trips = spec["peakDailyTrips"]
+    baseline = spec.get("typicalDailyTrips") or spec["totalTrips"] / (
+        (season_end - season_start).days + 1
+    )
     daily_counts = []
 
-    for offset in range((date(AVELO_SEASON_YEAR, 12, 31) - start_date).days + 1):
+    for offset in range((end_date - start_date).days + 1):
         current_date = date.fromordinal(start_date.toordinal() + offset)
         if current_date < season_start or current_date > season_end:
             daily_counts.append(0)
@@ -206,41 +242,96 @@ def load_avelo_rolling_averages() -> list[dict]:
         weather_like = 1 + 0.07 * math.sin(
             (2 * math.pi * current_date.timetuple().tm_yday) / 29 + 0.7
         )
-        feq_distance = (current_date - feq_peak).days
-        feq_bump = (AVELO_FEQ_PEAK_TRIPS - AVELO_TYPICAL_DAILY_TRIPS) * math.exp(
-            -((feq_distance / 4.2) ** 2)
+        peak_distance = (current_date - peak_date).days
+        peak_bump = max(0, peak_daily_trips - baseline) * math.exp(
+            -((peak_distance / 4.2) ** 2)
         )
-        trips = AVELO_TYPICAL_DAILY_TRIPS * seasonality * weekly * weather_like + feq_bump
-        daily_counts.append(max(0, min(AVELO_FEQ_PEAK_TRIPS, round(trips))))
+        trips = baseline * seasonality * weekly * weather_like + peak_bump
+        daily_counts.append(max(0, min(peak_daily_trips, round(trips))))
 
-    points = []
-    for index, trips in enumerate(daily_counts):
-        window = daily_counts[max(0, index - ROLLING_WINDOW_DAYS + 1) : index + 1]
-        rolling = sum(window) / len(window)
-        current_date = date.fromordinal(start_date.toordinal() + index)
-        points.append(
+    if "totalTrips" in spec:
+        daily_counts = scale_avelo_counts_to_total(daily_counts, spec)
+
+    return daily_counts
+
+
+def scale_avelo_counts_to_total(daily_counts: list[int], spec: dict) -> list[int]:
+    target_total = spec["totalTrips"]
+    peak_index = (spec["peakDate"] - date(spec["year"], 1, 1)).days
+    season_indexes = [
+        index
+        for index in range(len(daily_counts))
+        if spec["seasonStart"]
+        <= date.fromordinal(date(spec["year"], 1, 1).toordinal() + index)
+        <= spec["seasonEnd"]
+    ]
+    fixed_peak = min(spec["peakDailyTrips"], target_total)
+    adjustable_indexes = [index for index in season_indexes if index != peak_index]
+    adjustable_sum = sum(daily_counts[index] for index in adjustable_indexes)
+    scale = (target_total - fixed_peak) / adjustable_sum if adjustable_sum else 1
+
+    scaled = [0] * len(daily_counts)
+    scaled[peak_index] = fixed_peak
+    fractions = []
+    for index in adjustable_indexes:
+        raw_value = daily_counts[index] * scale
+        value = min(spec["peakDailyTrips"] - 1, max(0, math.floor(raw_value)))
+        scaled[index] = value
+        fractions.append((raw_value - value, index))
+
+    remainder = target_total - sum(scaled)
+    for _fraction, index in sorted(fractions, reverse=True):
+        if remainder <= 0:
+            break
+        if scaled[index] < spec["peakDailyTrips"] - 1:
+            scaled[index] += 1
+            remainder -= 1
+
+    return scaled
+
+
+def load_avelo_rolling_averages() -> list[dict]:
+    series = []
+    for spec in AVELO_SERIES_SPECS:
+        year = spec["year"]
+        start_date = date(year, 1, 1)
+        daily_counts = build_avelo_daily_counts(spec)
+        points = []
+        for index, trips in enumerate(daily_counts):
+            window = daily_counts[max(0, index - ROLLING_WINDOW_DAYS + 1) : index + 1]
+            rolling = sum(window) / len(window)
+            current_date = date.fromordinal(start_date.toordinal() + index)
+            points.append(
+                {
+                    "day": index + 1,
+                    "date": current_date.isoformat(),
+                    "trips": trips,
+                    "rollingAvg": round(rolling, 1),
+                }
+            )
+
+        series.append(
             {
-                "day": index + 1,
-                "date": current_date.isoformat(),
-                "trips": trips,
-                "rollingAvg": round(rolling, 1),
+                "year": year,
+                "label": spec["label"],
+                "partial": False,
+                "calibrated": True,
+                "lastDate": date(year, 12, 31).isoformat(),
+                "windowDays": ROLLING_WINDOW_DAYS,
+                "seasonStart": spec["seasonStart"].isoformat(),
+                "seasonEnd": spec["seasonEnd"].isoformat(),
+                "totalTrips": spec.get("totalTrips", sum(daily_counts)),
+                "typicalDailyTrips": spec.get("typicalDailyTrips"),
+                "peakDate": spec["peakDate"].isoformat(),
+                "peakDailyTrips": spec["peakDailyTrips"],
+                "feqTotalTrips": spec.get("feqTotalTrips"),
+                "stations": spec.get("stations"),
+                "bikes": spec.get("bikes"),
+                "source": spec["source"],
+                "points": points,
             }
         )
-
-    return [
-        {
-            "year": AVELO_SEASON_YEAR,
-            "label": f"{AVELO_SEASON_YEAR} calibrée",
-            "partial": False,
-            "calibrated": True,
-            "lastDate": date(AVELO_SEASON_YEAR, 12, 31).isoformat(),
-            "windowDays": ROLLING_WINDOW_DAYS,
-            "typicalDailyTrips": AVELO_TYPICAL_DAILY_TRIPS,
-            "peakDailyTrips": AVELO_FEQ_PEAK_TRIPS,
-            "source": "Scénarios àVélo calibrés: journée typique 2025 et pic FEQ 2025-07-08.",
-            "points": points,
-        }
-    ]
+    return series
 
 
 def load_coverage() -> list[dict]:

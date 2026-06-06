@@ -574,7 +574,9 @@
         const allValues = seasonalRows.flatMap((row) => row.points.map((point) => point.rollingAvg));
         const maxRolling = Math.max(...allValues);
         const yMax = Math.ceil(maxRolling / 10000) * 10000;
-        const x = (day) => margin.left + ((day - 1) / 365) * plotWidth;
+        const maxDay = Math.max(...seasonalRows.flatMap((row) => row.points.map((point) => point.day)));
+        const daySpan = Math.max(1, maxDay - 1);
+        const x = (day) => margin.left + ((day - 1) / daySpan) * plotWidth;
         const y = (value) => margin.top + plotHeight - (value / yMax) * plotHeight;
 
         [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
@@ -703,7 +705,7 @@
       caption: $("#aveloSeasonalChartCaption"),
       sourceRows: data.aveloSeasonalRolling,
       chartTitle: "àVélo - moyenne glissante sur 15 jours",
-      chartDesc: "Série saisonnière calibrée à partir des scénarios àVélo.",
+      chartDesc: "Séries saisonnières calibrées à partir des repères publiés et des scénarios àVélo.",
       captionLabel: "Moyenne glissante 15 jours àVélo",
       emptyLabel: "Coche la série àVélo",
     });
