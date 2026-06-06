@@ -36,6 +36,10 @@
     return compact.format(Math.round(value));
   }
 
+  function formatShortTrips(value) {
+    return `${oneDecimal.format(value / 1000000)} M`;
+  }
+
   function formatDecimal(value) {
     return oneDecimal.format(value);
   }
@@ -344,32 +348,157 @@
   }
 
   function initCharts() {
-    const tabs = $("#chartTabs");
-    const image = $("#annualChart");
+    const filters = $("#yearFilters");
+    const svg = $("#annualTrendChart");
     const caption = $("#chartCaption");
+    const rows = [...data.annualTrips].sort((a, b) => a.year - b.year);
+    const selectedYears = new Set(rows.map((row) => row.year));
+    const colors = ["#137a5d", "#2f6f9f", "#d69b28", "#df5c2f", "#0f4f40", "#c8473a"];
 
-    data.charts.forEach((chart, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = chart.label;
-      button.setAttribute("role", "tab");
-      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
-      button.classList.toggle("is-active", index === 0);
-      button.addEventListener("click", () => {
-        tabs.querySelectorAll("button").forEach((tab) => {
-          const active = tab === button;
-          tab.classList.toggle("is-active", active);
-          tab.setAttribute("aria-selected", String(active));
-        });
-        image.src = chart.src;
-        caption.textContent = chart.caption;
+    function renderAnnualTrend() {
+      const visibleRows = rows.filter((row) => selectedYears.has(row.year));
+      svg.replaceChildren();
+
+      const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.id = "annualTrendTitle";
+      title.textContent = "Comparaison annuelle des trajets BIXI";
+      const desc = document.createElementNS("http://www.w3.org/2000/svg", "desc");
+      desc.id = "annualTrendDesc";
+      desc.textContent = visibleRows.length
+        ? `Années affichées: ${visibleRows.map((row) => row.year).join(", ")}.`
+        : "Aucune année affichée.";
+      svg.append(title, desc);
+
+      const width = 760;
+      const height = 360;
+      const margin = { top: 28, right: 28, bottom: 58, left: 76 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const maxTrips = Math.max(...rows.map((row) => row.trips));
+      const yMax = Math.ceil(maxTrips / 1000000) * 1000000;
+      const minYear = Math.min(...rows.map((row) => row.year));
+      const maxYear = Math.max(...rows.map((row) => row.year));
+      const yearSpan = Math.max(1, maxYear - minYear);
+      const x = (year) => margin.left + ((year - minYear) / yearSpan) * plotWidth;
+      const y = (trips) => margin.top + plotHeight - (trips / yMax) * plotHeight;
+
+      [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
+        const value = yMax * ratio;
+        const yPos = y(value);
+        const grid = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        grid.setAttribute("x1", String(margin.left));
+        grid.setAttribute("x2", String(width - margin.right));
+        grid.setAttribute("y1", String(yPos));
+        grid.setAttribute("y2", String(yPos));
+        grid.setAttribute("class", "annual-grid-line");
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", String(margin.left - 12));
+        label.setAttribute("y", String(yPos + 4));
+        label.setAttribute("class", "annual-axis-label annual-axis-label-y");
+        label.textContent = formatShortTrips(value);
+        svg.append(grid, label);
       });
-      tabs.append(button);
+
+      rows.forEach((row) => {
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        tick.setAttribute("x1", String(x(row.year)));
+        tick.setAttribute("x2", String(x(row.year)));
+        tick.setAttribute("y1", String(height - margin.bottom));
+        tick.setAttribute("y2", String(height - margin.bottom + 6));
+        tick.setAttribute("class", "annual-axis-tick");
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", String(x(row.year)));
+        label.setAttribute("y", String(height - margin.bottom + 28));
+        label.setAttribute("class", "annual-axis-label annual-axis-label-x");
+        label.textContent = String(row.year);
+        svg.append(tick, label);
+      });
+
+      const axisX = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      axisX.setAttribute("x1", String(margin.left));
+      axisX.setAttribute("x2", String(width - margin.right));
+      axisX.setAttribute("y1", String(height - margin.bottom));
+      axisX.setAttribute("y2", String(height - margin.bottom));
+      axisX.setAttribute("class", "annual-axis-line");
+      const axisY = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      axisY.setAttribute("x1", String(margin.left));
+      axisY.setAttribute("x2", String(margin.left));
+      axisY.setAttribute("y1", String(margin.top));
+      axisY.setAttribute("y2", String(height - margin.bottom));
+      axisY.setAttribute("class", "annual-axis-line");
+      svg.append(axisX, axisY);
+
+      if (!visibleRows.length) {
+        const empty = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        empty.setAttribute("x", String(width / 2));
+        empty.setAttribute("y", String(height / 2));
+        empty.setAttribute("class", "annual-empty");
+        empty.textContent = "Coche au moins une année";
+        svg.append(empty);
+        caption.textContent = "Aucune année sélectionnée.";
+        return;
+      }
+
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute(
+        "d",
+        visibleRows
+          .map((row, index) => `${index === 0 ? "M" : "L"} ${x(row.year).toFixed(2)} ${y(row.trips).toFixed(2)}`)
+          .join(" "),
+      );
+      path.setAttribute("class", "annual-line");
+      svg.append(path);
+
+      visibleRows.forEach((row) => {
+        const color = colors[rows.findIndex((item) => item.year === row.year) % colors.length];
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.setAttribute("class", row.partial ? "annual-point annual-point-partial" : "annual-point");
+        const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        point.setAttribute("cx", String(x(row.year)));
+        point.setAttribute("cy", String(y(row.trips)));
+        point.setAttribute("r", "7");
+        point.setAttribute("style", `--point-color: ${color}`);
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", String(x(row.year)));
+        label.setAttribute("y", String(y(row.trips) - 14));
+        label.setAttribute("class", "annual-point-label");
+        label.textContent = `${row.year} · ${formatShortTrips(row.trips)}${row.partial ? " partiel" : ""}`;
+        group.append(point, label);
+        svg.append(group);
+      });
+
+      caption.textContent = `Trajets annuels BIXI: ${visibleRows.map((row) => row.year).join(", ")}.`;
+    }
+
+    rows.forEach((row, index) => {
+      const label = document.createElement("label");
+      label.className = "year-filter";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = true;
+      checkbox.value = String(row.year);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          selectedYears.add(row.year);
+        } else {
+          selectedYears.delete(row.year);
+        }
+        renderAnnualTrend();
+      });
+      const swatch = document.createElement("span");
+      swatch.className = "year-filter-swatch";
+      swatch.style.background = colors[index % colors.length];
+      const text = document.createElement("span");
+      text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
+      label.append(checkbox, swatch, text);
+      filters.append(label);
     });
+
+    renderAnnualTrend();
 
     const bars = $("#annualBars");
     const maxTrips = Math.max(...data.annualTrips.map((row) => row.trips));
-    data.annualTrips.forEach((row) => {
+    rows.forEach((row) => {
       const item = document.createElement("div");
       item.className = "annual-row";
       const width = Math.max(4, (row.trips / maxTrips) * 100);

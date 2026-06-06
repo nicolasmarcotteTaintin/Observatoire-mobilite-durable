@@ -17,10 +17,22 @@ OUTPUT = ROOT / "data" / "site-data.js"
 
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
 EXCLUDED_LANDMARK_NAMES = {"Jardin Jeanne-d'Arc"}
+PUBLISHED_ANNUAL_TRIPS = [
+    {
+        "year": 2019,
+        "trips": 5800000,
+        "partial": False,
+        "source": "BIXI Montreal bilan 2019",
+    },
+]
 SOURCE_ATTRIBUTION = [
     {
         "label": "BIXI Montréal - données ouvertes et flux GBFS",
         "url": "https://bixi.com/fr/donnees-ouvertes/",
+    },
+    {
+        "label": "BIXI Montréal - bilan 2019",
+        "url": "https://www.newswire.ca/news-releases/bixi-montreal-presents-a-positive-financial-balance-sheet-for-2019-following-bixi-s-busiest-season-in-its-history-marie-elaine-farley-passes-the-torch-after-6-years-as-president-817987369.html",
     },
     {
         "label": "àVélo Québec - flux GBFS",
@@ -247,7 +259,7 @@ def load_stations() -> tuple[list[dict], dict]:
 
 
 def main() -> None:
-    annual_trips = []
+    annual_trips = [dict(row) for row in PUBLISHED_ANNUAL_TRIPS]
     for year in CSV_YEARS:
         path = BIXI_ROOT / f"data/DonneesOuvertes{year}.csv"
         annual_trips.append(

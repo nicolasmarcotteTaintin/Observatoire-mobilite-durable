@@ -523,14 +523,101 @@ h4 {
   overflow: hidden;
 }
 
-#chartTabs {
+.year-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   padding: 14px;
   border-bottom: 1px solid var(--line);
 }
 
-#annualChart {
-  width: 100%;
+.year-filter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.year-filter input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.year-filter-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.annual-chart-wrap {
+  padding: 10px 12px 0;
   background: #fff;
+}
+
+#annualTrendChart {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 280px;
+}
+
+.annual-grid-line {
+  stroke: rgba(98, 115, 108, 0.2);
+  stroke-width: 1;
+}
+
+.annual-axis-line,
+.annual-axis-tick {
+  stroke: rgba(23, 33, 29, 0.45);
+  stroke-width: 1.5;
+}
+
+.annual-line {
+  fill: none;
+  stroke: var(--green-dark);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.annual-point circle {
+  fill: var(--point-color);
+  stroke: #fff;
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 4px rgba(23, 33, 29, 0.18));
+}
+
+.annual-point-partial circle {
+  stroke: var(--ink);
+  stroke-dasharray: 3 2;
+}
+
+.annual-point-label,
+.annual-axis-label,
+.annual-empty {
+  fill: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.annual-point-label,
+.annual-axis-label-x,
+.annual-empty {
+  text-anchor: middle;
+}
+
+.annual-axis-label-y {
+  text-anchor: end;
 }
 
 #chartCaption {

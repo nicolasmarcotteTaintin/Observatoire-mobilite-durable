@@ -61,7 +61,7 @@
           <div class="source-row" aria-label="Sources">
             <span>BIXI données ouvertes</span>
             <span>GBFS courant</span>
-            <span>CSV 2022-2026</span>
+            <span>Historique 2019, CSV 2022-2026</span>
           </div>
         </div>
 
@@ -94,9 +94,14 @@
 
           <div class="trend-layout">
             <figure class="chart-panel">
-              <div id="chartTabs" class="segmented-control" role="tablist" aria-label="Graphiques annuels"></div>
-              <img id="annualChart" src="assets/annual/moyenne-15-jours-2022-2026.png" alt="Comparaison des moyennes mobiles de trajets BIXI sur 15 jours">
-              <figcaption id="chartCaption">Moyenne mobile sur 15 jours, avec 2025 et 2026.</figcaption>
+              <div id="yearFilters" class="year-filters" role="group" aria-label="Années affichées"></div>
+              <div class="annual-chart-wrap">
+                <svg id="annualTrendChart" viewBox="0 0 760 360" role="img" aria-labelledby="annualTrendTitle annualTrendDesc">
+                  <title id="annualTrendTitle">Comparaison annuelle des trajets BIXI</title>
+                  <desc id="annualTrendDesc">Trajets annuels selon les années sélectionnées.</desc>
+                </svg>
+              </div>
+              <figcaption id="chartCaption">Trajets annuels BIXI, années sélectionnées.</figcaption>
             </figure>
 
             <aside class="annual-panel" aria-labelledby="annual-title">
