@@ -1,0 +1,7 @@
+.DS_Store
+**/.DS_Store
+.git
+.matplotlib_cache
+.venv
+__pycache__
+*.pyc

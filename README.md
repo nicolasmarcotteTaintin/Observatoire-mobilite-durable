@@ -22,3 +22,14 @@ Pour pointer vers un autre dossier source:
 ```bash
 BIXI_SOURCE_ROOT=/chemin/vers/bixi python3 scripts/build_site_data.py
 ```
+
+## Déployer sur Vercel
+
+Le site est statique et ne demande pas de build step. Dans Vercel:
+
+- Framework Preset: `Other`
+- Build Command: laisser vide
+- Output Directory: `.`
+
+`vercel.json` configure les headers de sécurité et le cache CDN:
+les fichiers vivants (`index.html`, `app.js`, `styles.css`, `data/site-data.js`) restent revalidés à chaque visite, tandis que les images et gros exports JS d'animations sont mis en cache plus longtemps.
