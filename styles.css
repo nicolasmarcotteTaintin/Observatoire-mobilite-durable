@@ -531,6 +531,14 @@ h4 {
   border-bottom: 1px solid var(--line);
 }
 
+.chart-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
 .year-filter {
   display: inline-flex;
   align-items: center;
@@ -544,6 +552,23 @@ h4 {
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.chart-tabs button {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.chart-tabs button.is-active {
+  border-color: var(--green-dark);
+  color: #fff;
+  background: var(--green-dark);
 }
 
 .year-filter input {
@@ -621,6 +646,30 @@ h4 {
 }
 
 #chartCaption {
+  padding: 12px 14px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.seasonal-chart-panel {
+  margin-top: 20px;
+}
+
+.seasonal-chart-wrap {
+  padding: 14px;
+  overflow-x: auto;
+  background: #fff;
+}
+
+#annualChart {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  border-radius: 6px;
+}
+
+#seasonalChartCaption {
   padding: 12px 14px 14px;
   color: var(--muted);
   font-size: 13px;
@@ -1200,9 +1249,15 @@ tbody tr:last-child td {
     padding: 12px;
   }
 
-  .year-filter {
+  .year-filter,
+  .chart-tabs button {
     min-height: 32px;
     font-size: 12px;
+  }
+
+  .chart-tabs {
+    gap: 8px;
+    padding: 12px;
   }
 
   .annual-chart-wrap {

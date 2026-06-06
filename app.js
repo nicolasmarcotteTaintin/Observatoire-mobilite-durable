@@ -511,6 +511,39 @@
       `;
       bars.append(item);
     });
+
+    const chartTabs = $("#chartTabs");
+    const annualChart = $("#annualChart");
+    const seasonalCaption = $("#seasonalChartCaption");
+    const seasonalCharts = data.charts || [];
+    if (chartTabs && annualChart && seasonalCharts.length) {
+      function setSeasonalChart(chart) {
+        annualChart.src = chart.src;
+        annualChart.alt = chart.caption;
+        setText("seasonalChartCaption", chart.caption);
+        chartTabs.querySelectorAll("button").forEach((button) => {
+          const isActive = button.dataset.chartId === chart.id;
+          button.classList.toggle("is-active", isActive);
+          button.setAttribute("aria-selected", String(isActive));
+        });
+      }
+
+      seasonalCharts.forEach((chart, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = chart.label;
+        button.dataset.chartId = chart.id;
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-selected", String(index === 0));
+        button.classList.toggle("is-active", index === 0);
+        button.addEventListener("click", () => setSeasonalChart(chart));
+        chartTabs.append(button);
+      });
+      if (seasonalCaption) {
+        seasonalCaption.textContent = seasonalCharts[0].caption;
+      }
+      setSeasonalChart(seasonalCharts[0]);
+    }
   }
 
   function initCoverage() {
