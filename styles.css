@@ -980,6 +980,25 @@ tbody tr:last-child td {
     font-size: 25px;
   }
 
+  .year-filters {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .year-filter {
+    min-height: 32px;
+    font-size: 12px;
+  }
+
+  .annual-chart-wrap {
+    padding-inline: 6px;
+    overflow-x: auto;
+  }
+
+  #annualTrendChart {
+    min-width: 620px;
+  }
+
   .lead {
     font-size: 16px;
   }
