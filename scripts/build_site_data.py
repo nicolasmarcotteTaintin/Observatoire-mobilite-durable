@@ -12,12 +12,24 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BIXI_ROOT = Path(
-    os.environ.get("BIXI_SOURCE_ROOT", "/Volumes/Extreme SSD/github_external/bixi")
-)
+BIXI_ROOT = Path(os.environ.get("BIXI_SOURCE_ROOT", ROOT.parent / "bixi"))
 OUTPUT = ROOT / "data" / "site-data.js"
 
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
+SOURCE_ATTRIBUTION = [
+    {
+        "label": "BIXI Montréal - données ouvertes et flux GBFS",
+        "url": "https://bixi.com/fr/donnees-ouvertes/",
+    },
+    {
+        "label": "àVélo Québec - flux GBFS",
+        "url": "https://quebec.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
+    },
+    {
+        "label": "Ville de Montréal - limites administratives de l'agglomération",
+        "url": "https://donnees.montreal.ca/dataset/limites-administratives-agglomeration",
+    },
+]
 
 ANIMATIONS = [
     {
@@ -268,7 +280,7 @@ def main() -> None:
 
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "sourceRoot": str(BIXI_ROOT),
+        "sourceAttribution": SOURCE_ATTRIBUTION,
         "annualTrips": annual_trips,
         "coverage": coverage,
         "stations": stations,

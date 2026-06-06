@@ -17,7 +17,7 @@ Puis ouvrir `http://localhost:8000`.
 python3 scripts/build_site_data.py
 ```
 
-Le script lit les CSV et exports du dossier `/Volumes/Extreme SSD/github_external/bixi`, puis écrit `data/site-data.js`.
+Le script lit les CSV et exports du dossier source `bixi`, puis écrit `data/site-data.js`.
 Pour pointer vers un autre dossier source:
 
 ```bash

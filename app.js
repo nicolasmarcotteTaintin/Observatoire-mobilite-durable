@@ -93,7 +93,32 @@
       "generatedAt",
       `Données préparées le ${dateTime.format(new Date(data.generatedAt))}`,
     );
-    setText("sourceRoot", `Source: ${data.sourceRoot}`);
+    renderSourceReferences();
+  }
+
+  function renderSourceReferences() {
+    const element = document.getElementById("sourceReferences");
+    if (!element) {
+      return;
+    }
+    const sources = data.sourceAttribution || [];
+    if (!sources.length) {
+      element.textContent = "Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.";
+      return;
+    }
+
+    element.textContent = "Sources: ";
+    sources.forEach((source, index) => {
+      if (index > 0) {
+        element.append(document.createTextNode("; "));
+      }
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = source.label;
+      element.append(link);
+    });
   }
 
   function initStationMap() {
