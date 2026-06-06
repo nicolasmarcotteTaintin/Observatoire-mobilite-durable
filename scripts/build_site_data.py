@@ -16,6 +16,7 @@ BIXI_ROOT = Path(os.environ.get("BIXI_SOURCE_ROOT", ROOT.parent / "bixi"))
 OUTPUT = ROOT / "data" / "site-data.js"
 
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
+EXCLUDED_LANDMARK_NAMES = {"Jardin Jeanne-d'Arc"}
 SOURCE_ATTRIBUTION = [
     {
         "label": "BIXI Montréal - données ouvertes et flux GBFS",
@@ -144,6 +145,12 @@ def parse_animation(path: Path) -> dict:
         for key, value in data.items()
         if key not in {"trips", "stations", "metro_stations"}
     }
+    if "landmarks" in metadata:
+        metadata["landmarks"] = [
+            landmark
+            for landmark in metadata["landmarks"]
+            if landmark.get("name") not in EXCLUDED_LANDMARK_NAMES
+        ]
     metadata["tripCountInExport"] = len(trips)
     metadata["averageDurationMin"] = average_duration
     metadata["peakHour"] = peak_hour
