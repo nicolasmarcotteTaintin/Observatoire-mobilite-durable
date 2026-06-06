@@ -129,6 +129,10 @@ button {
   align-items: stretch;
 }
 
+.dashboard-grid-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .intro-column {
   display: flex;
   min-width: 0;

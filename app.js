@@ -98,6 +98,9 @@
 
   function initStationMap() {
     const svg = $("#stationMap");
+    if (!svg) {
+      return;
+    }
     const networkControls = $("#stationNetworkControls");
     const controls = document.querySelectorAll("[data-state-filter]");
     const fallbackNetwork = {

@@ -22,7 +22,7 @@
 
   <main id="top">
     <section class="dashboard-shell" aria-labelledby="page-title">
-      <div class="dashboard-grid">
+      <div class="dashboard-grid dashboard-grid-single">
         <div class="intro-column">
           <p class="eyebrow">BIXI, aVelo, stations et trajets ouverts</p>
           <h1 id="page-title">L'Observatoire de la mobilité durable</h1>
@@ -60,34 +60,6 @@
           </div>
         </div>
 
-        <section class="station-panel" aria-labelledby="station-title">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">État du réseau</p>
-              <h2 id="station-title">Stations BIXI en service</h2>
-            </div>
-            <p id="stationUpdated" class="timestamp">--</p>
-          </div>
-
-          <div class="station-controls">
-            <div id="stationNetworkControls" class="network-controls" role="group" aria-label="Choisir le réseau de stations"></div>
-            <div class="state-controls" role="group" aria-label="Filtrer les stations">
-              <button type="button" class="is-active" data-state-filter="all" aria-pressed="true">Toutes</button>
-              <button type="button" data-state-filter="balanced" aria-pressed="false">Équilibrées</button>
-              <button type="button" data-state-filter="low" aria-pressed="false">Faibles</button>
-              <button type="button" data-state-filter="empty" aria-pressed="false">Vides</button>
-              <button type="button" data-state-filter="full" aria-pressed="false">Pleines</button>
-            </div>
-          </div>
-
-          <figure class="station-map-wrap">
-            <svg id="stationMap" viewBox="0 0 960 620" role="img" aria-labelledby="stationMapTitle stationMapDesc">
-              <title id="stationMapTitle">Carte schématique des stations BIXI</title>
-              <desc id="stationMapDesc">Nuage de points géolocalisés représentant les stations BIXI en service.</desc>
-            </svg>
-            <figcaption id="stationMapSummary">--</figcaption>
-          </figure>
-        </section>
       </div>
     </section>
 
