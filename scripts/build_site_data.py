@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Build the lightweight data payload used by the Observatoire du velo site."""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BIXI_ROOT = Path(
+    os.environ.get("BIXI_SOURCE_ROOT", "/Volumes/Extreme SSD/github_external/bixi")
+)
+OUTPUT = ROOT / "data" / "site-data.js"
+
+CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
+
+ANIMATIONS = [
+    {
+        "id": "bixi-2026-04-30",
+        "label": "BIXI 2026",
+        "network": "BIXI Montreal",
+        "description": "Journee type de printemps, extraite des donnees ouvertes 2026.",
+        "html": "assets/animations/bixi_particules_2026-04-30.html",
+        "js_source": BIXI_ROOT / "output/bixi_particules_2026-04-30.js",
+    },
+    {
+        "id": "bixi-2025-06-11",
+        "label": "BIXI STM",
+        "network": "BIXI Montreal",
+        "description": "Journee du 11 juin 2025, annotee comme greve STM dans le graphique annuel.",
+        "html": "assets/animations/bixi_particules_2025-06-11.html",
+        "js_source": BIXI_ROOT / "output/bixi_particules_2025-06-11.js",
+    },
+    {
+        "id": "longueuil-2025-06-11",
+        "label": "Longueuil",
+        "network": "BIXI Longueuil",
+        "description": "Trajets touchant le reseau BIXI de Longueuil le 11 juin 2025.",
+        "html": "assets/animations/bixi_longueuil_particules_2025-06-11.html",
+        "js_source": BIXI_ROOT / "output/bixi_longueuil_particules_2025-06-11.js",
+    },
+    {
+        "id": "avelo-typique",
+        "label": "aVelo type",
+        "network": "aVelo Quebec",
+        "description": "Animation d'une journee typique du reseau aVelo a Quebec.",
+        "html": "assets/animations/avelo_particules_journee_typique.html",
+        "js_source": BIXI_ROOT / "output/avelo_particules_journee_typique.js",
+    },
+    {
+        "id": "avelo-feq-2025-07-08",
+        "label": "aVelo FEQ",
+        "network": "aVelo Quebec",
+        "description": "Pic du Festival d'ete de Quebec, le 8 juillet 2025.",
+        "html": "assets/animations/avelo_particules_feq_peak_2025-07-08.html",
+        "js_source": BIXI_ROOT / "output/avelo_particules_feq_peak_2025-07-08.js",
+    },
+]
+
+
+def count_csv_trips(path: Path) -> int:
+    with path.open("rb") as handle:
+        line_count = 0
+        while chunk := handle.read(1024 * 1024):
+            line_count += chunk.count(b"\n")
+    return max(0, line_count - 1)
+
+
+def load_coverage() -> list[dict]:
+    path = BIXI_ROOT / "output/bixi_stations_arrondissements.csv"
+    rows = []
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            rows.append(
+                {
+                    "rankStationsPer10k": int(row["rank_stations_per_10k"]),
+                    "arrondissement": row["arrondissement"],
+                    "population2021": int(row["population_2021"]),
+                    "stations": int(row["stations"]),
+                    "stationsPer10k": float(row["stations_per_10k"]),
+                    "residentsPerStation": float(row["residents_per_station"]),
+                    "rankAvgWalk": int(row["rank_avg_walk"]),
+                    "avgWalkMin": float(row["avg_walk_min"]),
+                    "gridSamples": int(row["grid_samples"]),
+                }
+            )
+    return rows
+
+
+def parse_animation(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"window\.[A-Z_]+_DATA\s*=\s*", text)
+    if not match:
+        match = re.match(r"window\.[A-Z_]+\s*=\s*", text)
+    if not match:
+        raise ValueError(f"Cannot find JS data assignment in {path}")
+
+    data, _ = json.JSONDecoder().raw_decode(text[match.end() :])
+    trips = data.get("trips", [])
+    hour_bins = [0] * 24
+    durations = []
+    for trip in trips:
+        if len(trip) < 6:
+            continue
+        start_second = max(0, min(86_399, int(trip[4])))
+        end_second = max(start_second, min(86_400, int(trip[5])))
+        hour_bins[start_second // 3600] += 1
+        durations.append(end_second - start_second)
+
+    peak_hour = max(range(24), key=lambda hour: hour_bins[hour]) if trips else None
+    average_duration = (
+        round(sum(durations) / len(durations) / 60, 1) if durations else None
+    )
+
+    metadata = {
+        key: value
+        for key, value in data.items()
+        if key not in {"trips", "stations", "metro_stations"}
+    }
+    metadata["tripCountInExport"] = len(trips)
+    metadata["averageDurationMin"] = average_duration
+    metadata["peakHour"] = peak_hour
+    metadata["stationCountInExport"] = len(data.get("stations", []))
+    return metadata
+
+
+def load_stations() -> tuple[list[dict], dict]:
+    info_path = BIXI_ROOT / "data/external/bixi_current/station_information.json"
+    status_path = BIXI_ROOT / "data/external/bixi_current/station_status.json"
+
+    info = json.loads(info_path.read_text(encoding="utf-8"))
+    status = json.loads(status_path.read_text(encoding="utf-8"))
+    status_by_id = {
+        station["station_id"]: station for station in status["data"]["stations"]
+    }
+
+    stations = []
+    for station in info["data"]["stations"]:
+        station_status = status_by_id.get(station["station_id"], {})
+        if station_status.get("is_installed") != 1:
+            continue
+
+        bikes = int(station_status.get("num_bikes_available", 0))
+        ebikes = int(station_status.get("num_ebikes_available", 0))
+        docks = int(station_status.get("num_docks_available", 0))
+        capacity = int(station.get("capacity") or 0)
+        if bikes == 0:
+            state = "empty"
+        elif bikes <= 2:
+            state = "low"
+        elif docks == 0:
+            state = "full"
+        else:
+            state = "balanced"
+
+        stations.append(
+            {
+                "id": station["station_id"],
+                "name": station["name"],
+                "lat": float(station["lat"]),
+                "lon": float(station["lon"]),
+                "capacity": capacity,
+                "bikes": bikes,
+                "ebikes": ebikes,
+                "docks": docks,
+                "renting": station_status.get("is_renting") == 1,
+                "returning": station_status.get("is_returning") == 1,
+                "state": state,
+            }
+        )
+
+    summary = {
+        "feedUpdatedUtc": datetime.fromtimestamp(
+            int(info["last_updated"]), timezone.utc
+        ).isoformat(),
+        "statusUpdatedUtc": datetime.fromtimestamp(
+            int(status["last_updated"]), timezone.utc
+        ).isoformat(),
+        "stationsInstalled": len(stations),
+        "stationsInFeed": len(info["data"]["stations"]),
+        "stationsRenting": sum(1 for station in stations if station["renting"]),
+        "stationsReturning": sum(1 for station in stations if station["returning"]),
+        "totalCapacity": sum(station["capacity"] for station in stations),
+        "bikesAvailable": sum(station["bikes"] for station in stations),
+        "ebikesAvailable": sum(station["ebikes"] for station in stations),
+        "docksAvailable": sum(station["docks"] for station in stations),
+        "emptyStations": sum(1 for station in stations if station["state"] == "empty"),
+        "lowStations": sum(1 for station in stations if station["state"] == "low"),
+    }
+    return stations, summary
+
+
+def main() -> None:
+    annual_trips = []
+    for year in CSV_YEARS:
+        path = BIXI_ROOT / f"data/DonneesOuvertes{year}.csv"
+        annual_trips.append(
+            {
+                "year": year,
+                "trips": count_csv_trips(path),
+                "partial": year == 2026,
+                "source": f"data/DonneesOuvertes{year}.csv",
+            }
+        )
+
+    coverage = load_coverage()
+    stations, station_summary = load_stations()
+
+    animations = []
+    for spec in ANIMATIONS:
+        animation = {key: value for key, value in spec.items() if key != "js_source"}
+        animation.update(parse_animation(spec["js_source"]))
+        animations.append(animation)
+
+    charts = [
+        {
+            "id": "2022-2026",
+            "label": "2022-2026",
+            "src": "assets/annual/moyenne-15-jours-2022-2026.png",
+            "caption": "Moyenne mobile sur 15 jours, avec 2025 et 2026.",
+        },
+        {
+            "id": "2022-2024-2026",
+            "label": "Sans 2025",
+            "src": "assets/annual/moyenne-15-jours-2022-2024-2026.png",
+            "caption": "Comparaison historique sans la courbe 2025.",
+        },
+        {
+            "id": "2022-2024",
+            "label": "Archive",
+            "src": "assets/annual/moyenne-15-jours-2022-2024.png",
+            "caption": "Version archive 2022-2024.",
+        },
+    ]
+
+    payload = {
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "sourceRoot": str(BIXI_ROOT),
+        "annualTrips": annual_trips,
+        "coverage": coverage,
+        "stations": stations,
+        "stationSummary": station_summary,
+        "animations": animations,
+        "charts": charts,
+    }
+
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(
+        "window.OBS_VELO_DATA = "
+        + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        + ";\n",
+        encoding="utf-8",
+    )
+    print(f"Wrote {OUTPUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

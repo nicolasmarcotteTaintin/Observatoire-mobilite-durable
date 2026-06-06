@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIXI particules 2026-04-30</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --panel: rgba(255, 255, 255, 0.92);
+      --text: #17202a;
+      --muted: #5d6d7e;
+      --accent: #e84d2a;
+      --line: rgba(23, 32, 42, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #f5f6f2;
+      overflow: hidden;
+    }
+    #map {
+      position: fixed;
+      inset: 0;
+      filter: contrast(1.16) saturate(1.08) brightness(0.98);
+    }
+    .topbar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      pointer-events: none;
+    }
+    .panel {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 8px;
+      box-shadow: 0 14px 40px rgba(31, 41, 55, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    .summary {
+      padding: 13px 16px 14px;
+      max-width: 620px;
+    }
+    .title {
+      margin: 0 0 7px;
+      font-size: 19px;
+      line-height: 1.15;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .metric strong {
+      color: var(--text);
+      font-weight: 720;
+    }
+    .controls {
+      width: min(520px, calc(100vw - 32px));
+      padding: 12px;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 72px;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      height: 38px;
+      width: 44px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+    button:hover { border-color: rgba(0, 0, 0, 0.36); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .time {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-size: 15px;
+      font-weight: 760;
+    }
+    .control-meta {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .speed {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-self: end;
+    }
+    .speed input {
+      width: 112px;
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+    .maplibregl-ctrl-bottom-left,
+    .maplibregl-ctrl-bottom-right {
+      display: none;
+    }
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+      .summary {
+        max-width: none;
+      }
+      .controls {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="topbar">
+    <section class="panel summary">
+      <h1 class="title">BIXI - trajets du 2026-04-30</h1>
+      <div class="metrics">
+        <span class="metric"><strong id="renderedTrips">-</strong> trajets animés</span>
+        <span class="metric"><strong id="activeTrips">-</strong> en cours</span>
+        <span class="metric"><strong id="droppedTrips">-</strong> lignes exclues</span>
+      </div>
+    </section>
+    <section class="panel controls">
+      <div class="control-row">
+        <button id="playPause" type="button" aria-label="Pause">Ⅱ</button>
+        <input id="timeSlider" type="range" min="0" max="86400" step="60" value="25200" aria-label="Heure">
+        <div id="clock" class="time">07:00</div>
+      </div>
+      <div class="control-meta">
+        <span>Origine-destination en ligne droite</span>
+        <label class="speed">Vitesse <input id="speed" type="range" min="60" max="1800" step="60" value="600" aria-label="Vitesse"><span id="speedValue">600x</span></label>
+      </div>
+      <div class="toggles">
+        <label class="toggle"><input id="showCompleted" type="checkbox" checked> Trajets passés</label>
+        <label class="toggle"><input id="showParticles" type="checkbox" checked> Points</label>
+        <label class="toggle"><input id="showMetro" type="checkbox" checked> Métros</label>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@8.9.36/dist.min.js"></script>
+  <script src="./bixi_particules_2026-04-30.js"></script>
+  <script>
+    const day = window.BIXI_PARTICLE_DATA;
+    const trips = day.trips;
+
+    const renderedTrips = document.getElementById("renderedTrips");
+    const droppedTrips = document.getElementById("droppedTrips");
+    const activeTrips = document.getElementById("activeTrips");
+    const clock = document.getElementById("clock");
+    const slider = document.getElementById("timeSlider");
+    const speedSlider = document.getElementById("speed");
+    const speedValue = document.getElementById("speedValue");
+    const playPause = document.getElementById("playPause");
+    const showCompletedToggle = document.getElementById("showCompleted");
+    const showParticlesToggle = document.getElementById("showParticles");
+    const showMetroToggle = document.getElementById("showMetro");
+    const metroStations = [{"name": "Villa-Maria", "lat": 45.479559, "lon": -73.61979}, {"name": "Vend\u00f4me", "lat": 45.473861, "lon": -73.603865}, {"name": "Jolicoeur", "lat": 45.456783, "lon": -73.581991}, {"name": "Monk", "lat": 45.451166, "lon": -73.593265}, {"name": "Angrignon", "lat": 45.446397, "lon": -73.603293}, {"name": "Charlevoix", "lat": 45.478467, "lon": -73.569366}, {"name": "Honor\u00e9-Beaugrand", "lat": 45.596495, "lon": -73.535053}];
+    const metroCharacterSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -éèêëàâîïôöûùüçÉÈÊËÀÂÎÏÔÖÛÙÜÇ";
+
+    renderedTrips.textContent = day.rendered_rows.toLocaleString("fr-CA");
+    droppedTrips.textContent = day.dropped_rows.toLocaleString("fr-CA");
+
+    const map = new maplibregl.Map({
+      container: "map",
+      style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+      center: [-73.62, 45.53],
+      zoom: 11.25,
+      pitch: 35,
+      bearing: -8,
+      attributionControl: false
+    });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+
+    const overlay = new deck.MapboxOverlay({
+      interleaved: false,
+      layers: []
+    });
+    map.addControl(overlay);
+
+    let playing = true;
+    let currentTime = Number(slider.value);
+    let speed = Number(speedSlider.value);
+    let lastFrameTime = performance.now();
+    let lastRenderTime = 0;
+    let showCompleted = showCompletedToggle.checked;
+    let showParticles = showParticlesToggle.checked;
+    let showMetro = showMetroToggle.checked;
+
+    function formatClock(seconds) {
+      const hours = Math.floor(seconds / 3600) % 24;
+      const minutes = Math.floor((seconds % 3600) / 60);
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    }
+
+    function interpolateTrip(trip, second) {
+      const duration = Math.max(1, trip[5] - trip[4]);
+      const ratio = Math.min(1, Math.max(0, (second - trip[4]) / duration));
+      const lon = trip[0] + (trip[2] - trip[0]) * ratio;
+      const lat = trip[1] + (trip[3] - trip[1]) * ratio;
+      return [lon, lat, ratio];
+    }
+
+    function computeActive(second) {
+      const particles = [];
+      for (let i = 0; i < trips.length; i += 1) {
+        const trip = trips[i];
+        if (trip[4] <= second && trip[5] >= second) {
+          particles.push(interpolateTrip(trip, second));
+        }
+      }
+      return particles;
+    }
+
+    function computeCompleted(second) {
+      const completed = [];
+      for (let i = 0; i < trips.length; i += 1) {
+        const trip = trips[i];
+        if (trip[5] < second) {
+          completed.push(trip);
+        }
+      }
+      return completed;
+    }
+
+    function render(second) {
+      const particles = computeActive(second);
+      const completedTrips = showCompleted ? computeCompleted(second) : [];
+      activeTrips.textContent = particles.length.toLocaleString("fr-CA");
+      clock.textContent = formatClock(second);
+      slider.value = String(Math.round(second / 60) * 60);
+
+      const layers = [];
+      if (showCompleted) {
+        layers.push(
+          new deck.LineLayer({
+            id: "bixi-completed",
+            data: completedTrips,
+            getSourcePosition: d => [d[0], d[1]],
+            getTargetPosition: d => [d[2], d[3]],
+            getColor: [96, 106, 116, 30],
+            opacity: 0.38,
+            widthMinPixels: 0.35,
+            widthMaxPixels: 1.2,
+            pickable: false,
+            parameters: {
+              depthTest: false
+            }
+          })
+        );
+      }
+      if (showParticles) {
+        layers.push(
+          new deck.ScatterplotLayer({
+            id: "bixi-particles",
+            data: particles,
+            getPosition: d => [d[0], d[1]],
+            getRadius: d => 12 + d[2] * 5,
+            radiusUnits: "meters",
+            radiusMinPixels: 1.3,
+            radiusMaxPixels: 5,
+            getFillColor: d => [8, 40, 78, 200 + Math.round(d[2] * 45)],
+            pickable: false,
+            updateTriggers: {
+              getPosition: second,
+              getRadius: second,
+              getFillColor: second
+            }
+          })
+        );
+      }
+
+      if (showMetro) {
+        layers.push(
+          new deck.ScatterplotLayer({
+            id: "metro-stations",
+            data: metroStations,
+            getPosition: d => [d.lon, d.lat],
+            getRadius: 62,
+            radiusUnits: "meters",
+            radiusMinPixels: 6,
+            radiusMaxPixels: 11,
+            getFillColor: [0, 131, 87, 240],
+            getLineColor: [255, 255, 255, 245],
+            lineWidthMinPixels: 2,
+            stroked: true,
+            filled: true,
+            pickable: false,
+            parameters: {
+              depthTest: false
+            }
+          }),
+          new deck.TextLayer({
+            id: "metro-labels",
+            data: metroStations,
+            getPosition: d => [d.lon, d.lat],
+            getText: d => d.name,
+            getSize: 12,
+            getPixelOffset: [0, -16],
+            getColor: [23, 32, 42, 230],
+            background: false,
+            characterSet: metroCharacterSet,
+            fontFamily: "Inter, Arial, sans-serif",
+            fontWeight: 700,
+            pickable: false,
+            parameters: {
+              depthTest: false
+            }
+          })
+        );
+      }
+
+      overlay.setProps({
+        layers
+      });
+    }
+
+    function tick(now) {
+      const deltaSeconds = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      if (playing) {
+        currentTime = (currentTime + deltaSeconds * speed) % 86400;
+      }
+      if (now - lastRenderTime > 70) {
+        render(currentTime);
+        lastRenderTime = now;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    playPause.addEventListener("click", () => {
+      playing = !playing;
+      playPause.textContent = playing ? "Ⅱ" : "▶";
+      playPause.setAttribute("aria-label", playing ? "Pause" : "Lecture");
+    });
+    slider.addEventListener("input", () => {
+      currentTime = Number(slider.value);
+      render(currentTime);
+    });
+    speedSlider.addEventListener("input", () => {
+      speed = Number(speedSlider.value);
+      speedValue.textContent = `${speed}x`;
+    });
+    showCompletedToggle.addEventListener("change", () => {
+      showCompleted = showCompletedToggle.checked;
+      render(currentTime);
+    });
+    showParticlesToggle.addEventListener("change", () => {
+      showParticles = showParticlesToggle.checked;
+      render(currentTime);
+    });
+    showMetroToggle.addEventListener("change", () => {
+      showMetro = showMetroToggle.checked;
+      render(currentTime);
+    });
+
+    map.once("load", () => {
+      render(currentTime);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observatoire du vélo</title>
+  <meta name="description" content="Tableau de bord local des donnees BIXI et aVelo.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Observatoire du velo">
+      <span class="brand-mark" aria-hidden="true">OV</span>
+      <span>Observatoire du vélo</span>
+    </a>
+    <nav class="header-nav" aria-label="Sections">
+      <a href="#tendance">Tendance</a>
+      <a href="#couverture">Couverture</a>
+      <a href="#animations">Animations</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="dashboard-shell" aria-labelledby="page-title">
+      <div class="dashboard-grid">
+        <div class="intro-column">
+          <p class="eyebrow">BIXI, aVelo, stations et trajets ouverts</p>
+          <h1 id="page-title">Observatoire du vélo</h1>
+          <p class="lead">
+            Une lecture compacte des données locales: volumes annuels, pression par arrondissement, disponibilité des stations et journées animées.
+          </p>
+
+          <div class="metric-grid" aria-label="Indicateurs principaux">
+            <article class="metric-card metric-card-wide">
+              <span>Trajets recensés</span>
+              <strong id="totalTrips">--</strong>
+              <small id="totalTripsNote">2022-2026</small>
+            </article>
+            <article class="metric-card">
+              <span>Stations BIXI</span>
+              <strong id="stationCount">--</strong>
+              <small id="stationCountNote">en service</small>
+            </article>
+            <article class="metric-card">
+              <span>Vélos disponibles</span>
+              <strong id="bikeCount">--</strong>
+              <small id="bikeCountNote">dont électriques</small>
+            </article>
+            <article class="metric-card">
+              <span>Meilleure couverture</span>
+              <strong id="topBorough">--</strong>
+              <small id="topBoroughNote">stations / 10 000 hab.</small>
+            </article>
+          </div>
+
+          <div class="source-row" aria-label="Sources">
+            <span>Source BIXI locale</span>
+            <span>GBFS courant</span>
+            <span>CSV 2022-2026</span>
+          </div>
+        </div>
+
+        <section class="station-panel" aria-labelledby="station-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">État du réseau</p>
+              <h2 id="station-title">Stations BIXI en service</h2>
+            </div>
+            <p id="stationUpdated" class="timestamp">--</p>
+          </div>
+
+          <div class="state-controls" role="group" aria-label="Filtrer les stations">
+            <button type="button" class="is-active" data-state-filter="all" aria-pressed="true">Toutes</button>
+            <button type="button" data-state-filter="balanced" aria-pressed="false">Équilibrées</button>
+            <button type="button" data-state-filter="low" aria-pressed="false">Faibles</button>
+            <button type="button" data-state-filter="empty" aria-pressed="false">Vides</button>
+            <button type="button" data-state-filter="full" aria-pressed="false">Pleines</button>
+          </div>
+
+          <figure class="station-map-wrap">
+            <svg id="stationMap" viewBox="0 0 960 620" role="img" aria-labelledby="stationMapTitle stationMapDesc">
+              <title id="stationMapTitle">Carte schématique des stations BIXI</title>
+              <desc id="stationMapDesc">Nuage de points géolocalisés représentant les stations BIXI en service.</desc>
+            </svg>
+            <figcaption id="stationMapSummary">--</figcaption>
+          </figure>
+        </section>
+      </div>
+    </section>
+
+    <section id="tendance" class="content-band" aria-labelledby="trend-title">
+      <div class="section-heading">
+        <p class="eyebrow">Saisonnalité</p>
+        <h2 id="trend-title">Comparaison annuelle des trajets</h2>
+      </div>
+
+      <div class="trend-layout">
+        <figure class="chart-panel">
+          <div id="chartTabs" class="segmented-control" role="tablist" aria-label="Graphiques annuels"></div>
+          <img id="annualChart" src="assets/annual/moyenne-15-jours-2022-2026.png" alt="Comparaison des moyennes mobiles de trajets BIXI sur 15 jours">
+          <figcaption id="chartCaption">Moyenne mobile sur 15 jours, avec 2025 et 2026.</figcaption>
+        </figure>
+
+        <aside class="annual-panel" aria-labelledby="annual-title">
+          <h3 id="annual-title">Volumes par année</h3>
+          <div id="annualBars" class="annual-bars"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="couverture" class="content-band" aria-labelledby="coverage-title">
+      <div class="coverage-top">
+        <div class="section-heading">
+          <p class="eyebrow">Accès aux stations</p>
+          <h2 id="coverage-title">Couverture par arrondissement</h2>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Tri des arrondissements">
+          <button type="button" class="is-active" data-coverage-sort="coverage">Stations / 10k</button>
+          <button type="button" data-coverage-sort="walk">Marche</button>
+          <button type="button" data-coverage-sort="stations">Stations</button>
+          <button type="button" data-coverage-sort="pressure">Pression</button>
+        </div>
+      </div>
+
+      <div class="coverage-layout">
+        <div id="coverageHighlights" class="coverage-highlights" aria-label="Faits saillants"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Arrondissement</th>
+                <th>Stations</th>
+                <th>Stations / 10k</th>
+                <th>Marche moyenne</th>
+                <th>Résidents / station</th>
+              </tr>
+            </thead>
+            <tbody id="coverageRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="animations" class="content-band animation-band" aria-labelledby="animation-title">
+      <div class="section-heading">
+        <p class="eyebrow">Journées animées</p>
+        <h2 id="animation-title">Flux de déplacements</h2>
+      </div>
+
+      <div class="animation-layout">
+        <aside class="animation-side">
+          <div id="animationTabs" class="animation-tabs" role="tablist" aria-label="Animations disponibles"></div>
+          <dl class="animation-stats">
+            <div>
+              <dt>Rendus</dt>
+              <dd id="animationRendered">--</dd>
+            </div>
+            <div>
+              <dt>Heure de pointe</dt>
+              <dd id="animationPeak">--</dd>
+            </div>
+            <div>
+              <dt>Durée moyenne</dt>
+              <dd id="animationDuration">--</dd>
+            </div>
+          </dl>
+          <p id="animationDescription" class="animation-description">--</p>
+          <a id="animationOpen" class="open-link" href="assets/animations/bixi_particules_2026-04-30.html" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
+        </aside>
+
+        <div class="frame-shell">
+          <div id="framePlaceholder" class="frame-placeholder">
+            <strong id="frameTitle">BIXI 2026</strong>
+            <button type="button" id="loadAnimation">Charger la carte</button>
+          </div>
+          <iframe id="animationFrame" title="Animation de déplacements vélo" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="generatedAt">Données préparées localement.</span>
+    <span id="sourceRoot">Source: dossier bixi local</span>
+  </footer>
+
+  <script src="data/site-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

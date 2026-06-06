@@ -1,0 +1,412 @@
+(() => {
+  const data = window.OBS_VELO_DATA;
+  const number = new Intl.NumberFormat("fr-CA");
+  const compact = new Intl.NumberFormat("fr-CA", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
+  const oneDecimal = new Intl.NumberFormat("fr-CA", {
+    maximumFractionDigits: 1,
+  });
+  const dateTime = new Intl.DateTimeFormat("fr-CA", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "America/Toronto",
+  });
+
+  const $ = (selector) => document.querySelector(selector);
+
+  if (!data) {
+    document.body.classList.add("data-missing");
+    return;
+  }
+
+  function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent = value;
+    }
+  }
+
+  function formatTrips(value) {
+    return number.format(Math.round(value));
+  }
+
+  function formatCompact(value) {
+    return compact.format(Math.round(value));
+  }
+
+  function formatDecimal(value) {
+    return oneDecimal.format(value);
+  }
+
+  function formatHour(hour) {
+    if (hour === null || hour === undefined) {
+      return "--";
+    }
+    return `${String(hour).padStart(2, "0")} h`;
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function initOverview() {
+    const totalTrips = data.annualTrips.reduce((sum, row) => sum + row.trips, 0);
+    const partialYear = data.annualTrips.find((row) => row.partial);
+    const topCoverage = [...data.coverage].sort(
+      (a, b) => b.stationsPer10k - a.stationsPer10k,
+    )[0];
+
+    setText("totalTrips", formatTrips(totalTrips));
+    setText(
+      "totalTripsNote",
+      partialYear
+        ? `${partialYear.year} partielle: ${formatTrips(partialYear.trips)} trajets`
+        : "2022-2026",
+    );
+    setText("stationCount", formatTrips(data.stationSummary.stationsInstalled));
+    setText(
+      "stationCountNote",
+      `${formatTrips(data.stationSummary.totalCapacity)} points d'ancrage`,
+    );
+    setText("bikeCount", formatTrips(data.stationSummary.bikesAvailable));
+    setText(
+      "bikeCountNote",
+      `${formatTrips(data.stationSummary.ebikesAvailable)} électriques`,
+    );
+    setText("topBorough", topCoverage.arrondissement);
+    setText(
+      "topBoroughNote",
+      `${formatDecimal(topCoverage.stationsPer10k)} stations / 10 000 hab.`,
+    );
+    setText(
+      "stationUpdated",
+      `Mis à jour le ${dateTime.format(new Date(data.stationSummary.statusUpdatedUtc))}`,
+    );
+    setText(
+      "generatedAt",
+      `Données préparées le ${dateTime.format(new Date(data.generatedAt))}`,
+    );
+    setText("sourceRoot", `Source: ${data.sourceRoot}`);
+  }
+
+  function initStationMap() {
+    const svg = $("#stationMap");
+    const controls = document.querySelectorAll("[data-state-filter]");
+    let currentFilter = "all";
+
+    function drawMap() {
+      svg.querySelectorAll("g").forEach((group) => group.remove());
+
+      const width = 960;
+      const height = 620;
+      const pad = 54;
+      const lons = data.stations.map((station) => station.lon);
+      const lats = data.stations.map((station) => station.lat);
+      const minLon = Math.min(...lons);
+      const maxLon = Math.max(...lons);
+      const minLat = Math.min(...lats);
+      const maxLat = Math.max(...lats);
+      const ns = "http://www.w3.org/2000/svg";
+
+      const grid = document.createElementNS(ns, "g");
+      grid.setAttribute("aria-hidden", "true");
+      for (let i = 1; i < 6; i += 1) {
+        const x = pad + ((width - pad * 2) * i) / 6;
+        const vertical = document.createElementNS(ns, "line");
+        vertical.setAttribute("x1", x);
+        vertical.setAttribute("x2", x);
+        vertical.setAttribute("y1", pad);
+        vertical.setAttribute("y2", height - pad);
+        vertical.setAttribute("class", "map-grid");
+        grid.append(vertical);
+
+        const y = pad + ((height - pad * 2) * i) / 6;
+        const horizontal = document.createElementNS(ns, "line");
+        horizontal.setAttribute("x1", pad);
+        horizontal.setAttribute("x2", width - pad);
+        horizontal.setAttribute("y1", y);
+        horizontal.setAttribute("y2", y);
+        horizontal.setAttribute("class", "map-grid");
+        grid.append(horizontal);
+      }
+      svg.append(grid);
+
+      const halo = document.createElementNS(ns, "ellipse");
+      halo.setAttribute("cx", width * 0.5);
+      halo.setAttribute("cy", height * 0.53);
+      halo.setAttribute("rx", width * 0.35);
+      halo.setAttribute("ry", height * 0.32);
+      halo.setAttribute("class", "map-halo");
+      const backdrop = document.createElementNS(ns, "g");
+      backdrop.setAttribute("aria-hidden", "true");
+      backdrop.append(halo);
+      svg.append(backdrop);
+
+      const layer = document.createElementNS(ns, "g");
+      const matchingStations = data.stations.filter(
+        (station) => currentFilter === "all" || station.state === currentFilter,
+      );
+
+      data.stations.forEach((station) => {
+        const x = pad + ((station.lon - minLon) / (maxLon - minLon)) * (width - pad * 2);
+        const y =
+          height -
+          pad -
+          ((station.lat - minLat) / (maxLat - minLat)) * (height - pad * 2);
+        const visible = currentFilter === "all" || station.state === currentFilter;
+        const radius = Math.max(2.2, Math.min(7.4, 2.3 + station.capacity / 13));
+        const point = document.createElementNS(ns, "circle");
+        point.setAttribute("cx", x.toFixed(2));
+        point.setAttribute("cy", y.toFixed(2));
+        point.setAttribute("r", visible ? radius.toFixed(2) : "2.1");
+        point.setAttribute(
+          "class",
+          `station-point station-point-${station.state}${visible ? "" : " station-point-muted"}`,
+        );
+        const title = document.createElementNS(ns, "title");
+        title.textContent = `${station.name}: ${station.bikes} vélos, ${station.docks} bornes libres`;
+        point.append(title);
+        layer.append(point);
+      });
+      svg.append(layer);
+
+      const empty = data.stations.filter((station) => station.state === "empty").length;
+      const low = data.stations.filter((station) => station.state === "low").length;
+      const full = data.stations.filter((station) => station.state === "full").length;
+      setText(
+        "stationMapSummary",
+        `${formatTrips(matchingStations.length)} stations affichées. ${formatTrips(empty)} vides, ${formatTrips(low)} faibles, ${formatTrips(full)} pleines.`,
+      );
+    }
+
+    controls.forEach((button) => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.stateFilter;
+        controls.forEach((control) => {
+          const isActive = control === button;
+          control.classList.toggle("is-active", isActive);
+          control.setAttribute("aria-pressed", String(isActive));
+        });
+        drawMap();
+      });
+    });
+
+    drawMap();
+  }
+
+  function initCharts() {
+    const tabs = $("#chartTabs");
+    const image = $("#annualChart");
+    const caption = $("#chartCaption");
+
+    data.charts.forEach((chart, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = chart.label;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
+      button.classList.toggle("is-active", index === 0);
+      button.addEventListener("click", () => {
+        tabs.querySelectorAll("button").forEach((tab) => {
+          const active = tab === button;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        image.src = chart.src;
+        caption.textContent = chart.caption;
+      });
+      tabs.append(button);
+    });
+
+    const bars = $("#annualBars");
+    const maxTrips = Math.max(...data.annualTrips.map((row) => row.trips));
+    data.annualTrips.forEach((row) => {
+      const item = document.createElement("div");
+      item.className = "annual-row";
+      const width = Math.max(4, (row.trips / maxTrips) * 100);
+      item.innerHTML = `
+        <span class="annual-year">${row.year}</span>
+        <span class="annual-track">
+          <span class="annual-bar" style="width: ${width.toFixed(2)}%"></span>
+          <span class="annual-value">${formatTrips(row.trips)} trajets${row.partial ? " · partiel" : ""}</span>
+        </span>
+      `;
+      bars.append(item);
+    });
+  }
+
+  function initCoverage() {
+    const rows = [...data.coverage];
+    const table = $("#coverageRows");
+    const maxCoverage = Math.max(...rows.map((row) => row.stationsPer10k));
+
+    function renderHighlights() {
+      const container = $("#coverageHighlights");
+      const byCoverage = [...rows].sort((a, b) => b.stationsPer10k - a.stationsPer10k)[0];
+      const byWalk = [...rows].sort((a, b) => a.avgWalkMin - b.avgWalkMin)[0];
+      const byPressure = [...rows].sort(
+        (a, b) => b.residentsPerStation - a.residentsPerStation,
+      )[0];
+      const items = [
+        {
+          label: "Densité la plus forte",
+          value: byCoverage.arrondissement,
+          detail: `${formatDecimal(byCoverage.stationsPer10k)} stations / 10k`,
+        },
+        {
+          label: "Accès le plus rapide",
+          value: byWalk.arrondissement,
+          detail: `${formatDecimal(byWalk.avgWalkMin)} min à pied en moyenne`,
+        },
+        {
+          label: "Pression la plus élevée",
+          value: byPressure.arrondissement,
+          detail: `${formatTrips(Math.round(byPressure.residentsPerStation))} résidents / station`,
+        },
+      ];
+      container.innerHTML = items
+        .map(
+          (item) => `
+            <article class="highlight-item">
+              <span>${escapeHtml(item.label)}</span>
+              <strong>${escapeHtml(item.value)}</strong>
+              <small>${escapeHtml(item.detail)}</small>
+            </article>
+          `,
+        )
+        .join("");
+    }
+
+    function sortedRows(mode) {
+      const sorters = {
+        coverage: (a, b) => b.stationsPer10k - a.stationsPer10k,
+        walk: (a, b) => a.avgWalkMin - b.avgWalkMin,
+        stations: (a, b) => b.stations - a.stations,
+        pressure: (a, b) => b.residentsPerStation - a.residentsPerStation,
+      };
+      return [...rows].sort(sorters[mode] || sorters.coverage);
+    }
+
+    function renderRows(mode = "coverage") {
+      table.innerHTML = sortedRows(mode)
+        .map((row) => {
+          const width = Math.max(3, (row.stationsPer10k / maxCoverage) * 100);
+          return `
+            <tr>
+              <td class="borough-cell" data-label="Arrondissement">
+                <span class="borough-name">${escapeHtml(row.arrondissement)}</span>
+                <span class="rank-label">Rang couverture ${row.rankStationsPer10k}</span>
+              </td>
+              <td data-label="Stations">${formatTrips(row.stations)}</td>
+              <td class="bar-cell" data-label="Stations / 10k">
+                ${formatDecimal(row.stationsPer10k)}
+                <span class="mini-track"><span class="mini-bar" style="width: ${width.toFixed(2)}%"></span></span>
+              </td>
+              <td data-label="Marche moyenne">${formatDecimal(row.avgWalkMin)} min</td>
+              <td data-label="Résidents / station">${formatTrips(Math.round(row.residentsPerStation))}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    document.querySelectorAll("[data-coverage-sort]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.coverageSort;
+        document.querySelectorAll("[data-coverage-sort]").forEach((control) => {
+          control.classList.toggle("is-active", control === button);
+        });
+        renderRows(mode);
+      });
+    });
+
+    renderHighlights();
+    renderRows();
+  }
+
+  function initAnimations() {
+    const tabs = $("#animationTabs");
+    const frame = $("#animationFrame");
+    const frameShell = $(".frame-shell");
+    const placeholder = $("#framePlaceholder");
+    const loadButton = $("#loadAnimation");
+    const openLink = $("#animationOpen");
+    let selected = data.animations[0];
+    let loaded = false;
+
+    function setSelected(animation, shouldLoad = loaded) {
+      selected = animation;
+      tabs.querySelectorAll("button").forEach((button) => {
+        const active = button.dataset.animationId === animation.id;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+      setText("animationRendered", formatTrips(animation.rendered_rows || animation.tripCountInExport || 0));
+      setText("animationPeak", formatHour(animation.peakHour));
+      setText(
+        "animationDuration",
+        animation.averageDurationMin ? `${formatDecimal(animation.averageDurationMin)} min` : "--",
+      );
+      setText("animationDescription", animation.description);
+      setText("frameTitle", animation.label);
+      openLink.href = animation.html;
+      frame.title = `Animation ${animation.label}`;
+      if (shouldLoad) {
+        loadFrame();
+      } else {
+        frameShell.classList.remove("is-loaded");
+        frame.removeAttribute("src");
+      }
+    }
+
+    function loadFrame() {
+      loaded = true;
+      if (frame.getAttribute("src") !== selected.html) {
+        frame.src = selected.html;
+      }
+      frameShell.classList.add("is-loaded");
+      placeholder.setAttribute("aria-hidden", "true");
+    }
+
+    data.animations.forEach((animation, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${animation.label} · ${animation.network}`;
+      button.dataset.animationId = animation.id;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", index === 0 ? "true" : "false");
+      button.classList.toggle("is-active", index === 0);
+      button.addEventListener("click", () => setSelected(animation, true));
+      tabs.append(button);
+    });
+
+    loadButton.addEventListener("click", loadFrame);
+    setSelected(selected, false);
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            loadFrame();
+            observer.disconnect();
+          }
+        },
+        { rootMargin: "220px" },
+      );
+      observer.observe($("#animations"));
+    }
+  }
+
+  initOverview();
+  initStationMap();
+  initCharts();
+  initCoverage();
+  initAnimations();
+})();
