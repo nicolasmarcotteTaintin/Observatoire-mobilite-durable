@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the lightweight data payload used by the Observatoire du velo site."""
+"""Build the lightweight data payload used by the mobility observatory site."""
 
 from __future__ import annotations
 

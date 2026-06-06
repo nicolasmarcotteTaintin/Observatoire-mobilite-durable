@@ -1,4 +1,4 @@
-# Observatoire du vélo
+# L'Observatoire de la mobilité durable
 
 Site statique construit à partir des fichiers du dossier local `bixi`.
 Il expose les stations du flux BIXI courant et les stations Longueuil présentes dans l'export animé du 11 juin 2025.
