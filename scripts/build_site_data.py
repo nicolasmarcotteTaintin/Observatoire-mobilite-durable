@@ -50,6 +50,18 @@ AVELO_SERIES_SPECS = [
         "bikes": 1_800,
         "source": "Scénarios àVélo calibrés: journée typique 2025 et pic FEQ 2025-07-08.",
     },
+    {
+        "year": 2026,
+        "label": "2026 annoncée",
+        "seasonStart": date(2026, 4, 15),
+        "seasonEnd": date(2026, 11, 15),
+        "totalTrips": 2_700_000,
+        "peakDate": date(2026, 7, 8),
+        "peakDailyTrips": 22_500,
+        "stations": 225,
+        "bikes": 2_300,
+        "source": "RTC, annonce de la sixième saison àVélo 2026.",
+    },
 ]
 EXCLUDED_LANDMARK_NAMES = {"Jardin Jeanne-d'Arc"}
 PUBLISHED_ANNUAL_TRIPS = [
@@ -76,6 +88,10 @@ SOURCE_ATTRIBUTION = [
     {
         "label": "RTC - bilan àVélo 2024",
         "url": "https://www.rtcquebec.ca/medias/communiques/pres-de-13-m-de-deplacements-pour-la-quatrieme-saison-davelo",
+    },
+    {
+        "label": "RTC - saison àVélo 2026",
+        "url": "https://www.rtcquebec.ca/medias/communiques/un-ajout-de-500-velos-et-60-stations-et-une-saison-prolongee-pour-avelo",
     },
     {
         "label": "Ville de Montréal - limites administratives de l'agglomération",
