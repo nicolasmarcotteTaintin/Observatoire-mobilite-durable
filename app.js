@@ -710,10 +710,153 @@
     });
   }
 
+  function initPedestrians() {
+    const pedestrians = data.pedestrians;
+    if (!pedestrians) {
+      return;
+    }
+
+    const summary = pedestrians.summary250m;
+    const methodology = pedestrians.methodology || {};
+    const maxRadiusCollisions = Math.max(
+      ...pedestrians.radius.map((row) => row.collisions),
+    );
+    const maxTypeCollisions = Math.max(
+      ...pedestrians.placeTypes.map((row) => row.collisions),
+    );
+
+    setText("pedPlaces", formatTrips(summary.placesAnalyzed));
+    setText("pedCollisions", formatTrips(summary.collisions));
+    setText("pedSeriousFatal", formatTrips(summary.seriousFatal));
+    setText("pedDeaths", formatTrips(summary.deaths));
+    setText("pedScope", pedestrians.scope);
+    setText("pedRadius", `${formatTrips(methodology.mainRadiusM || 250)} m`);
+    setText("pedHistorical", methodology.historicalPeriod || "2012-2021");
+    setText(
+      "pedRecent",
+      `${methodology.recentPeriod || "2022-2024"}; ${methodology.partialPeriod || "2025"}`,
+    );
+
+    const radiusBars = $("#pedRadiusBars");
+    if (radiusBars) {
+      radiusBars.innerHTML = pedestrians.radius
+        .map((row) => {
+          const width = Math.max(4, (row.collisions / maxRadiusCollisions) * 100);
+          return `
+            <article class="ped-radius-row">
+              <div>
+                <strong>${formatTrips(row.radiusM)} m</strong>
+                <span>${formatDecimal(row.shareCollisionsPct)} % des collisions piétonnes montréalaises</span>
+              </div>
+              <div class="ped-radius-track">
+                <span class="ped-radius-bar" style="width: ${width.toFixed(2)}%"></span>
+              </div>
+              <dl>
+                <div><dt>Collisions</dt><dd>${formatTrips(row.collisions)}</dd></div>
+                <div><dt>Graves/mortelles</dt><dd>${formatTrips(row.seriousFatal)}</dd></div>
+                <div><dt>Décès</dt><dd>${formatTrips(row.deaths)}</dd></div>
+              </dl>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    const typeCards = $("#pedTypeCards");
+    if (typeCards) {
+      typeCards.innerHTML = pedestrians.placeTypes
+        .map((row) => {
+          const width = Math.max(4, (row.collisions / maxTypeCollisions) * 100);
+          return `
+            <article class="ped-type-card">
+              <span>${escapeHtml(row.type)}</span>
+              <strong>${formatTrips(row.collisions)}</strong>
+              <small>${formatTrips(row.places)} lieux · ${formatTrips(row.seriousFatal)} graves/mortelles · ${formatTrips(row.deaths)} décès</small>
+              <span class="mini-track"><span class="mini-bar ped-mini-bar" style="width: ${width.toFixed(2)}%"></span></span>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    const axisRows = $("#pedAxisRows");
+    if (axisRows) {
+      axisRows.innerHTML = pedestrians.topAxes
+        .map(
+          (row) => `
+            <tr>
+              <td class="borough-cell" data-label="Axe">
+                <span class="borough-name">${escapeHtml(row.street)}</span>
+                <span class="rank-label">${formatTrips(row.city2012_2021)} Ville 2012-2021 · ${formatTrips(row.visionZero2022_2024)} VZ 2022-2024</span>
+              </td>
+              <td data-label="Collisions">${formatTrips(row.collisions)}</td>
+              <td data-label="Graves/mortelles">${formatTrips(row.seriousFatal)}</td>
+              <td data-label="Décès">${formatTrips(row.deaths)}</td>
+              <td data-label="Camions lourds">${formatTrips(row.heavyTrucks)}</td>
+              <td data-label="Autobus/minibus">${formatTrips(row.busMinibus)}</td>
+            </tr>
+          `,
+        )
+        .join("");
+    }
+
+    const placeRows = $("#pedPlaceRows");
+    if (placeRows) {
+      placeRows.innerHTML = pedestrians.topPlaces
+        .map(
+          (row) => `
+            <tr>
+              <td class="borough-cell" data-label="Lieu">
+                <span class="borough-name">${escapeHtml(row.name)}</span>
+                <span class="rank-label">${escapeHtml(row.address)}</span>
+              </td>
+              <td data-label="Type">${escapeHtml(row.type)}</td>
+              <td data-label="Secteur">${escapeHtml(row.borough || row.municipality)}</td>
+              <td data-label="Collisions">${formatTrips(row.collisions)}</td>
+              <td data-label="Graves/mortelles">${formatTrips(row.seriousFatal)}</td>
+              <td data-label="Décès">${formatTrips(row.deaths)}</td>
+            </tr>
+          `,
+        )
+        .join("");
+    }
+
+    const recentBoroughs = $("#pedRecentBoroughs");
+    if (recentBoroughs) {
+      recentBoroughs.innerHTML = pedestrians.recentBoroughs
+        .slice(0, 6)
+        .map(
+          (row) => `
+            <article class="ped-compact-row">
+              <strong>${escapeHtml(row.borough)}</strong>
+              <span>${formatTrips(row.seriousFatal)} graves/décès · ${formatTrips(row.deaths)} décès · maj ${escapeHtml(row.updatedMonth)}</span>
+            </article>
+          `,
+        )
+        .join("");
+    }
+
+    const monthly2025 = $("#pedMonthly2025");
+    if (monthly2025) {
+      monthly2025.innerHTML = pedestrians.monthly2025
+        .slice(0, 6)
+        .map(
+          (row) => `
+            <article class="ped-compact-row">
+              <strong>${escapeHtml(row.month)}</strong>
+              <span>${formatTrips(row.seriousFatal)} graves/décès piétons · ${formatTrips(row.deaths)} décès</span>
+            </article>
+          `,
+        )
+        .join("");
+    }
+  }
+
   initNavigation();
   initOverview();
   initStationMap();
   initCharts();
   initCoverage();
   initAnimations();
+  initPedestrians();
 })();

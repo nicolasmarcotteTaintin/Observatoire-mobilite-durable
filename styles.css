@@ -788,6 +788,219 @@ tbody tr:last-child td {
   background: var(--green);
 }
 
+.pedestrian-band {
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(200, 71, 58, 0.06));
+}
+
+.pedestrian-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.68fr) minmax(280px, 0.32fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.pedestrian-summary,
+.pedestrian-method,
+.pedestrian-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.pedestrian-summary {
+  padding: 20px;
+}
+
+.pedestrian-summary .lead {
+  margin-top: 0;
+}
+
+.pedestrian-metrics {
+  margin-top: 20px;
+}
+
+.pedestrian-metrics .metric-card strong {
+  color: var(--red);
+}
+
+.pedestrian-method {
+  padding: 20px;
+}
+
+.pedestrian-method h3 {
+  font-size: 21px;
+}
+
+.pedestrian-method p {
+  margin: 12px 0 18px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pedestrian-method dl,
+.ped-radius-row dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.pedestrian-method div,
+.ped-radius-row dl div {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.pedestrian-method dt,
+.ped-radius-row dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.pedestrian-method dd,
+.ped-radius-row dd {
+  margin: 4px 0 0;
+  font-weight: 900;
+}
+
+.pedestrian-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 0.58fr) minmax(320px, 0.42fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.pedestrian-panel {
+  padding: 18px;
+}
+
+.ped-radius-bars,
+.ped-type-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.ped-radius-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.32fr) minmax(180px, 0.38fr) minmax(210px, 0.3fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ped-radius-row strong {
+  display: block;
+  font-size: 22px;
+}
+
+.ped-radius-row span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.ped-radius-track {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f0e3df;
+}
+
+.ped-radius-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--red), var(--orange));
+}
+
+.ped-type-card {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ped-type-card span:first-child {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.ped-type-card strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--red);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.ped-type-card small {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-weight: 750;
+}
+
+.ped-mini-bar {
+  background: var(--red);
+}
+
+.pedestrian-table-wrap {
+  box-shadow: var(--shadow);
+}
+
+.pedestrian-recent {
+  margin-top: 20px;
+}
+
+.ped-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ped-recent-grid h4 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.ped-compact-list {
+  display: grid;
+  gap: 8px;
+}
+
+.ped-compact-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.42fr) minmax(0, 0.58fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ped-compact-row strong {
+  font-size: 14px;
+}
+
+.ped-compact-row span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
 .animation-layout {
   display: grid;
   grid-template-columns: minmax(260px, 0.32fr) minmax(0, 0.68fr);
@@ -931,7 +1144,9 @@ tbody tr:last-child td {
   .dashboard-grid,
   .trend-layout,
   .coverage-layout,
-  .animation-layout {
+  .animation-layout,
+  .pedestrian-layout,
+  .pedestrian-panels {
     grid-template-columns: 1fr;
   }
 
@@ -1012,6 +1227,15 @@ tbody tr:last-child td {
   .coverage-top {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .ped-radius-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ped-recent-grid,
+  .ped-compact-row {
+    grid-template-columns: 1fr;
   }
 
   .timestamp {

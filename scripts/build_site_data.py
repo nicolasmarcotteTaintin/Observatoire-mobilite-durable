@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BIXI_ROOT = Path(os.environ.get("BIXI_SOURCE_ROOT", ROOT.parent / "bixi"))
+SAAQ_ROOT = Path(os.environ.get("SAAQ_SOURCE_ROOT", ROOT.parent / "SAAQ_accidents"))
+SENIOR_SAFETY = SAAQ_ROOT / "data" / "processed" / "senior_safety"
 OUTPUT = ROOT / "data" / "site-data.js"
 
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
@@ -41,6 +43,18 @@ SOURCE_ATTRIBUTION = [
     {
         "label": "Ville de Montréal - limites administratives de l'agglomération",
         "url": "https://donnees.montreal.ca/dataset/limites-administratives-agglomeration",
+    },
+    {
+        "label": "Ville de Montréal - collisions routières géolocalisées 2012-2021",
+        "url": "https://donnees.montreal.ca/dataset/collisions-routieres",
+    },
+    {
+        "label": "Vision Zéro Montréal - collisions piétonnes graves et mortelles",
+        "url": "https://visionzeromtl.com/",
+    },
+    {
+        "label": "MSSS Québec - CHSLD/gériatrie et RPA privées",
+        "url": "https://www.msss.gouv.qc.ca/",
     },
 ]
 
@@ -120,6 +134,137 @@ def load_coverage() -> list[dict]:
                 }
             )
     return rows
+
+
+def csv_int(value: str | None) -> int:
+    if value in (None, ""):
+        return 0
+    return int(float(value))
+
+
+def csv_float(value: str | None) -> float:
+    if value in (None, ""):
+        return 0.0
+    return float(value)
+
+
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def load_pedestrian_safety() -> dict:
+    radius_rows = read_csv_rows(SENIOR_SAFETY / "resume_rayons_lieux_aines_montreal.csv")
+    type_rows = read_csv_rows(SENIOR_SAFETY / "resume_par_type_lieu_aines_250m.csv")
+    axes_rows = read_csv_rows(SENIOR_SAFETY / "palmares_axes_rues_250m_lieux_aines.csv")
+    places_rows = read_csv_rows(SENIOR_SAFETY / "top_lieux_aines_250m.csv")
+    recent_rows = read_csv_rows(SENIOR_SAFETY / "vision_zero_recent_agrege_arrondissements.csv")
+    monthly_2025_rows = read_csv_rows(SENIOR_SAFETY / "vision_zero_2025_totaux_mensuels.csv")
+
+    radius = [
+        {
+            "radiusM": csv_int(row["rayon_m"]),
+            "placesAnalyzed": csv_int(row["lieux_aines_analyses"]),
+            "collisions": csv_int(row["collisions_vulnerables"]),
+            "seriousFatal": csv_int(row["collisions_graves_mortelles"]),
+            "deaths": csv_int(row["deces_vulnerables"]),
+            "victims": csv_int(row["victimes_vulnerables"]),
+            "shareCollisionsPct": csv_float(row["part_collisions_vulnerables_montreal_pct"]),
+            "shareSeriousFatalPct": csv_float(row["part_graves_mortelles_montreal_pct"]),
+        }
+        for row in radius_rows
+    ]
+    radius_250 = next(row for row in radius if row["radiusM"] == 250)
+
+    place_types = [
+        {
+            "type": row["type_lieu"],
+            "places": csv_int(row["lieux_analyses"]),
+            "collisions": csv_int(row["collisions_vulnerables_250m"]),
+            "seriousFatal": csv_int(row["collisions_graves_mortelles_250m"]),
+            "deaths": csv_int(row["deces_vulnerables_250m"]),
+            "victims": csv_int(row["victimes_vulnerables_250m"]),
+        }
+        for row in type_rows
+    ]
+
+    axes = [
+        {
+            "street": row["rue"],
+            "collisions": csv_int(row["collisions"]),
+            "seriousFatal": csv_int(row["graves_mortelles"]),
+            "deaths": csv_int(row["deces"]),
+            "victims": csv_int(row["victimes"]),
+            "heavyTrucks": csv_int(row["camions_lourds"]),
+            "busMinibus": csv_int(row["autobus_minibus"]),
+            "cars": csv_int(row["auto_leger"]),
+            "city2012_2021": csv_int(row["collisions_ville_2012_2021"]),
+            "visionZero2022_2024": csv_int(row["collisions_vz_2022_2024"]),
+        }
+        for row in axes_rows
+        if row["rue"] != "(RUE NON PRÉCISÉE)"
+    ][:10]
+
+    places = [
+        {
+            "name": row["lieu_aines_nom"],
+            "type": row["type_lieu"],
+            "address": row["adresse"],
+            "borough": row["clsc"],
+            "municipality": row["municipalite"],
+            "lat": csv_float(row["lat"]),
+            "lon": csv_float(row["lon"]),
+            "collisions": csv_int(row["collisions_vulnerables_250m"]),
+            "seriousFatal": csv_int(row["collisions_graves_mortelles_250m"]),
+            "deaths": csv_int(row["deces_vulnerables_250m"]),
+            "victims": csv_int(row["victimes_vulnerables_250m"]),
+            "heavyTrucks": csv_int(row["collisions_avec_camion_lourd_250m"]),
+            "busMinibus": csv_int(row["collisions_avec_autobus_minibus_250m"]),
+        }
+        for row in places_rows[:10]
+    ]
+
+    recent = [
+        {
+            "borough": row["nom"],
+            "year": csv_int(row["annee"]),
+            "updatedMonth": row["mois_maj"],
+            "seriousInjuries": csv_int(row["blessures_graves"]),
+            "deaths": csv_int(row["deces"]),
+            "seriousFatal": csv_int(row["graves_deces"]),
+        }
+        for row in recent_rows
+        if row.get("type") == "Arrondissement"
+    ][:12]
+
+    monthly_2025 = [
+        {
+            "month": row["MOIS_TXT"],
+            "seriousInjuries": csv_int(row["NB_COLL_BG_PIET"]),
+            "deaths": csv_int(row["NB_COLL_D_PIET"]),
+            "seriousFatal": csv_int(row["NB_COLL_TOT_PIET"]),
+        }
+        for row in monthly_2025_rows
+        if row
+    ]
+
+    return {
+        "scope": "Collisions piétonnes autour des CHSLD/gériatrie et RPA privées de Montréal.",
+        "radius": radius,
+        "summary250m": radius_250,
+        "placeTypes": place_types,
+        "topAxes": axes,
+        "topPlaces": places,
+        "recentBoroughs": recent,
+        "monthly2025": monthly_2025,
+        "methodology": {
+            "mainRadiusM": 250,
+            "historicalPeriod": "2012-2021",
+            "recentPeriod": "2022-2024",
+            "partialPeriod": "2025 mensuel",
+            "placeSources": "MSSS M02 et K10",
+        },
+    }
 
 
 def read_js_payload(path: Path) -> dict:
@@ -334,6 +479,7 @@ def main() -> None:
         ],
         "animations": animations,
         "charts": charts,
+        "pedestrians": load_pedestrian_safety(),
     }
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
