@@ -77,7 +77,7 @@
     }
     .control-row {
       display: grid;
-      grid-template-columns: 44px 1fr 72px;
+      grid-template-columns: 44px minmax(0, 1fr) 86px;
       gap: 10px;
       align-items: center;
     }
@@ -97,11 +97,103 @@
       width: 100%;
       accent-color: var(--accent);
     }
+    .timeline-control {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+    .time-range {
+      display: block;
+    }
+    .window-track {
+      position: relative;
+      height: 14px;
+      margin-inline: 2px;
+    }
+    .window-track::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      left: 0;
+      top: 6px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(23, 32, 42, 0.14);
+    }
+    .window-track::after {
+      content: "";
+      position: absolute;
+      left: var(--window-start-pct, 0%);
+      right: calc(100% - var(--window-end-pct, 100%));
+      top: 6px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(232, 77, 42, 0.45);
+    }
+    .window-range {
+      -webkit-appearance: none;
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 14px;
+      margin: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+    .window-range::-webkit-slider-runnable-track {
+      height: 14px;
+      border: 0;
+      background: transparent;
+    }
+    .window-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -5px;
+      border: 0;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle, #fff 0 5px, transparent 5.5px),
+        radial-gradient(circle, var(--accent) 0 3.5px, transparent 4px);
+      filter: drop-shadow(0 1px 2px rgba(23, 32, 42, 0.25));
+      pointer-events: auto;
+    }
+    .window-range::-moz-range-track {
+      height: 14px;
+      border: 0;
+      background: transparent;
+    }
+    .window-range::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle, #fff 0 5px, transparent 5.5px),
+        radial-gradient(circle, var(--accent) 0 3.5px, transparent 4px);
+      filter: drop-shadow(0 1px 2px rgba(23, 32, 42, 0.25));
+      pointer-events: auto;
+    }
+    .time-stack {
+      display: grid;
+      gap: 2px;
+      text-align: right;
+    }
     .time {
       font-variant-numeric: tabular-nums;
       text-align: right;
       font-size: 15px;
       font-weight: 760;
+    }
+    .window-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 760;
+      line-height: 1.1;
+      white-space: nowrap;
     }
     .control-meta {
       display: grid;
@@ -183,8 +275,17 @@
     <section class="panel controls">
       <div class="control-row">
         <button id="playPause" type="button" aria-label="Pause">Ⅱ</button>
-        <input id="timeSlider" type="range" min="0" max="86400" step="60" value="25200" aria-label="Heure">
-        <div id="clock" class="time">07:00</div>
+        <div class="timeline-control">
+          <input id="timeSlider" class="time-range" type="range" min="0" max="86400" step="60" value="25200" aria-label="Heure">
+          <div class="window-track" aria-label="Fenêtre horaire">
+            <input id="windowStart" class="window-range window-range-start" type="range" min="0" max="85800" step="900" value="0" aria-label="Début de la fenêtre">
+            <input id="windowEnd" class="window-range window-range-end" type="range" min="900" max="86400" step="900" value="86400" aria-label="Fin de la fenêtre">
+          </div>
+        </div>
+        <div class="time-stack">
+          <div id="clock" class="time">07:00</div>
+          <div id="windowLabel" class="window-label">00:00-24:00</div>
+        </div>
       </div>
       <div class="control-meta">
         <span>Origine-destination en ligne droite</span>
@@ -216,6 +317,10 @@
     const scenarioLabel = document.getElementById("scenarioLabel");
     const clock = document.getElementById("clock");
     const slider = document.getElementById("timeSlider");
+    const windowStartSlider = document.getElementById("windowStart");
+    const windowEndSlider = document.getElementById("windowEnd");
+    const windowLabel = document.getElementById("windowLabel");
+    const windowTrack = document.querySelector(".window-track");
     const speedSlider = document.getElementById("speed");
     const speedValue = document.getElementById("speedValue");
     const playPause = document.getElementById("playPause");
@@ -259,15 +364,42 @@
     let speed = Number(speedSlider.value);
     let lastFrameTime = performance.now();
     let lastRenderTime = 0;
+    const renderIntervalMs = 34;
     let showCompleted = showCompletedToggle.checked;
     let showParticles = showParticlesToggle.checked;
     let showStations = showStationsToggle.checked;
     let showLandmarks = showLandmarksToggle.checked;
+    let windowStart = Number(windowStartSlider.value);
+    let windowEnd = Number(windowEndSlider.value);
+    let filteredTrips = trips;
 
     function formatClock(seconds) {
+      if (seconds >= 86400) {
+        return "24:00";
+      }
       const hours = Math.floor(seconds / 3600) % 24;
       const minutes = Math.floor((seconds % 3600) / 60);
       return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    }
+
+    function updateTimeWindow(shouldRender = true) {
+      const minimumWindow = 900;
+      windowStart = Math.min(
+        Number(windowStartSlider.value),
+        Number(windowEndSlider.value) - minimumWindow
+      );
+      windowEnd = Math.max(Number(windowEndSlider.value), windowStart + minimumWindow);
+      windowStartSlider.value = String(windowStart);
+      windowEndSlider.value = String(windowEnd);
+      filteredTrips = trips.filter((trip) => trip[4] >= windowStart && trip[4] < windowEnd);
+      windowTrack.style.setProperty("--window-start-pct", `${(windowStart / 86400) * 100}%`);
+      windowTrack.style.setProperty("--window-end-pct", `${(windowEnd / 86400) * 100}%`);
+      currentTime = Math.min(Math.max(currentTime, windowStart), windowEnd);
+      renderedTrips.textContent = filteredTrips.length.toLocaleString("fr-CA");
+      windowLabel.textContent = `${formatClock(windowStart)}-${formatClock(windowEnd)}`;
+      if (shouldRender) {
+        render(currentTime);
+      }
     }
 
     function interpolateTrip(trip, second) {
@@ -280,8 +412,8 @@
 
     function computeActive(second) {
       const particles = [];
-      for (let i = 0; i < trips.length; i += 1) {
-        const trip = trips[i];
+      for (let i = 0; i < filteredTrips.length; i += 1) {
+        const trip = filteredTrips[i];
         if (trip[4] <= second && trip[5] >= second) {
           particles.push(interpolateTrip(trip, second));
         }
@@ -291,8 +423,8 @@
 
     function computeCompleted(second) {
       const completed = [];
-      for (let i = 0; i < trips.length; i += 1) {
-        const trip = trips[i];
+      for (let i = 0; i < filteredTrips.length; i += 1) {
+        const trip = filteredTrips[i];
         if (trip[5] < second) {
           completed.push(trip);
         }
@@ -415,9 +547,13 @@
       const deltaSeconds = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
       if (playing) {
-        currentTime = (currentTime + deltaSeconds * speed) % 86400;
+        const windowDuration = Math.max(60, windowEnd - windowStart);
+        currentTime += deltaSeconds * speed;
+        if (currentTime > windowEnd) {
+          currentTime = windowStart + ((currentTime - windowStart) % windowDuration);
+        }
       }
-      if (now - lastRenderTime > 70) {
+      if (now - lastRenderTime > renderIntervalMs) {
         render(currentTime);
         lastRenderTime = now;
       }
@@ -430,9 +566,11 @@
       playPause.setAttribute("aria-label", playing ? "Pause" : "Lecture");
     });
     slider.addEventListener("input", () => {
-      currentTime = Number(slider.value);
+      currentTime = Math.min(Math.max(Number(slider.value), windowStart), windowEnd);
       render(currentTime);
     });
+    windowStartSlider.addEventListener("input", () => updateTimeWindow());
+    windowEndSlider.addEventListener("input", () => updateTimeWindow());
     speedSlider.addEventListener("input", () => {
       speed = Number(speedSlider.value);
       speedValue.textContent = `${speed}x`;
@@ -454,6 +592,7 @@
       render(currentTime);
     });
 
+    updateTimeWindow(false);
     map.once("load", () => {
       render(currentTime);
       requestAnimationFrame(tick);
