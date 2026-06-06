@@ -4,25 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>L'Observatoire de la mobilité durable</title>
-  <meta name="description" content="Tableau de bord des donnees BIXI, aVelo et de mobilité durable.">
+  <meta name="description" content="Tableau de bord par mode de transport pour la mobilité durable.">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-page="accueil">
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="L'Observatoire de la mobilité durable">
+    <a class="brand" href="index.html#top" aria-label="L'Observatoire de la mobilité durable">
       <span class="brand-mark" aria-hidden="true">OM</span>
       <span>L'Observatoire de la mobilité durable</span>
     </a>
     <nav class="header-nav" aria-label="Sections">
-      <a href="#pietons">Piétons</a>
+      <a href="index.html" class="is-active">Accueil</a>
       <details class="nav-menu">
         <summary>Vélo en libre partage</summary>
         <div class="nav-submenu">
-          <a href="#velo-montreal">Montréal</a>
-          <a href="#velo-longueuil">Longueuil</a>
-          <a href="#velo-quebec">Québec</a>
+          <a href="velo.html#velo-montreal">Montréal</a>
+          <a href="velo.html#velo-longueuil">Longueuil</a>
+          <a href="velo.html#velo-quebec">Québec</a>
         </div>
       </details>
+      <a href="pietons.html">Piétons</a>
     </nav>
   </header>
 
@@ -69,357 +70,23 @@
       </div>
     </section>
 
-    <section id="velo-libre-partage" class="content-band shared-bike-band" aria-labelledby="shared-bike-title">
+    <section class="content-band transport-index-band" aria-labelledby="transport-index-title">
       <div class="section-heading">
-        <p class="eyebrow">Vélo en libre partage</p>
-        <h2 id="shared-bike-title">Réseaux par ville</h2>
+        <p class="eyebrow">Moyens de transport</p>
+        <h2 id="transport-index-title">Explorer par mode</h2>
       </div>
-
-      <div class="city-index" aria-label="Villes">
-        <a href="#velo-montreal">Montréal</a>
-        <a href="#velo-longueuil">Longueuil</a>
-        <a href="#velo-quebec">Québec</a>
+      <div class="transport-grid">
+        <a class="transport-card" href="velo.html">
+          <span>Vélo en libre partage</span>
+          <strong>BIXI et àVélo</strong>
+          <small>Trajets annuels, moyennes glissantes, couverture par arrondissement et flux animés par ville.</small>
+        </a>
+        <a class="transport-card" href="pietons.html">
+          <span>Piétons</span>
+          <strong>Sécurité autour des lieux pour aînés</strong>
+          <small>Collisions piétonnes, rayons d’exposition, axes et lieux les plus sensibles.</small>
+        </a>
       </div>
-
-      <section id="velo-montreal" class="city-section" aria-labelledby="montreal-title">
-        <div class="city-heading">
-          <p class="eyebrow">Montréal</p>
-          <h3 id="montreal-title">BIXI Montréal</h3>
-        </div>
-
-        <section id="tendance" class="city-module" aria-labelledby="trend-title">
-          <div class="section-heading">
-            <p class="eyebrow">Saisonnalité</p>
-            <h4 id="trend-title">Comparaison annuelle des trajets</h4>
-          </div>
-
-          <div class="trend-layout">
-            <figure class="chart-panel">
-              <div id="yearFilters" class="year-filters" role="group" aria-label="Années affichées"></div>
-              <div class="annual-chart-wrap">
-                <svg id="annualTrendChart" viewBox="0 0 760 360" role="img" aria-labelledby="annualTrendTitle annualTrendDesc">
-                  <title id="annualTrendTitle">Comparaison annuelle des trajets BIXI</title>
-                  <desc id="annualTrendDesc">Trajets annuels selon les années sélectionnées.</desc>
-                </svg>
-              </div>
-              <figcaption id="chartCaption">Trajets annuels BIXI, années sélectionnées.</figcaption>
-            </figure>
-
-            <aside class="annual-panel" aria-labelledby="annual-title">
-              <h4 id="annual-title">Volumes par année</h4>
-              <div id="annualBars" class="annual-bars"></div>
-            </aside>
-          </div>
-
-          <figure class="chart-panel seasonal-chart-panel">
-            <div id="seasonalYearFilters" class="chart-tabs" role="group" aria-label="Années affichées dans la moyenne mobile"></div>
-            <div class="seasonal-chart-wrap">
-              <svg id="seasonalRollingChart" viewBox="0 0 900 430" role="img" aria-labelledby="seasonalRollingTitle seasonalRollingDesc">
-                <title id="seasonalRollingTitle">Comparaison des moyennes glissantes sur 15 jours</title>
-                <desc id="seasonalRollingDesc">Moyenne mobile de 15 jours des trajets BIXI selon les années sélectionnées.</desc>
-              </svg>
-            </div>
-            <figcaption id="seasonalChartCaption">Moyenne mobile sur 15 jours, années sélectionnées.</figcaption>
-          </figure>
-        </section>
-
-        <section id="couverture" class="city-module" aria-labelledby="coverage-title">
-          <div class="coverage-top">
-            <div class="section-heading">
-              <p class="eyebrow">Accès aux stations</p>
-              <h4 id="coverage-title">Couverture par arrondissement</h4>
-            </div>
-            <div class="segmented-control" role="group" aria-label="Tri des arrondissements">
-              <button type="button" class="is-active" data-coverage-sort="coverage">Stations / 10k</button>
-              <button type="button" data-coverage-sort="walk">Marche</button>
-              <button type="button" data-coverage-sort="stations">Stations</button>
-              <button type="button" data-coverage-sort="pressure">Pression</button>
-            </div>
-          </div>
-
-          <div class="coverage-layout">
-            <div id="coverageHighlights" class="coverage-highlights" aria-label="Faits saillants"></div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Arrondissement</th>
-                    <th>Stations</th>
-                    <th>Stations / 10k</th>
-                    <th>Marche moyenne</th>
-                    <th>Résidents / station</th>
-                  </tr>
-                </thead>
-                <tbody id="coverageRows"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section id="flux-montreal" class="city-module animation-module" aria-labelledby="montreal-animation-title">
-          <div class="section-heading">
-            <p class="eyebrow">Journées animées</p>
-            <h4 id="montreal-animation-title">Flux de déplacements</h4>
-          </div>
-
-          <div class="animation-layout" data-animation-city="montreal">
-            <aside class="animation-side">
-              <div class="animation-tabs" role="tablist" aria-label="Animations Montréal"></div>
-              <dl class="animation-stats">
-                <div>
-                  <dt>Rendus</dt>
-                  <dd data-animation-rendered>--</dd>
-                </div>
-                <div>
-                  <dt>Heure de pointe</dt>
-                  <dd data-animation-peak>--</dd>
-                </div>
-                <div>
-                  <dt>Durée moyenne</dt>
-                  <dd data-animation-duration>--</dd>
-                </div>
-              </dl>
-              <p class="animation-description" data-animation-description>--</p>
-              <a class="open-link" data-animation-open href="assets/animations/bixi_particules_2026-04-30.html?retour=../../index.html%23flux-montreal" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
-            </aside>
-
-            <div class="frame-shell">
-              <div class="frame-placeholder">
-                <strong data-frame-title>BIXI Montréal</strong>
-                <button type="button" data-load-animation>Charger la carte</button>
-              </div>
-              <iframe data-animation-frame title="Animation de déplacements vélo à Montréal" loading="lazy"></iframe>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <section id="velo-longueuil" class="city-section" aria-labelledby="longueuil-title">
-        <div class="city-heading">
-          <p class="eyebrow">Longueuil</p>
-          <h3 id="longueuil-title">BIXI Longueuil</h3>
-        </div>
-
-        <section id="flux-longueuil" class="city-module animation-module" aria-labelledby="longueuil-animation-title">
-          <div class="section-heading">
-            <p class="eyebrow">Journée animée</p>
-            <h4 id="longueuil-animation-title">Flux de déplacements</h4>
-          </div>
-
-          <div class="animation-layout" data-animation-city="longueuil">
-            <aside class="animation-side">
-              <div class="animation-tabs" role="tablist" aria-label="Animations Longueuil"></div>
-              <dl class="animation-stats">
-                <div>
-                  <dt>Rendus</dt>
-                  <dd data-animation-rendered>--</dd>
-                </div>
-                <div>
-                  <dt>Heure de pointe</dt>
-                  <dd data-animation-peak>--</dd>
-                </div>
-                <div>
-                  <dt>Durée moyenne</dt>
-                  <dd data-animation-duration>--</dd>
-                </div>
-              </dl>
-              <p class="animation-description" data-animation-description>--</p>
-              <a class="open-link" data-animation-open href="assets/animations/bixi_longueuil_particules_2025-06-11.html?retour=../../index.html%23flux-longueuil" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
-            </aside>
-
-            <div class="frame-shell">
-              <div class="frame-placeholder">
-                <strong data-frame-title>BIXI Longueuil</strong>
-                <button type="button" data-load-animation>Charger la carte</button>
-              </div>
-              <iframe data-animation-frame title="Animation de déplacements vélo à Longueuil" loading="lazy"></iframe>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <section id="velo-quebec" class="city-section" aria-labelledby="quebec-title">
-        <div class="city-heading">
-          <p class="eyebrow">Québec</p>
-          <h3 id="quebec-title">àVélo Québec</h3>
-        </div>
-
-        <section id="flux-quebec" class="city-module animation-module" aria-labelledby="quebec-animation-title">
-          <div class="section-heading">
-            <p class="eyebrow">Journées animées</p>
-            <h4 id="quebec-animation-title">Flux de déplacements</h4>
-          </div>
-
-          <div class="animation-layout" data-animation-city="quebec">
-            <aside class="animation-side">
-              <div class="animation-tabs" role="tablist" aria-label="Animations Québec"></div>
-              <dl class="animation-stats">
-                <div>
-                  <dt>Rendus</dt>
-                  <dd data-animation-rendered>--</dd>
-                </div>
-                <div>
-                  <dt>Heure de pointe</dt>
-                  <dd data-animation-peak>--</dd>
-                </div>
-                <div>
-                  <dt>Durée moyenne</dt>
-                  <dd data-animation-duration>--</dd>
-                </div>
-              </dl>
-              <p class="animation-description" data-animation-description>--</p>
-              <a class="open-link" data-animation-open href="assets/animations/avelo_particules_journee_typique.html?retour=../../index.html%23flux-quebec" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
-            </aside>
-
-            <div class="frame-shell">
-              <div class="frame-placeholder">
-                <strong data-frame-title>àVélo Québec</strong>
-                <button type="button" data-load-animation>Charger la carte</button>
-              </div>
-              <iframe data-animation-frame title="Animation de déplacements vélo à Québec" loading="lazy"></iframe>
-            </div>
-          </div>
-        </section>
-      </section>
-    </section>
-
-    <section id="pietons" class="content-band pedestrian-band" aria-labelledby="pedestrian-title">
-      <div class="section-heading">
-        <p class="eyebrow">Piétons</p>
-        <h2 id="pedestrian-title">Sécurité autour des lieux pour aînés</h2>
-      </div>
-
-      <div class="pedestrian-layout">
-        <div class="pedestrian-summary">
-          <p class="lead">
-            Analyse des collisions piétonnes autour des CHSLD/gériatrie et RPA privées de Montréal, avec un rayon de référence de 250 m.
-          </p>
-          <div class="metric-grid pedestrian-metrics" aria-label="Indicateurs piétons">
-            <article class="metric-card">
-              <span>Lieux analysés</span>
-              <strong id="pedPlaces">--</strong>
-              <small>CHSLD/gériatrie et RPA privées</small>
-            </article>
-            <article class="metric-card">
-              <span>Collisions piétonnes</span>
-              <strong id="pedCollisions">--</strong>
-              <small>à 250 m, 2012-2021</small>
-            </article>
-            <article class="metric-card">
-              <span>Graves ou mortelles</span>
-              <strong id="pedSeriousFatal">--</strong>
-              <small>à 250 m, 2012-2021</small>
-            </article>
-            <article class="metric-card">
-              <span>Décès</span>
-              <strong id="pedDeaths">--</strong>
-              <small>à 250 m, 2012-2021</small>
-            </article>
-          </div>
-        </div>
-
-        <aside class="pedestrian-method">
-          <h3>Lecture</h3>
-          <p id="pedScope">Collisions piétonnes autour des lieux pour aînés.</p>
-          <dl>
-            <div>
-              <dt>Rayon principal</dt>
-              <dd id="pedRadius">--</dd>
-            </div>
-            <div>
-              <dt>Historique local</dt>
-              <dd id="pedHistorical">--</dd>
-            </div>
-            <div>
-              <dt>Complément récent</dt>
-              <dd id="pedRecent">--</dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
-
-      <div class="pedestrian-panels">
-        <section class="pedestrian-panel" aria-labelledby="ped-radius-title">
-          <div class="section-heading">
-            <p class="eyebrow">Rayons</p>
-            <h3 id="ped-radius-title">Concentration autour des lieux</h3>
-          </div>
-          <div id="pedRadiusBars" class="ped-radius-bars"></div>
-        </section>
-
-        <section class="pedestrian-panel" aria-labelledby="ped-types-title">
-          <div class="section-heading">
-            <p class="eyebrow">Types de lieux</p>
-            <h3 id="ped-types-title">CHSLD/gériatrie et RPA</h3>
-          </div>
-          <div id="pedTypeCards" class="ped-type-cards"></div>
-        </section>
-      </div>
-
-      <section class="pedestrian-panel pedestrian-recent" aria-labelledby="ped-recent-title">
-        <div class="section-heading">
-          <p class="eyebrow">Complément récent</p>
-          <h3 id="ped-recent-title">Vision Zéro, graves et décès piétons</h3>
-        </div>
-        <div class="ped-recent-grid">
-          <div>
-            <h4>Arrondissements 2026</h4>
-            <div id="pedRecentBoroughs" class="ped-compact-list"></div>
-          </div>
-          <div>
-            <h4>Totaux mensuels 2025</h4>
-            <div id="pedMonthly2025" class="ped-compact-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="city-module" aria-labelledby="ped-axes-title">
-        <div class="coverage-top">
-          <div class="section-heading">
-            <p class="eyebrow">Palmarès</p>
-            <h3 id="ped-axes-title">Axes les plus exposés à 250 m</h3>
-          </div>
-        </div>
-        <div class="table-wrap pedestrian-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Axe</th>
-                <th>Collisions</th>
-                <th>Graves/mortelles</th>
-                <th>Décès</th>
-                <th>Camions lourds</th>
-                <th>Autobus/minibus</th>
-              </tr>
-            </thead>
-            <tbody id="pedAxisRows"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="city-module" aria-labelledby="ped-places-title">
-        <div class="coverage-top">
-          <div class="section-heading">
-            <p class="eyebrow">Lieux</p>
-            <h3 id="ped-places-title">Lieux pour aînés les plus exposés</h3>
-          </div>
-        </div>
-        <div class="table-wrap pedestrian-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Lieu</th>
-                <th>Type</th>
-                <th>Secteur</th>
-                <th>Collisions</th>
-                <th>Graves/mortelles</th>
-                <th>Décès</th>
-              </tr>
-            </thead>
-            <tbody id="pedPlaceRows"></tbody>
-          </table>
-        </div>
-      </section>
     </section>
   </main>
 

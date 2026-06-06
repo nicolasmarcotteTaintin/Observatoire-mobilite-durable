@@ -351,6 +351,10 @@
     const filters = $("#yearFilters");
     const svg = $("#annualTrendChart");
     const caption = $("#chartCaption");
+    const bars = $("#annualBars");
+    if (!filters || !svg || !caption || !bars) {
+      return;
+    }
     const rows = [...data.annualTrips].sort((a, b) => a.year - b.year);
     const selectedYears = new Set(rows.map((row) => row.year));
     const colors = ["#137a5d", "#2f6f9f", "#d69b28", "#df5c2f", "#0f4f40", "#c8473a"];
@@ -496,7 +500,6 @@
 
     renderAnnualTrend();
 
-    const bars = $("#annualBars");
     const maxTrips = Math.max(...data.annualTrips.map((row) => row.trips));
     rows.forEach((row) => {
       const item = document.createElement("div");
@@ -671,6 +674,9 @@
   function initCoverage() {
     const rows = [...data.coverage];
     const table = $("#coverageRows");
+    if (!table) {
+      return;
+    }
     const maxCoverage = Math.max(...rows.map((row) => row.stationsPer10k));
 
     function renderHighlights() {
@@ -788,7 +794,8 @@
       const duration = layout.querySelector("[data-animation-duration]");
       const description = layout.querySelector("[data-animation-description]");
       const frameTitle = layout.querySelector("[data-frame-title]");
-      const returnTarget = `../../index.html#${layout.closest(".animation-module")?.id || "top"}`;
+      const currentPage = window.location.pathname.split("/").pop() || "index.html";
+      const returnTarget = `../../${currentPage}#${layout.closest(".animation-module")?.id || "top"}`;
       let selected = cityAnimations[0];
       let loaded = false;
 

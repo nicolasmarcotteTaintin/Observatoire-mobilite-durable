@@ -114,6 +114,8 @@ button {
 }
 
 .header-nav a:hover,
+.header-nav a.is-active,
+body[data-page="velo"] .nav-menu summary,
 .nav-menu[open] summary,
 .nav-menu summary:hover {
   color: var(--ink);
@@ -178,6 +180,55 @@ button {
 
 .dashboard-grid-single {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.transport-hero {
+  padding-bottom: 26px;
+}
+
+.transport-index-band {
+  padding-top: 20px;
+}
+
+.transport-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.transport-card {
+  display: grid;
+  gap: 8px;
+  min-height: 168px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 14px 42px rgba(23, 33, 29, 0.08);
+}
+
+.transport-card:hover {
+  border-color: var(--green-dark);
+  transform: translateY(-1px);
+}
+
+.transport-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.transport-card strong {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.05;
+}
+
+.transport-card small {
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .intro-column {
@@ -1204,6 +1255,7 @@ tbody tr:last-child td {
 
 @media (max-width: 1060px) {
   .dashboard-grid,
+  .transport-grid,
   .trend-layout,
   .coverage-layout,
   .animation-layout,

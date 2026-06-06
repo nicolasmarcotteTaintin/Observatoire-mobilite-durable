@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piétons - L'Observatoire de la mobilité durable</title>
+  <meta name="description" content="Analyse des collisions piétonnes autour des lieux pour aînés.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="pietons">
+  <header class="site-header">
+    <a class="brand" href="index.html#top" aria-label="L'Observatoire de la mobilité durable">
+      <span class="brand-mark" aria-hidden="true">OM</span>
+      <span>L'Observatoire de la mobilité durable</span>
+    </a>
+    <nav class="header-nav" aria-label="Sections">
+      <a href="index.html">Accueil</a>
+      <details class="nav-menu">
+        <summary>Vélo en libre partage</summary>
+        <div class="nav-submenu">
+          <a href="velo.html#velo-montreal">Montréal</a>
+          <a href="velo.html#velo-longueuil">Longueuil</a>
+          <a href="velo.html#velo-quebec">Québec</a>
+        </div>
+      </details>
+      <a href="pietons.html" class="is-active">Piétons</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="dashboard-shell transport-hero" aria-labelledby="pietons-page-title">
+      <div class="intro-column">
+        <p class="eyebrow">Piétons</p>
+        <h1 id="pietons-page-title">Sécurité piétonne</h1>
+        <p class="lead">Une lecture dédiée aux collisions piétonnes autour des lieux pour aînés, avec les rayons, axes et établissements à surveiller.</p>
+      </div>
+    </section>
+
+    <section id="pietons" class="content-band pedestrian-band" aria-labelledby="pedestrian-title">
+      <div class="section-heading">
+        <p class="eyebrow">Piétons</p>
+        <h2 id="pedestrian-title">Sécurité autour des lieux pour aînés</h2>
+      </div>
+
+      <div class="pedestrian-layout">
+        <div class="pedestrian-summary">
+          <p class="lead">
+            Analyse des collisions piétonnes autour des CHSLD/gériatrie et RPA privées de Montréal, avec un rayon de référence de 250 m.
+          </p>
+          <div class="metric-grid pedestrian-metrics" aria-label="Indicateurs piétons">
+            <article class="metric-card">
+              <span>Lieux analysés</span>
+              <strong id="pedPlaces">--</strong>
+              <small>CHSLD/gériatrie et RPA privées</small>
+            </article>
+            <article class="metric-card">
+              <span>Collisions piétonnes</span>
+              <strong id="pedCollisions">--</strong>
+              <small>à 250 m, 2012-2021</small>
+            </article>
+            <article class="metric-card">
+              <span>Graves ou mortelles</span>
+              <strong id="pedSeriousFatal">--</strong>
+              <small>à 250 m, 2012-2021</small>
+            </article>
+            <article class="metric-card">
+              <span>Décès</span>
+              <strong id="pedDeaths">--</strong>
+              <small>à 250 m, 2012-2021</small>
+            </article>
+          </div>
+        </div>
+
+        <aside class="pedestrian-method">
+          <h3>Lecture</h3>
+          <p id="pedScope">Collisions piétonnes autour des lieux pour aînés.</p>
+          <dl>
+            <div>
+              <dt>Rayon principal</dt>
+              <dd id="pedRadius">--</dd>
+            </div>
+            <div>
+              <dt>Historique local</dt>
+              <dd id="pedHistorical">--</dd>
+            </div>
+            <div>
+              <dt>Complément récent</dt>
+              <dd id="pedRecent">--</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="pedestrian-panels">
+        <section class="pedestrian-panel" aria-labelledby="ped-radius-title">
+          <div class="section-heading">
+            <p class="eyebrow">Rayons</p>
+            <h3 id="ped-radius-title">Concentration autour des lieux</h3>
+          </div>
+          <div id="pedRadiusBars" class="ped-radius-bars"></div>
+        </section>
+
+        <section class="pedestrian-panel" aria-labelledby="ped-types-title">
+          <div class="section-heading">
+            <p class="eyebrow">Types de lieux</p>
+            <h3 id="ped-types-title">CHSLD/gériatrie et RPA</h3>
+          </div>
+          <div id="pedTypeCards" class="ped-type-cards"></div>
+        </section>
+      </div>
+
+      <section class="pedestrian-panel pedestrian-recent" aria-labelledby="ped-recent-title">
+        <div class="section-heading">
+          <p class="eyebrow">Complément récent</p>
+          <h3 id="ped-recent-title">Vision Zéro, graves et décès piétons</h3>
+        </div>
+        <div class="ped-recent-grid">
+          <div>
+            <h4>Arrondissements 2026</h4>
+            <div id="pedRecentBoroughs" class="ped-compact-list"></div>
+          </div>
+          <div>
+            <h4>Totaux mensuels 2025</h4>
+            <div id="pedMonthly2025" class="ped-compact-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="city-module" aria-labelledby="ped-axes-title">
+        <div class="coverage-top">
+          <div class="section-heading">
+            <p class="eyebrow">Palmarès</p>
+            <h3 id="ped-axes-title">Axes les plus exposés à 250 m</h3>
+          </div>
+        </div>
+        <div class="table-wrap pedestrian-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Axe</th>
+                <th>Collisions</th>
+                <th>Graves/mortelles</th>
+                <th>Décès</th>
+                <th>Camions lourds</th>
+                <th>Autobus/minibus</th>
+              </tr>
+            </thead>
+            <tbody id="pedAxisRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="city-module" aria-labelledby="ped-places-title">
+        <div class="coverage-top">
+          <div class="section-heading">
+            <p class="eyebrow">Lieux</p>
+            <h3 id="ped-places-title">Lieux pour aînés les plus exposés</h3>
+          </div>
+        </div>
+        <div class="table-wrap pedestrian-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lieu</th>
+                <th>Type</th>
+                <th>Secteur</th>
+                <th>Collisions</th>
+                <th>Graves/mortelles</th>
+                <th>Décès</th>
+              </tr>
+            </thead>
+            <tbody id="pedPlaceRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="generatedAt">Données préparées localement.</span>
+    <span id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</span>
+  </footer>
+
+  <script src="data/site-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
