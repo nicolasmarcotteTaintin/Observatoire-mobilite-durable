@@ -212,6 +212,11 @@ body[data-page="velo"] .nav-menu summary,
   transform: translateY(-1px);
 }
 
+.transport-card-coming-soon,
+.city-choice-card-coming-soon {
+  border-style: dashed;
+}
+
 .transport-card span {
   color: var(--muted);
   font-size: 13px;
@@ -277,6 +282,59 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .city-choice-card small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.coming-soon-band {
+  padding-top: 18px;
+}
+
+.coming-soon-panel {
+  max-width: 1040px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: var(--shadow);
+}
+
+.coming-soon-panel .lead {
+  max-width: 78ch;
+}
+
+.coming-soon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.coming-soon-grid article {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-height: 162px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.coming-soon-grid span {
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.coming-soon-grid strong {
+  font-size: 18px;
+  line-height: 1.18;
+}
+
+.coming-soon-grid small {
   color: var(--muted);
   font-size: 14px;
   font-weight: 650;
@@ -1350,6 +1408,7 @@ tbody tr:last-child td {
   .dashboard-grid,
   .transport-grid,
   .city-choice-grid,
+  .coming-soon-grid,
   .trend-layout,
   .coverage-layout,
   .animation-layout,

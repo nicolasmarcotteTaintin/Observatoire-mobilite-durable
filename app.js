@@ -105,6 +105,10 @@
     if (!element) {
       return;
     }
+    if (document.body.dataset.page === "automobile") {
+      element.textContent = "Sources à confirmer pour le module automobile.";
+      return;
+    }
     const sources = data.sourceAttribution || [];
     if (!sources.length) {
       element.textContent = "Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.";
