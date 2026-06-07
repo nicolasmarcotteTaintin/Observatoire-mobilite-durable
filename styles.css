@@ -186,6 +186,56 @@ body[data-page="velo"] .nav-menu summary,
   padding-bottom: 26px;
 }
 
+.home-intro {
+  max-width: 1120px;
+}
+
+.home-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.home-entry-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 148px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 34px rgba(23, 33, 29, 0.07);
+}
+
+.home-entry-card:hover {
+  border-color: var(--green-dark);
+  transform: translateY(-1px);
+}
+
+.home-entry-card-muted {
+  border-style: dashed;
+}
+
+.home-entry-card span {
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.home-entry-card strong {
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.home-entry-card small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+
 .transport-index-band {
   padding-top: 20px;
 }
@@ -1406,6 +1456,7 @@ tbody tr:last-child td {
 
 @media (max-width: 1060px) {
   .dashboard-grid,
+  .home-entry-grid,
   .transport-grid,
   .city-choice-grid,
   .coming-soon-grid,
