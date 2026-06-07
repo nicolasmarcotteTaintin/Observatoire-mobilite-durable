@@ -398,17 +398,31 @@
       }));
       const visibleSeries = preparedSeries.filter((city) => city.rows.length > 1);
       const excludedSeries = preparedSeries.filter((city) => city.rows.length === 1);
+      const montrealRows = rows.filter((row) => !row.partial).slice(-4);
+      const quebecRows = [...(data.aveloSeasonalRolling || [])]
+        .sort((a, b) => a.year - b.year)
+        .slice(-4)
+        .map((row) => ({
+          year: row.year,
+          label: row.partial ? `${row.year} à date` : row.year,
+          trips: row.totalTrips,
+          partial: row.partial,
+        }));
+      const headlineSeries = [
+        { city: "Montréal", rows: montrealRows },
+        { city: "Québec", rows: quebecRows },
+      ].filter((city) => city.rows.length);
 
       if (note) {
         if (excludedSeries.length) {
           const cityNames = excludedSeries.map((city) => city.city).join(", ");
-          note.textContent = `Les volumes 2026 sont retirés de cette comparaison. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
+          note.textContent = `Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années àVélo disponibles. Pour les municipalités BIXI, les volumes 2026 sont retirés. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
         } else {
-          note.textContent = "Les volumes 2026 sont retirés de cette comparaison.";
+          note.textContent = "Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années àVélo disponibles. Pour les municipalités BIXI, les volumes 2026 sont retirés.";
         }
       }
 
-      visibleSeries.forEach((city) => {
+      [...headlineSeries, ...visibleSeries].forEach((city) => {
         const panel = document.createElement("article");
         panel.className = "annual-panel city-volume-panel";
         const title = document.createElement("h5");
