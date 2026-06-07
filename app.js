@@ -351,8 +351,7 @@
     const filters = $("#yearFilters");
     const svg = $("#annualTrendChart");
     const caption = $("#chartCaption");
-    const bars = $("#annualBars");
-    if (!filters || !svg || !caption || !bars) {
+    if (!filters || !svg || !caption) {
       return;
     }
     const rows = [...data.annualTrips].sort((a, b) => a.year - b.year);
@@ -499,21 +498,6 @@
     });
 
     renderAnnualTrend();
-
-    const maxTrips = Math.max(...data.annualTrips.map((row) => row.trips));
-    rows.forEach((row) => {
-      const item = document.createElement("div");
-      item.className = "annual-row";
-      const width = Math.max(4, (row.trips / maxTrips) * 100);
-      item.innerHTML = `
-        <span class="annual-year">${row.year}</span>
-        <span class="annual-track">
-          <span class="annual-bar" style="width: ${width.toFixed(2)}%"></span>
-          <span class="annual-value">${formatTrips(row.trips)} trajets${row.partial ? " · partiel" : ""}</span>
-        </span>
-      `;
-      bars.append(item);
-    });
 
     function initRollingAverageChart({
       filters,

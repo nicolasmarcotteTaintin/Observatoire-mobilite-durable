@@ -345,7 +345,6 @@ h4 {
 
 .station-panel,
 .chart-panel,
-.annual-panel,
 .animation-side,
 .frame-shell,
 .table-wrap {
@@ -740,46 +739,6 @@ h4 {
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
-}
-
-.annual-panel {
-  padding: 18px;
-}
-
-.annual-bars {
-  display: grid;
-  gap: 14px;
-  margin-top: 20px;
-}
-
-.annual-row {
-  display: grid;
-  grid-template-columns: 58px 1fr;
-  gap: 12px;
-  align-items: center;
-}
-
-.annual-year {
-  font-weight: 900;
-}
-
-.annual-track {
-  display: block;
-  min-width: 0;
-}
-
-.annual-bar {
-  display: block;
-  height: 12px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--green), var(--orange));
-}
-
-.annual-value {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 750;
 }
 
 .coverage-top {
