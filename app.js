@@ -417,9 +417,9 @@
       if (note) {
         if (excludedSeries.length) {
           const cityNames = excludedSeries.map((city) => city.city).join(", ");
-          note.textContent = `Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années complètes àVélo disponibles. Les volumes 2026 sont retirés de cette comparaison. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
+          note.textContent = `Québec affiche les années complètes àVélo disponibles. Les volumes 2026 sont retirés de cette comparaison. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
         } else {
-          note.textContent = "Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années complètes àVélo disponibles. Les volumes 2026 sont retirés de cette comparaison.";
+          note.textContent = "Québec affiche les années complètes àVélo disponibles. Les volumes 2026 sont retirés de cette comparaison.";
         }
       }
 
