@@ -984,6 +984,10 @@ h4 {
   gap: 16px;
 }
 
+.city-volume-note {
+  margin-top: -4px;
+}
+
 .city-volume-panel {
   min-width: 0;
 }

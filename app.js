@@ -386,12 +386,29 @@
 
     function renderBixiCityAnnualPanels() {
       const container = $("#bixiCityAnnualPanels");
+      const note = $("#bixiCityAnnualNote");
       const citySeries = [...(data.bixiCityAnnual || [])].sort((a, b) => a.city.localeCompare(b.city, "fr"));
       if (!container || !citySeries.length) {
         return;
       }
       container.replaceChildren();
-      citySeries.forEach((city) => {
+      const preparedSeries = citySeries.map((city) => ({
+        city: city.city,
+        rows: city.rows.filter((row) => !row.partial),
+      }));
+      const visibleSeries = preparedSeries.filter((city) => city.rows.length > 1);
+      const excludedSeries = preparedSeries.filter((city) => city.rows.length === 1);
+
+      if (note) {
+        if (excludedSeries.length) {
+          const cityNames = excludedSeries.map((city) => city.city).join(", ");
+          note.textContent = `Les volumes 2026 sont retirés de cette comparaison. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
+        } else {
+          note.textContent = "Les volumes 2026 sont retirés de cette comparaison.";
+        }
+      }
+
+      visibleSeries.forEach((city) => {
         const panel = document.createElement("article");
         panel.className = "annual-panel city-volume-panel";
         const title = document.createElement("h5");
