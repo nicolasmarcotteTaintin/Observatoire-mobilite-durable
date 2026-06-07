@@ -38,6 +38,16 @@ BIXI_CITY_NAMES = {
     "Terrebonne",
     "Westmount",
 }
+BIXI_CITY_GROUPS = {
+    "Agglomération de Montréal": {
+        "Mont-Royal",
+        "Montréal-Est",
+        "Westmount",
+    },
+}
+BIXI_GROUPED_CITY_NAMES = {
+    city for cities in BIXI_CITY_GROUPS.values() for city in cities
+}
 AVELO_SERIES_SPECS = [
     {
         "year": 2022,
@@ -229,6 +239,11 @@ def load_rolling_averages() -> tuple[list[dict], list[dict]]:
                     row.get("STARTSTATIONARRONDISSEMENT", "").strip(),
                     row.get("ENDSTATIONARRONDISSEMENT", "").strip(),
                 } & BIXI_CITY_NAMES
+                for group_name, group_cities in BIXI_CITY_GROUPS.items():
+                    if touched_cities & group_cities:
+                        city_counts_by_year.setdefault(group_name, {})
+                        city_counts_by_year[group_name][year] = city_counts_by_year[group_name].get(year, 0) + 1
+                touched_cities -= BIXI_GROUPED_CITY_NAMES
                 for city in touched_cities:
                     city_counts_by_year.setdefault(city, {})
                     city_counts_by_year[city][year] = city_counts_by_year[city].get(year, 0) + 1
