@@ -236,16 +236,21 @@
         <section id="tendance-quebec" class="city-module" aria-labelledby="avelo-seasonal-title">
           <div class="section-heading">
             <p class="eyebrow">Saisonnalité</p>
-            <h4 id="avelo-seasonal-title">Comparaison des moyennes glissantes sur 10 jours</h4>
+            <h4 id="avelo-seasonal-title">Comparaison des moyennes glissantes sur 15 jours</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              Les courbes àVélo sont des séries calibrées, pas un historique quotidien brut comme BIXI. Elles combinent les repères publics du RTC, les scénarios de journées typiques et une saisonnalité lissée; la moyenne mobile de 15 jours sert à comparer les saisons sans surinterpréter les variations quotidiennes simulées.
+            </p>
           </div>
 
           <div class="trend-layout">
             <figure class="chart-panel seasonal-chart-panel seasonal-chart-panel-standalone">
               <div id="aveloSeasonalYearFilters" class="chart-tabs" role="group" aria-label="Séries affichées dans la moyenne mobile àVélo"></div>
               <div class="seasonal-chart-wrap">
-                <svg id="aveloSeasonalRollingChart" viewBox="0 0 900 430" role="img" aria-label="Moyenne mobile de 10 jours des trajets àVélo calibrés"></svg>
+                <svg id="aveloSeasonalRollingChart" viewBox="0 0 900 430" role="img" aria-label="Moyenne mobile de 15 jours des trajets àVélo calibrés"></svg>
               </div>
-              <figcaption id="aveloSeasonalChartCaption">Moyenne mobile sur 10 jours àVélo, séries 2024, 2025 et 2026 à date.</figcaption>
+              <figcaption id="aveloSeasonalChartCaption">Moyenne mobile sur 15 jours àVélo, séries 2024, 2025 et 2026 à date.</figcaption>
             </figure>
 
             <aside class="annual-panel" aria-labelledby="avelo-annual-title">
