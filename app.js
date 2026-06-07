@@ -1,11 +1,11 @@
 (() => {
   const data = window.OBS_VELO_DATA;
   const number = new Intl.NumberFormat("fr-CA");
-  const compact = new Intl.NumberFormat("fr-CA", {
-    notation: "compact",
+  const oneDecimal = new Intl.NumberFormat("fr-CA", {
     maximumFractionDigits: 1,
   });
-  const oneDecimal = new Intl.NumberFormat("fr-CA", {
+  const fixedOneDecimal = new Intl.NumberFormat("fr-CA", {
+    minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
   const dateTime = new Intl.DateTimeFormat("fr-CA", {
@@ -33,7 +33,14 @@
   }
 
   function formatCompact(value) {
-    return compact.format(Math.round(value));
+    const absolute = Math.abs(value);
+    if (absolute >= 1000000) {
+      return `${fixedOneDecimal.format(value / 1000000)} M`;
+    }
+    if (absolute >= 1000) {
+      return `${fixedOneDecimal.format(value / 1000)} k`;
+    }
+    return number.format(Math.round(value));
   }
 
   function formatShortTrips(value) {
@@ -368,8 +375,13 @@
       }
       container.replaceChildren();
       const maxValue = Math.max(...sourceRows.map((row) => row[valueKey] || 0));
-      sourceRows.forEach((row) => {
+      sourceRows.forEach((row, index) => {
         const value = row[valueKey] || 0;
+        const previousValue = index > 0 ? sourceRows[index - 1][valueKey] || 0 : 0;
+        const percentChange = previousValue ? ((value - previousValue) / previousValue) * 100 : null;
+        const percentLabel = percentChange === null
+          ? ""
+          : ` (${percentChange >= 0 ? "+" : ""}${fixedOneDecimal.format(percentChange)} %)`;
         const item = document.createElement("div");
         item.className = "annual-row";
         const width = maxValue ? Math.max(4, (value / maxValue) * 100) : 4;
@@ -377,7 +389,7 @@
           <span class="annual-year">${row.label || row.year}</span>
           <span class="annual-track">
             <span class="annual-bar" style="width: ${width.toFixed(2)}%"></span>
-            <span class="annual-value">${formatTrips(value)} trajets${row.partial ? " · partiel" : ""}</span>
+            <span class="annual-value">${formatCompact(value)} trajets${percentLabel}${row.partial ? " · partiel" : ""}</span>
           </span>
         `;
         container.append(item);
