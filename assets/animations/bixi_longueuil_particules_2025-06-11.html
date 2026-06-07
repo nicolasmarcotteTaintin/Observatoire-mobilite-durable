@@ -96,6 +96,12 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    html.is-embedded .animation-nav {
+      display: none;
+    }
+    html.is-embedded .topbar {
+      top: 16px;
+    }
     .summary {
       padding: 13px 16px 14px;
       max-width: 700px;
@@ -321,6 +327,9 @@
         gap: 12px;
         pointer-events: none;
       }
+      html.is-embedded .topbar {
+        top: max(10px, env(safe-area-inset-top));
+      }
       .summary {
         width: min(100%, 360px);
         max-width: none;
@@ -412,6 +421,9 @@
   <script src="https://unpkg.com/deck.gl@8.9.36/dist.min.js"></script>
   <script src="./bixi_longueuil_particules_2025-06-11.js"></script>
   <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add("is-embedded");
+    }
     const day = window.BIXI_LONGUEUIL_PARTICLE_DATA;
     const returnLink = document.getElementById("returnLink");
     const returnTarget = new URLSearchParams(window.location.search).get("retour");
