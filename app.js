@@ -392,13 +392,30 @@
         return;
       }
       container.replaceChildren();
-      const preparedSeries = citySeries.map((city) => ({
-        city: city.city,
-        rows: city.rows.filter((row) => !row.partial),
-      }));
+      const montrealRows = rows.filter((row) => !row.partial).slice(-4);
+      const mergeAnnualRows = (primaryRows, secondaryRows) => {
+        const rowsByYear = new Map();
+        [...primaryRows, ...secondaryRows].forEach((row) => {
+          const existing = rowsByYear.get(row.year);
+          if (existing) {
+            existing.trips += row.trips || 0;
+          } else {
+            rowsByYear.set(row.year, { ...row, label: row.label || row.year });
+          }
+        });
+        return [...rowsByYear.values()].sort((a, b) => a.year - b.year);
+      };
+      const preparedSeries = citySeries.map((city) => {
+        const cityRows = city.rows.filter((row) => !row.partial);
+        return {
+          city: city.city,
+          rows: city.city === "Agglomération de Montréal"
+            ? mergeAnnualRows(cityRows, montrealRows)
+            : cityRows,
+        };
+      });
       const visibleSeries = preparedSeries.filter((city) => city.rows.length > 1);
       const excludedSeries = preparedSeries.filter((city) => city.rows.length === 1);
-      const montrealRows = rows.filter((row) => !row.partial).slice(-4);
       const quebecRows = [...(data.aveloSeasonalRolling || [])]
         .sort((a, b) => a.year - b.year)
         .filter((row) => !row.partial)
@@ -410,7 +427,6 @@
           partial: row.partial,
         }));
       const headlineSeries = [
-        { city: "Montréal", rows: montrealRows },
         { city: "Québec", rows: quebecRows },
       ].filter((city) => city.rows.length);
 
