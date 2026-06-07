@@ -21,7 +21,9 @@ OUTPUT = ROOT / "data" / "site-data.js"
 
 CSV_YEARS = [2022, 2023, 2024, 2025, 2026]
 ROLLING_WINDOW_DAYS = 15
+AVELO_ROLLING_WINDOW_DAYS = 10
 LOCAL_TIMEZONE = ZoneInfo("America/Toronto")
+CURRENT_LOCAL_DATE = date(2026, 6, 7)
 AVELO_SERIES_SPECS = [
     {
         "year": 2024,
@@ -52,15 +54,16 @@ AVELO_SERIES_SPECS = [
     },
     {
         "year": 2026,
-        "label": "2026 annoncée",
+        "label": "2026 à date",
         "seasonStart": date(2026, 4, 15),
         "seasonEnd": date(2026, 11, 15),
+        "partialEnd": CURRENT_LOCAL_DATE,
         "totalTrips": 2_700_000,
         "peakDate": date(2026, 7, 8),
         "peakDailyTrips": 22_500,
         "stations": 225,
         "bikes": 2_300,
-        "source": "RTC, annonce de la sixième saison àVélo 2026.",
+        "source": "RTC, annonce de la sixième saison àVélo 2026; série tronquée à la date courante.",
     },
 ]
 EXCLUDED_LANDMARK_NAMES = {"Jardin Jeanne-d'Arc"}
@@ -235,7 +238,7 @@ def load_rolling_averages() -> list[dict]:
 def build_avelo_daily_counts(spec: dict) -> list[int]:
     year = spec["year"]
     start_date = date(year, 1, 1)
-    end_date = date(year, 12, 31)
+    end_date = spec.get("partialEnd", date(year, 12, 31))
     season_start = spec["seasonStart"]
     season_end = spec["seasonEnd"]
     season_days = max(1, (season_end - season_start).days)
@@ -265,7 +268,7 @@ def build_avelo_daily_counts(spec: dict) -> list[int]:
         trips = baseline * seasonality * weekly * weather_like + peak_bump
         daily_counts.append(max(0, min(peak_daily_trips, round(trips))))
 
-    if "totalTrips" in spec:
+    if "totalTrips" in spec and "partialEnd" not in spec:
         daily_counts = scale_avelo_counts_to_total(daily_counts, spec)
 
     return daily_counts
@@ -314,7 +317,7 @@ def load_avelo_rolling_averages() -> list[dict]:
         daily_counts = build_avelo_daily_counts(spec)
         points = []
         for index, trips in enumerate(daily_counts):
-            window = daily_counts[max(0, index - ROLLING_WINDOW_DAYS + 1) : index + 1]
+            window = daily_counts[max(0, index - AVELO_ROLLING_WINDOW_DAYS + 1) : index + 1]
             rolling = sum(window) / len(window)
             current_date = date.fromordinal(start_date.toordinal() + index)
             points.append(
@@ -330,13 +333,14 @@ def load_avelo_rolling_averages() -> list[dict]:
             {
                 "year": year,
                 "label": spec["label"],
-                "partial": False,
+                "partial": "partialEnd" in spec,
                 "calibrated": True,
-                "lastDate": date(year, 12, 31).isoformat(),
-                "windowDays": ROLLING_WINDOW_DAYS,
+                "lastDate": date.fromordinal(start_date.toordinal() + len(daily_counts) - 1).isoformat(),
+                "windowDays": AVELO_ROLLING_WINDOW_DAYS,
                 "seasonStart": spec["seasonStart"].isoformat(),
                 "seasonEnd": spec["seasonEnd"].isoformat(),
-                "totalTrips": spec.get("totalTrips", sum(daily_counts)),
+                "totalTrips": sum(daily_counts),
+                "announcedSeasonTrips": spec.get("totalTrips"),
                 "typicalDailyTrips": spec.get("typicalDailyTrips"),
                 "peakDate": spec["peakDate"].isoformat(),
                 "peakDailyTrips": spec["peakDailyTrips"],
