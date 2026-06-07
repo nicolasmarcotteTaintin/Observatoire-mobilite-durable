@@ -972,7 +972,9 @@
           openLink.href = `${animation.html}?retour=${encodeURIComponent(returnTarget)}`;
         }
         if (frame) {
-          frame.title = `Animation ${animation.label}`;
+          frame.title = animation.city === "quebec"
+            ? `Simulation ${animation.label}`
+            : `Animation ${animation.label}`;
         }
         if (shouldLoad) {
           loadFrame();

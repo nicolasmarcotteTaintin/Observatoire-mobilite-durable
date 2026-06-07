@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>àVélo - pic FEQ du 2025-07-08</title>
+  <title>Simulation àVélo - pic FEQ du 2025-07-08</title>
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
   <style>
     :root {
@@ -119,6 +119,13 @@
     .metric strong {
       color: var(--text);
       font-weight: 720;
+    }
+    .simulation-note {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 640;
     }
     .controls {
       width: min(540px, calc(100vw - 32px));
@@ -327,13 +334,13 @@
     <div class="animation-nav__inner">
       <a id="returnLink" class="animation-nav__home" href="../../index.html">Retour à l'observatoire</a>
       <span class="animation-nav__meta">Vélo en libre partage</span>
-      <span class="animation-nav__title">àVélo Québec - pic FEQ du 2025-07-08</span>
+      <span class="animation-nav__title">Simulation àVélo Québec - pic FEQ du 2025-07-08</span>
     </div>
   </nav>
   <div id="map"></div>
   <div class="topbar">
     <section class="panel summary">
-      <h1 class="title">àVélo - pic FEQ du 2025-07-08</h1>
+      <h1 class="title">Simulation àVélo - pic FEQ du 2025-07-08</h1>
       <div class="metrics">
         <span class="metric"><strong id="renderedTrips">18 917</strong> trajets simulés</span>
         <span class="metric"><strong id="activeTrips">0</strong> en cours</span>
@@ -341,6 +348,7 @@
         <span class="metric" id="staffFilterMetric"><strong id="staffFilteredTrips">83</strong> employés probables exclus</span>
         <span class="metric"><strong id="scenarioLabel">journée record FEQ</strong></span>
       </div>
+      <p class="simulation-note">Simulation calibrée: les points ne représentent pas des trajets observés individuellement.</p>
     </section>
     <section class="panel controls">
       <div class="control-row">
@@ -362,7 +370,7 @@
         <label class="speed">Vitesse <input id="speed" type="range" min="60" max="1800" step="60" value="600" aria-label="Vitesse"><span id="speedValue">600x</span></label>
       </div>
       <div class="toggles">
-        <label class="toggle"><input id="showCompleted" type="checkbox" checked> Trajets passés</label>
+        <label class="toggle"><input id="showCompleted" type="checkbox" checked> Trajets simulés passés</label>
         <label class="toggle"><input id="showParticles" type="checkbox" checked> Points</label>
         <label class="toggle"><input id="showStations" type="checkbox" checked> Stations</label>
         <label class="toggle" id="landmarkToggleWrap"><input id="showLandmarks" type="checkbox" checked> Repères FEQ</label>
