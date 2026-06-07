@@ -40,6 +40,33 @@ BIXI_CITY_NAMES = {
 }
 AVELO_SERIES_SPECS = [
     {
+        "year": 2022,
+        "label": "2022 publiée",
+        "seasonStart": date(2022, 5, 1),
+        "seasonEnd": date(2022, 10, 31),
+        "totalTrips": 185_200,
+        "peakDate": date(2022, 7, 8),
+        "peakDailyTrips": 2_500,
+        "stations": 40,
+        "bikes": 400,
+        "source": "RTC, bilan de la deuxième saison àVélo 2022.",
+    },
+    {
+        "year": 2023,
+        "label": "2023 publiée",
+        "seasonStart": date(2023, 5, 1),
+        "seasonEnd": date(2023, 10, 31),
+        "totalTrips": 670_000,
+        "peakDate": date(2023, 7, 8),
+        "peakDailyTrips": 7_500,
+        "feqTotalTrips": 62_000,
+        "feqStart": date(2023, 7, 6),
+        "feqEnd": date(2023, 7, 16),
+        "stations": 74,
+        "bikes": 780,
+        "source": "RTC, résultats de la saison àVélo 2023.",
+    },
+    {
         "year": 2024,
         "label": "2024 publiée",
         "seasonStart": date(2024, 5, 1),
@@ -101,6 +128,10 @@ SOURCE_ATTRIBUTION = [
     {
         "label": "àVélo Québec - flux GBFS",
         "url": "https://quebec.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
+    },
+    {
+        "label": "RTC - résultats àVélo 2022-2023",
+        "url": "https://www.rtcquebec.ca/medias/communiques/le-rtc-enregistre-sa-plus-forte-reprise-dachalandage-depuis-2019",
     },
     {
         "label": "RTC - bilan àVélo 2024",
