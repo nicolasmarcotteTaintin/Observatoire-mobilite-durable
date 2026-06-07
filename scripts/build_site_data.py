@@ -24,6 +24,20 @@ ROLLING_WINDOW_DAYS = 15
 AVELO_ROLLING_WINDOW_DAYS = 10
 LOCAL_TIMEZONE = ZoneInfo("America/Toronto")
 CURRENT_LOCAL_DATE = date(2026, 6, 7)
+BIXI_CITY_NAMES = {
+    "Boucherville",
+    "Deux-Montagnes",
+    "Laval",
+    "Longueuil",
+    "Mont-Royal",
+    "Montréal-Est",
+    "Saint-Eustache",
+    "Saint-Lambert",
+    "Sainte-Julie",
+    "Sherbrooke",
+    "Terrebonne",
+    "Westmount",
+}
 AVELO_SERIES_SPECS = [
     {
         "year": 2024,
@@ -171,14 +185,23 @@ def count_csv_trips(path: Path) -> int:
     return max(0, line_count - 1)
 
 
-def load_rolling_averages() -> list[dict]:
+def load_rolling_averages() -> tuple[list[dict], list[dict]]:
     series = []
+    city_counts_by_year: dict[str, dict[int, int]] = {}
     for year in CSV_YEARS:
         path = BIXI_ROOT / f"data/DonneesOuvertes{year}.csv"
         counts_by_date = {}
         with path.open(newline="", encoding="utf-8") as handle:
             reader = csv.DictReader(handle)
             for row in reader:
+                touched_cities = {
+                    row.get("STARTSTATIONARRONDISSEMENT", "").strip(),
+                    row.get("ENDSTATIONARRONDISSEMENT", "").strip(),
+                } & BIXI_CITY_NAMES
+                for city in touched_cities:
+                    city_counts_by_year.setdefault(city, {})
+                    city_counts_by_year[city][year] = city_counts_by_year[city].get(year, 0) + 1
+
                 value = row.get("STARTTIMEMS")
                 if not value:
                     continue
@@ -232,7 +255,22 @@ def load_rolling_averages() -> list[dict]:
                 "points": points,
             }
         )
-    return series
+    city_annual = []
+    for city in sorted(city_counts_by_year):
+        rows = [
+            {
+                "year": year,
+                "trips": trips,
+                "partial": year == 2026,
+                "source": f"data/DonneesOuvertes{year}.csv",
+            }
+            for year, trips in sorted(city_counts_by_year[city].items())
+            if trips > 0
+        ]
+        if rows:
+            city_annual.append({"city": city, "rows": rows})
+
+    return series, city_annual
 
 
 def build_avelo_daily_counts(spec: dict) -> list[int]:
@@ -658,7 +696,7 @@ def main() -> None:
     coverage = load_coverage()
     stations, station_summary = load_stations()
     longueuil_stations = load_longueuil_stations()
-    seasonal_rolling = load_rolling_averages()
+    seasonal_rolling, bixi_city_annual = load_rolling_averages()
     avelo_seasonal_rolling = load_avelo_rolling_averages()
 
     animations = []
@@ -671,6 +709,7 @@ def main() -> None:
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "sourceAttribution": SOURCE_ATTRIBUTION,
         "annualTrips": annual_trips,
+        "bixiCityAnnual": bixi_city_annual,
         "seasonalRolling": seasonal_rolling,
         "aveloSeasonalRolling": avelo_seasonal_rolling,
         "coverage": coverage,

@@ -358,6 +358,48 @@
     const selectedYears = new Set(rows.map((row) => row.year));
     const colors = ["#137a5d", "#2f6f9f", "#d69b28", "#df5c2f", "#0f4f40", "#c8473a"];
 
+    function renderAnnualBars(container, sourceRows, { valueKey = "trips" } = {}) {
+      if (!container || !sourceRows.length) {
+        return;
+      }
+      container.replaceChildren();
+      const maxValue = Math.max(...sourceRows.map((row) => row[valueKey] || 0));
+      sourceRows.forEach((row) => {
+        const value = row[valueKey] || 0;
+        const item = document.createElement("div");
+        item.className = "annual-row";
+        const width = maxValue ? Math.max(4, (value / maxValue) * 100) : 4;
+        item.innerHTML = `
+          <span class="annual-year">${row.label || row.year}</span>
+          <span class="annual-track">
+            <span class="annual-bar" style="width: ${width.toFixed(2)}%"></span>
+            <span class="annual-value">${formatTrips(value)} trajets${row.partial ? " · partiel" : ""}</span>
+          </span>
+        `;
+        container.append(item);
+      });
+    }
+
+    function renderBixiCityAnnualPanels() {
+      const container = $("#bixiCityAnnualPanels");
+      const citySeries = [...(data.bixiCityAnnual || [])].sort((a, b) => a.city.localeCompare(b.city, "fr"));
+      if (!container || !citySeries.length) {
+        return;
+      }
+      container.replaceChildren();
+      citySeries.forEach((city) => {
+        const panel = document.createElement("article");
+        panel.className = "annual-panel city-volume-panel";
+        const title = document.createElement("h5");
+        title.textContent = city.city;
+        const bars = document.createElement("div");
+        bars.className = "annual-bars";
+        panel.append(title, bars);
+        container.append(panel);
+        renderAnnualBars(bars, city.rows);
+      });
+    }
+
     function renderAnnualTrend() {
       const visibleRows = rows.filter((row) => selectedYears.has(row.year));
       svg.replaceChildren();
@@ -498,6 +540,15 @@
     });
 
     renderAnnualTrend();
+    renderAnnualBars($("#annualBars"), rows);
+    renderAnnualBars(
+      $("#longueuilAnnualBars"),
+      (data.bixiCityAnnual || []).find((city) => city.city === "Longueuil")?.rows || [],
+    );
+    renderBixiCityAnnualPanels();
+    renderAnnualBars($("#aveloAnnualBars"), [...(data.aveloSeasonalRolling || [])].sort((a, b) => a.year - b.year), {
+      valueKey: "totalTrips",
+    });
 
     function initRollingAverageChart({
       filters,

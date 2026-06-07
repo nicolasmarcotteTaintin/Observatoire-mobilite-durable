@@ -72,6 +72,10 @@
               <figcaption id="chartCaption">Trajets annuels BIXI, années sélectionnées.</figcaption>
             </figure>
 
+            <aside class="annual-panel" aria-labelledby="annual-title">
+              <h4 id="annual-title">Volumes par année</h4>
+              <div id="annualBars" class="annual-bars"></div>
+            </aside>
           </div>
 
           <figure class="chart-panel seasonal-chart-panel">
@@ -84,6 +88,15 @@
             </div>
             <figcaption id="seasonalChartCaption">Moyenne mobile sur 15 jours, années sélectionnées.</figcaption>
           </figure>
+        </section>
+
+        <section id="volumes-bixi-villes" class="city-module" aria-labelledby="city-volumes-title">
+          <div class="section-heading">
+            <p class="eyebrow">Municipalités BIXI</p>
+            <h4 id="city-volumes-title">Volumes par année</h4>
+          </div>
+
+          <div id="bixiCityAnnualPanels" class="city-volume-grid" aria-label="Volumes annuels par municipalité BIXI"></div>
         </section>
 
         <section id="couverture" class="city-module" aria-labelledby="coverage-title">
@@ -163,6 +176,18 @@
           <h3 id="longueuil-title">BIXI Longueuil</h3>
         </div>
 
+        <section id="volumes-longueuil" class="city-module" aria-labelledby="longueuil-annual-title">
+          <div class="section-heading">
+            <p class="eyebrow">Volumes</p>
+            <h4 id="longueuil-annual-title">Trajets touchant Longueuil</h4>
+          </div>
+
+          <aside class="annual-panel annual-panel-wide">
+            <h4>Volumes par année</h4>
+            <div id="longueuilAnnualBars" class="annual-bars annual-bars-wide"></div>
+          </aside>
+        </section>
+
         <section id="flux-longueuil" class="city-module animation-module" aria-labelledby="longueuil-animation-title">
           <div class="section-heading">
             <p class="eyebrow">Journée animée</p>
@@ -213,13 +238,20 @@
             <h4 id="avelo-seasonal-title">Comparaison des moyennes glissantes sur 10 jours</h4>
           </div>
 
-          <figure class="chart-panel seasonal-chart-panel seasonal-chart-panel-standalone">
-            <div id="aveloSeasonalYearFilters" class="chart-tabs" role="group" aria-label="Séries affichées dans la moyenne mobile àVélo"></div>
-            <div class="seasonal-chart-wrap">
-              <svg id="aveloSeasonalRollingChart" viewBox="0 0 900 430" role="img" aria-label="Moyenne mobile de 10 jours des trajets àVélo calibrés"></svg>
-            </div>
-            <figcaption id="aveloSeasonalChartCaption">Moyenne mobile sur 10 jours àVélo, séries 2024, 2025 et 2026 à date.</figcaption>
-          </figure>
+          <div class="trend-layout">
+            <figure class="chart-panel seasonal-chart-panel seasonal-chart-panel-standalone">
+              <div id="aveloSeasonalYearFilters" class="chart-tabs" role="group" aria-label="Séries affichées dans la moyenne mobile àVélo"></div>
+              <div class="seasonal-chart-wrap">
+                <svg id="aveloSeasonalRollingChart" viewBox="0 0 900 430" role="img" aria-label="Moyenne mobile de 10 jours des trajets àVélo calibrés"></svg>
+              </div>
+              <figcaption id="aveloSeasonalChartCaption">Moyenne mobile sur 10 jours àVélo, séries 2024, 2025 et 2026 à date.</figcaption>
+            </figure>
+
+            <aside class="annual-panel" aria-labelledby="avelo-annual-title">
+              <h4 id="avelo-annual-title">Volumes par année</h4>
+              <div id="aveloAnnualBars" class="annual-bars"></div>
+            </aside>
+          </div>
         </section>
 
         <section id="flux-quebec" class="city-module animation-module" aria-labelledby="quebec-animation-title">
