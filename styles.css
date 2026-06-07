@@ -231,6 +231,57 @@ body[data-page="velo"] .nav-menu summary,
   font-weight: 700;
 }
 
+.city-choice-band {
+  padding-top: 10px;
+}
+
+.city-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.city-choice-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 178px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 34px rgba(23, 33, 29, 0.07);
+}
+
+.city-choice-card:hover {
+  border-color: var(--green-dark);
+  transform: translateY(-1px);
+}
+
+.city-choice-card-featured {
+  background:
+    linear-gradient(135deg, rgba(19, 122, 93, 0.13), rgba(223, 92, 47, 0.1)),
+    rgba(255, 255, 255, 0.86);
+}
+
+.city-choice-card span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.city-choice-card strong {
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.city-choice-card small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+
 .intro-column {
   display: flex;
   min-width: 0;
@@ -1298,6 +1349,7 @@ tbody tr:last-child td {
 @media (max-width: 1060px) {
   .dashboard-grid,
   .transport-grid,
+  .city-choice-grid,
   .trend-layout,
   .coverage-layout,
   .animation-layout,
