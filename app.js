@@ -401,10 +401,11 @@
       const montrealRows = rows.filter((row) => !row.partial).slice(-4);
       const quebecRows = [...(data.aveloSeasonalRolling || [])]
         .sort((a, b) => a.year - b.year)
+        .filter((row) => !row.partial)
         .slice(-4)
         .map((row) => ({
           year: row.year,
-          label: row.partial ? `${row.year} à date` : row.year,
+          label: row.year,
           trips: row.totalTrips,
           partial: row.partial,
         }));
@@ -416,13 +417,13 @@
       if (note) {
         if (excludedSeries.length) {
           const cityNames = excludedSeries.map((city) => city.city).join(", ");
-          note.textContent = `Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années àVélo disponibles. Pour les municipalités BIXI, les volumes 2026 sont retirés. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
+          note.textContent = `Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années complètes àVélo disponibles. Les volumes 2026 sont retirés de cette comparaison. Villes exclues: ${cityNames}, parce qu'elles ne comptent qu'une seule année complète dans les données ouvertes.`;
         } else {
-          note.textContent = "Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années àVélo disponibles. Pour les municipalités BIXI, les volumes 2026 sont retirés.";
+          note.textContent = "Montréal est affichée sur les 4 dernières années complètes BIXI; Québec affiche les années complètes àVélo disponibles. Les volumes 2026 sont retirés de cette comparaison.";
         }
       }
 
-      [...headlineSeries, ...visibleSeries].forEach((city) => {
+      [...headlineSeries, ...visibleSeries].sort((a, b) => a.city.localeCompare(b.city, "fr")).forEach((city) => {
         const panel = document.createElement("article");
         panel.className = "annual-panel city-volume-panel";
         const title = document.createElement("h5");
