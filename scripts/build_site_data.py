@@ -181,7 +181,7 @@ ANIMATIONS = [
     },
     {
         "id": "bixi-2025-06-11",
-        "label": "BIXI STM",
+        "label": "Journée de grève STM",
         "city": "montreal",
         "network": "BIXI Montreal",
         "description": "Journee du 11 juin 2025, annotee comme greve STM dans le graphique annuel.",
