@@ -444,7 +444,13 @@
     const showParticlesToggle = document.getElementById("showParticles");
     const showMetroToggle = document.getElementById("showMetro");
     const metroStations = [{"name": "Villa-Maria", "lat": 45.479559, "lon": -73.61979}, {"name": "Vend\u00f4me", "lat": 45.473861, "lon": -73.603865}, {"name": "Jolicoeur", "lat": 45.456783, "lon": -73.581991}, {"name": "Monk", "lat": 45.451166, "lon": -73.593265}, {"name": "Angrignon", "lat": 45.446397, "lon": -73.603293}, {"name": "Charlevoix", "lat": 45.478467, "lon": -73.569366}, {"name": "Honor\u00e9-Beaugrand", "lat": 45.596495, "lon": -73.535053}];
+    const trackedStations = [
+      { name: "Duluth / de l'Esplanade", lon: -73.581056, lat: 45.515132 },
+      { name: "de l'Esplanade / Marie-Anne", lon: -73.585766, lat: 45.517361 },
+      { name: "du Mont-Royal / Clark", lon: -73.58685, lat: 45.51941 }
+    ];
     const metroCharacterSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -éèêëàâîïôöûùüçÉÈÊËÀÂÎÏÔÖÛÙÜÇ";
+    const stationCounterCharacterSet = `${metroCharacterSet}/':\n`;
 
     renderedTrips.textContent = day.rendered_rows.toLocaleString("fr-CA");
     droppedTrips.textContent = day.dropped_rows.toLocaleString("fr-CA");
@@ -580,9 +586,47 @@
       return completed;
     }
 
+    function stationKey(lon, lat) {
+      return `${lon.toFixed(6)},${lat.toFixed(6)}`;
+    }
+
+    function formatCounter(value) {
+      return value.toLocaleString("fr-CA").replace(/\s/g, " ");
+    }
+
+    function computeStationCounters(second) {
+      const counters = trackedStations.map((station) => ({
+        ...station,
+        entries: 0,
+        exits: 0
+      }));
+      const countersByKey = new Map(
+        counters.map((station) => [stationKey(station.lon, station.lat), station])
+      );
+
+      for (let i = 0; i < filteredTrips.length; i += 1) {
+        const trip = filteredTrips[i];
+        if (trip[4] <= second) {
+          const startStation = countersByKey.get(stationKey(trip[0], trip[1]));
+          if (startStation) {
+            startStation.exits += 1;
+          }
+        }
+        if (trip[5] <= second) {
+          const endStation = countersByKey.get(stationKey(trip[2], trip[3]));
+          if (endStation) {
+            endStation.entries += 1;
+          }
+        }
+      }
+
+      return counters;
+    }
+
     function render(second) {
       const particles = computeActive(second);
       const completedTrips = showCompleted ? computeCompleted(second) : [];
+      const stationCounters = computeStationCounters(second);
       activeTrips.textContent = particles.length.toLocaleString("fr-CA");
       clock.textContent = formatClock(second);
       slider.value = String(Math.round(second / 60) * 60);
@@ -626,6 +670,49 @@
           })
         );
       }
+
+      layers.push(
+        new deck.ScatterplotLayer({
+          id: "station-counter-points",
+          data: trackedStations,
+          getPosition: d => [d.lon, d.lat],
+          getRadius: 48,
+          radiusUnits: "meters",
+          radiusMinPixels: 6,
+          radiusMaxPixels: 13,
+          getFillColor: [232, 77, 42, 230],
+          getLineColor: [255, 255, 255, 245],
+          lineWidthMinPixels: 2,
+          stroked: true,
+          filled: true,
+          pickable: false,
+          parameters: {
+            depthTest: false
+          }
+        }),
+        new deck.TextLayer({
+          id: "station-counter-labels",
+          data: stationCounters,
+          getPosition: d => [d.lon, d.lat],
+          getText: d => `${d.name}\nEntrées ${formatCounter(d.entries)} / sorties ${formatCounter(d.exits)}`,
+          getSize: 12,
+          getPixelOffset: [0, -34],
+          getColor: [23, 32, 42, 245],
+          background: true,
+          getBackgroundColor: [255, 255, 255, 235],
+          backgroundPadding: [5, 4],
+          characterSet: stationCounterCharacterSet,
+          fontFamily: "Inter, Arial, sans-serif",
+          fontWeight: 760,
+          pickable: false,
+          parameters: {
+            depthTest: false
+          },
+          updateTriggers: {
+            getText: second
+          }
+        })
+      );
 
       if (showMetro) {
         layers.push(
