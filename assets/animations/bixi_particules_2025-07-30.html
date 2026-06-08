@@ -390,15 +390,15 @@
       <div class="control-row">
         <button id="playPause" type="button" aria-label="Pause">Ⅱ</button>
         <div class="timeline-control">
-          <input id="timeSlider" class="time-range" type="range" min="0" max="86400" step="60" value="25200" aria-label="Heure">
+          <input id="timeSlider" class="time-range" type="range" min="0" max="86400" step="60" value="64800" aria-label="Heure">
           <div class="window-track" aria-label="Fenêtre horaire">
-            <input id="windowStart" class="window-range window-range-start" type="range" min="0" max="85800" step="900" value="0" aria-label="Début de la fenêtre">
-            <input id="windowEnd" class="window-range window-range-end" type="range" min="900" max="86400" step="900" value="86400" aria-label="Fin de la fenêtre">
+            <input id="windowStart" class="window-range window-range-start" type="range" min="0" max="85800" step="900" value="57600" aria-label="Début de la fenêtre">
+            <input id="windowEnd" class="window-range window-range-end" type="range" min="900" max="86400" step="900" value="82800" aria-label="Fin de la fenêtre">
           </div>
         </div>
         <div class="time-stack">
-          <div id="clock" class="time">07:00</div>
-          <div id="windowLabel" class="window-label">00:00-24:00</div>
+          <div id="clock" class="time">18:00</div>
+          <div id="windowLabel" class="window-label">16:00-23:00</div>
         </div>
       </div>
       <div class="control-meta">
@@ -491,8 +491,8 @@
     const map = new maplibregl.Map({
       container: "map",
       style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
-      center: [-73.62, 45.53],
-      zoom: 11.25,
+      center: [-73.5847, 45.518],
+      zoom: 14.25,
       minZoom: mapLimits.minZoom,
       maxZoom: mapLimits.maxZoom,
       maxBounds: mapLimits.maxBounds,
