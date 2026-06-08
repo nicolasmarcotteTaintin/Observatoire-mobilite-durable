@@ -657,6 +657,7 @@
       chartDesc,
       captionLabel,
       emptyLabel,
+      endLabelMode = "all",
       domainStartDay = null,
       domainEndDay = null,
     }) {
@@ -810,14 +811,17 @@
           path.setAttribute("style", `--line-color: ${color}`);
           svg.append(path);
 
-          const lastPoint = rowPoints[rowPoints.length - 1];
-          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          label.setAttribute("x", String(Math.min(width - margin.right - 6, x(pointDay(lastPoint)) + 8)));
-          label.setAttribute("y", String(y(lastPoint.rollingAvg) + 4));
-          label.setAttribute("class", "seasonal-line-label");
-          label.setAttribute("style", `--line-color: ${color}`);
-          label.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
-          svg.append(label);
+          const showEndLabel = endLabelMode === "all" || (endLabelMode === "partial" && row.partial);
+          if (showEndLabel) {
+            const lastPoint = rowPoints[rowPoints.length - 1];
+            const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            label.setAttribute("x", String(Math.min(width - margin.right - 6, x(pointDay(lastPoint)) + 8)));
+            label.setAttribute("y", String(y(lastPoint.rollingAvg) + 4));
+            label.setAttribute("class", "seasonal-line-label");
+            label.setAttribute("style", `--line-color: ${color}`);
+            label.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
+            svg.append(label);
+          }
         });
         caption.textContent = `${captionLabel}: ${visibleRows.map((row) => row.label || row.year).join(", ")}.`;
       }
@@ -857,6 +861,7 @@
       chartDesc: "Moyenne mobile de 15 jours des trajets BIXI.",
       captionLabel: "Moyenne glissante 15 jours",
       emptyLabel: "Coche au moins une année",
+      endLabelMode: "partial",
     });
 
     initRollingAverageChart({
