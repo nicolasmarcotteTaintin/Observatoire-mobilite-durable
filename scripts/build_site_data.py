@@ -189,6 +189,15 @@ ANIMATIONS = [
         "js_source": BIXI_ROOT / "output/bixi_particules_2025-06-11.js",
     },
     {
+        "id": "bixi-2025-07-30",
+        "label": "Orchestre Métropolitain au pied du mont Royal",
+        "city": "montreal",
+        "network": "BIXI Montreal",
+        "description": "Trajets BIXI du mercredi 30 juillet 2025, soirée de l'Orchestre Métropolitain au pied du mont Royal.",
+        "html": "assets/animations/bixi_particules_2025-07-30.html",
+        "js_source": BIXI_ROOT / "output/bixi_particules_2025-07-30.js",
+    },
+    {
         "id": "longueuil-2025-06-11",
         "label": "Longueuil",
         "city": "longueuil",
