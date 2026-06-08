@@ -24,6 +24,18 @@ Pour pointer vers un autre dossier source:
 BIXI_SOURCE_ROOT=/chemin/vers/bixi python3 scripts/build_site_data.py
 ```
 
+## Ajuster rapidement les textes et libellés
+
+Les changements de présentation qui ne modifient pas les chiffres peuvent être faits dans `data/site-ui.js`, sans régénérer `data/site-data.js`.
+Ce fichier permet notamment de surcharger:
+
+- des textes par `id` HTML;
+- des libellés ou descriptions d'animations par identifiant;
+- des libellés de réseaux de stations;
+- des variables CSS globales.
+
+Régénérer les données seulement quand les sources, volumes, séries, stations ou statistiques changent.
+
 ## Déployer sur Vercel
 
 Le site est statique et ne demande pas de build step. Dans Vercel:

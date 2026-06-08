@@ -1,5 +1,6 @@
 (() => {
   const data = window.OBS_VELO_DATA;
+  const uiConfig = window.OBS_VELO_UI || {};
   const number = new Intl.NumberFormat("fr-CA");
   const oneDecimal = new Intl.NumberFormat("fr-CA", {
     maximumFractionDigits: 1,
@@ -19,6 +20,39 @@
   if (!data) {
     document.body.classList.add("data-missing");
     return;
+  }
+
+  function applyUiDataOverrides() {
+    const animationOverrides = uiConfig.animations || {};
+    if (data.animations && Object.keys(animationOverrides).length) {
+      data.animations = data.animations.map((animation) => ({
+        ...animation,
+        ...(animationOverrides[animation.id] || {}),
+      }));
+    }
+
+    const stationNetworkOverrides = uiConfig.stationNetworks || {};
+    if (data.stationNetworks && Object.keys(stationNetworkOverrides).length) {
+      data.stationNetworks = data.stationNetworks.map((network) => ({
+        ...network,
+        ...(stationNetworkOverrides[network.id] || {}),
+      }));
+    }
+  }
+
+  function applyUiPresentationOverrides() {
+    Object.entries(uiConfig.text || {}).forEach(([id, value]) => {
+      setText(id, value);
+    });
+
+    Object.entries(uiConfig.cssVariables || {}).forEach(([name, value]) => {
+      const variableName = name.startsWith("--") ? name : `--${name}`;
+      document.documentElement.style.setProperty(variableName, value);
+    });
+
+    (uiConfig.bodyClasses || []).forEach((className) => {
+      document.body.classList.add(className);
+    });
   }
 
   function setText(id, value) {
@@ -1184,6 +1218,8 @@
     }
   }
 
+  applyUiDataOverrides();
+  applyUiPresentationOverrides();
   initNavigation();
   initOverview();
   initStationMap();
@@ -1191,4 +1227,5 @@
   initCoverage();
   initAnimations();
   initPedestrians();
+  applyUiPresentationOverrides();
 })();
