@@ -665,6 +665,10 @@
       if (!filters || !svg || !caption || !seasonalRows.length) {
         return;
       }
+      const latestPartialYear = Math.max(
+        0,
+        ...seasonalRows.filter((row) => row.partial).map((row) => row.year),
+      );
       const selectedSeasonalYears = new Set(seasonalRows.map((row) => row.year));
       const monthOffsets = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
       const monthTicks = [
@@ -811,7 +815,9 @@
           path.setAttribute("style", `--line-color: ${color}`);
           svg.append(path);
 
-          const showEndLabel = endLabelMode === "all" || (endLabelMode === "partial" && row.partial);
+          const showEndLabel = endLabelMode === "all"
+            || (endLabelMode === "partial" && row.partial)
+            || (endLabelMode === "latest-partial" && row.year === latestPartialYear);
           if (showEndLabel) {
             const lastPoint = rowPoints[rowPoints.length - 1];
             const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -861,7 +867,7 @@
       chartDesc: "Moyenne mobile de 15 jours des trajets BIXI.",
       captionLabel: "Moyenne glissante 15 jours",
       emptyLabel: "Coche au moins une année",
-      endLabelMode: "partial",
+      endLabelMode: "latest-partial",
     });
 
     initRollingAverageChart({
