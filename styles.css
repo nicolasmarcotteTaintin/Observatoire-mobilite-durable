@@ -1170,6 +1170,7 @@ tbody tr:last-child td {
 
 .automobile-band,
 .automobile-figures-band,
+.automobile-access-band,
 .automobile-files-band {
   border-top: 1px solid var(--line);
 }
@@ -1187,6 +1188,7 @@ tbody tr:last-child td {
 
 .automobile-summary,
 .automobile-method,
+.automobile-access-panel,
 .automobile-figure,
 .automobile-file-grid article {
   border: 1px solid var(--line);
@@ -1323,6 +1325,36 @@ tbody tr:last-child td {
   object-fit: contain;
   border-radius: 6px;
   background: #fff;
+}
+
+.automobile-access-panel {
+  max-width: 960px;
+  padding: 22px;
+}
+
+.automobile-access-panel .lead {
+  max-width: 76ch;
+}
+
+.automobile-access-panel p:not(.lead) {
+  max-width: 76ch;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.automobile-status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 8px;
+  padding: 6px 11px;
+  border: 1px solid rgba(223, 92, 47, 0.42);
+  border-radius: 999px;
+  background: rgba(223, 92, 47, 0.1);
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
 }
 
 .automobile-file-grid {
