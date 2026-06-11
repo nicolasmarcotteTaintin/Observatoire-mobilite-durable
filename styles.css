@@ -1158,6 +1158,174 @@ tbody tr:last-child td {
   color: var(--red);
 }
 
+.automobile-hero {
+  background:
+    linear-gradient(180deg, rgba(200, 71, 58, 0.1), rgba(255, 255, 255, 0)),
+    transparent;
+}
+
+.automobile-metrics .metric-card strong {
+  color: var(--red);
+}
+
+.automobile-band,
+.automobile-figures-band,
+.automobile-files-band {
+  border-top: 1px solid var(--line);
+}
+
+.automobile-band {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(223, 92, 47, 0.06));
+}
+
+.automobile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.66fr) minmax(280px, 0.34fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.automobile-summary,
+.automobile-method,
+.automobile-figure,
+.automobile-file-grid article {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.automobile-summary,
+.automobile-method {
+  padding: 20px;
+}
+
+.automobile-summary .lead {
+  margin-top: 0;
+  max-width: 78ch;
+}
+
+.automobile-finding-grid,
+.automobile-file-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.automobile-finding-grid div {
+  display: grid;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.automobile-finding-grid span,
+.automobile-file-grid span {
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.automobile-finding-grid strong,
+.automobile-file-grid strong {
+  font-size: 20px;
+  line-height: 1.16;
+}
+
+.automobile-finding-grid small,
+.automobile-file-grid small,
+.automobile-figure figcaption {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.automobile-category-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.automobile-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.automobile-table-wrap h3 {
+  margin: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+
+.automobile-table-wrap td,
+.automobile-table-wrap th {
+  padding: 10px 12px;
+}
+
+.automobile-method h3 {
+  margin-top: 0;
+  font-size: 21px;
+}
+
+.automobile-method p {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.automobile-method a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin: 6px 8px 0 0;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--green-dark);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.automobile-figure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.automobile-figure {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+}
+
+.automobile-figure img {
+  width: 100%;
+  min-height: 280px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.automobile-file-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.automobile-file-grid article {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 166px;
+  padding: 18px;
+}
+
 .pedestrian-method {
   padding: 20px;
 }
@@ -1483,7 +1651,10 @@ tbody tr:last-child td {
   .coverage-layout,
   .animation-layout,
   .pedestrian-layout,
-  .pedestrian-panels {
+  .pedestrian-panels,
+  .automobile-layout,
+  .automobile-figure-grid,
+  .automobile-file-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1562,7 +1733,8 @@ tbody tr:last-child td {
   }
 
   .metric-grid,
-  .animation-stats {
+  .animation-stats,
+  .automobile-finding-grid {
     grid-template-columns: 1fr;
   }
 

@@ -1,0 +1,6 @@
+classe_hauteur_capot_estimee,parc_AU_moyen_apparie,part_parc_AU_apparie_pct,morts_AU_apparies,part_morts_AU_apparies_pct,ratio_morts_vs_parc,morts_annuels_par_100k_vehicules
+< 75 cm,795156,16.90,67,14.23,0.842,0.766
+75-84 cm,1756286,37.32,183,38.85,1.041,0.947
+85-94 cm,603973,12.83,38,8.07,0.629,0.572
+95-104 cm,1096870,23.31,101,21.44,0.92,0.837
+>= 105 cm,454043,9.65,82,17.41,1.805,1.642

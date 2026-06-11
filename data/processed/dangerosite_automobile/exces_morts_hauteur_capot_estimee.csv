@@ -1,0 +1,6 @@
+classe_hauteur_capot_estimee,accidents_apparies,morts_observes,morts_attendus_si_taux_ref_bas,exces_morts_observes_vs_attendus,taux_mortel_pct,taux_reference_pct
+< 75 cm,467,67,67.0,0.0,14.35,14.35
+75-84 cm,1122,183,160.97,22.03,16.31,14.35
+85-94 cm,181,38,25.97,12.03,20.99,14.35
+95-104 cm,525,102,75.32,26.68,19.43,14.35
+>= 105 cm,362,86,51.94,34.06,23.76,14.35

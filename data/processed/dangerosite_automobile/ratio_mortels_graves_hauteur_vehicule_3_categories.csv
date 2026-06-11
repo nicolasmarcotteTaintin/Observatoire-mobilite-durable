@@ -1,0 +1,4 @@
+classe_hauteur_vehicule,graves,mortels,ratio_mortels_graves,mortels_par_100_graves
+< 160 cm,1327,251,0.1891,18.91
+160-179 cm,565,135,0.2389,23.89
+>= 180 cm,272,85,0.3125,31.25

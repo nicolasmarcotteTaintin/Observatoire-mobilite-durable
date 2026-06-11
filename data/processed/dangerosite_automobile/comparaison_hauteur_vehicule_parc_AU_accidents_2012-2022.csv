@@ -1,0 +1,6 @@
+classe_hauteur_vehicule,parc_AU_moyen_apparie,part_parc_AU_apparie_pct,accidents_AU_apparies,part_accidents_AU_apparies_pct,ratio_accidents_vs_parc,accidents_annuels_par_100k_vehicules
+< 150 cm,2170320,46.11,1288,48.88,1.06,5.395
+150-159 cm,502833,10.68,290,11.01,1.03,5.243
+160-169 cm,857111,18.21,373,14.16,0.777,3.956
+170-179 cm,643211,13.67,327,12.41,0.908,4.622
+>= 180 cm,532853,11.32,357,13.55,1.197,6.091

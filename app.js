@@ -147,7 +147,7 @@
       return;
     }
     if (document.body.dataset.page === "automobile") {
-      element.textContent = "Sources à confirmer pour le module automobile.";
+      element.textContent = "Sources: SAAQ accidents 2012-2022; SAAQ véhicules en circulation; cardata.wiki.";
       return;
     }
     const sources = data.sourceAttribution || [];

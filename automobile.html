@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dangerosité automobile - L'Observatoire de la mobilité durable</title>
-  <meta name="description" content="Module à venir sur la dangerosité automobile et les risques routiers associés aux véhicules.">
+  <meta name="description" content="Analyse exploratoire de la dangerosité automobile selon la hauteur de capot et la hauteur totale des véhicules impliqués dans les collisions graves ou mortelles.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="automobile">
@@ -29,53 +29,202 @@
   </header>
 
   <main id="top">
-    <section class="dashboard-shell transport-hero" aria-labelledby="automobile-page-title">
+    <section class="dashboard-shell transport-hero automobile-hero" aria-labelledby="automobile-page-title">
       <div class="intro-column">
         <p class="eyebrow">Automobile</p>
         <h1 id="automobile-page-title">Dangerosité automobile</h1>
-        <p class="lead">Module à venir pour analyser les risques routiers associés aux véhicules, aux masses, aux vitesses et aux contextes de collision.</p>
+        <p class="lead">
+          Analyse exploratoire des collisions graves et mortelles impliquant piétons et cyclistes, croisées avec des dimensions de véhicules pour estimer l'effet du gabarit automobile.
+        </p>
+
+        <div class="metric-grid automobile-metrics" aria-label="Indicateurs sur la hauteur des véhicules">
+          <article class="metric-card">
+            <span>Hauteur de capot estimée</span>
+            <strong>31,2</strong>
+            <small>morts par 100 blessés graves pour les capots de 105 cm et plus; n = 362 cas.</small>
+          </article>
+          <article class="metric-card">
+            <span>Hauteur totale</span>
+            <strong>31,3</strong>
+            <small>morts par 100 blessés graves pour les véhicules de 180 cm et plus; n = 357 cas.</small>
+          </article>
+          <article class="metric-card">
+            <span>Accidents appariés</span>
+            <strong>2 657</strong>
+            <small>collisions graves ou mortelles associées à une dimension de véhicule.</small>
+          </article>
+          <article class="metric-card">
+            <span>Risque relatif</span>
+            <strong>1,52x</strong>
+            <small>odds ratio mortel pour les capots de 100 cm et plus vs moins de 85 cm; n = 1 095 cas.</small>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="dangerosite-automobile" class="content-band coming-soon-band" aria-labelledby="automobile-coming-title">
-      <div class="coming-soon-panel">
-        <div class="section-heading">
-          <p class="eyebrow">À venir</p>
-          <h2 id="automobile-coming-title">Lecture de la dangerosité automobile</h2>
-        </div>
-        <p class="lead">
-          Cette page est prête à recevoir une analyse structurée des collisions et des véhicules impliqués, sans afficher de données avant validation de la source et de la méthode.
-        </p>
+    <section id="dangerosite-automobile" class="content-band automobile-band" aria-labelledby="automobile-analysis-title">
+      <div class="section-heading">
+        <p class="eyebrow">Hauteur et risque</p>
+        <h2 id="automobile-analysis-title">Quand le véhicule monte, la gravité monte aussi</h2>
+      </div>
 
-        <div class="coming-soon-grid" aria-label="Analyses prévues">
-          <article>
-            <span>Véhicules</span>
-            <strong>Masse et gabarit</strong>
-            <small>Comparer les collisions selon les types de véhicules et leurs caractéristiques physiques.</small>
-          </article>
-          <article>
-            <span>Gravité</span>
-            <strong>Blessures et décès</strong>
-            <small>Relier les profils de véhicules aux collisions graves ou mortelles.</small>
-          </article>
-          <article>
-            <span>Territoires</span>
-            <strong>Risques par lieu</strong>
-            <small>Repérer les secteurs où la dangerosité automobile se concentre.</small>
-          </article>
-          <article>
-            <span>Méthode</span>
-            <strong>Sources à valider</strong>
-            <small>Brancher les données seulement quand les correspondances véhicules-collisions sont fiables.</small>
-          </article>
-        </div>
+      <div class="automobile-layout">
+        <article class="automobile-summary">
+          <p class="lead">
+            Les résultats pointent dans la même direction avec deux proxys différents: la hauteur de capot estimée et la hauteur totale du véhicule. Les classes les plus hautes affichent une part plus élevée de décès parmi les collisions graves ou mortelles.
+          </p>
+          <div class="automobile-finding-grid">
+            <div>
+              <span>Capot &ge; 105 cm</span>
+              <strong>31,16 morts / 100 graves</strong>
+              <small>n = 362 cas, contre 16,75 pour les capots sous 75 cm (n = 467).</small>
+            </div>
+            <div>
+              <span>Véhicule &ge; 180 cm</span>
+              <strong>31,25 morts / 100 graves</strong>
+              <small>n = 357 cas, contre 18,91 pour les véhicules sous 160 cm (n = 1 578).</small>
+            </div>
+          </div>
+
+          <div class="automobile-category-tables" aria-label="Effectifs par catégorie de hauteur">
+            <div class="table-wrap automobile-table-wrap">
+              <h3>Hauteur de capot estimée</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Catégorie</th>
+                    <th>n cas</th>
+                    <th>Mortels / 100 graves</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>&lt; 75 cm</td>
+                    <td>467</td>
+                    <td>16,75</td>
+                  </tr>
+                  <tr>
+                    <td>75-84 cm</td>
+                    <td>1 122</td>
+                    <td>19,49</td>
+                  </tr>
+                  <tr>
+                    <td>85-94 cm</td>
+                    <td>181</td>
+                    <td>26,57</td>
+                  </tr>
+                  <tr>
+                    <td>95-104 cm</td>
+                    <td>525</td>
+                    <td>24,11</td>
+                  </tr>
+                  <tr>
+                    <td>&ge; 105 cm</td>
+                    <td>362</td>
+                    <td>31,16</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-wrap automobile-table-wrap">
+              <h3>Hauteur totale du véhicule</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Catégorie</th>
+                    <th>n cas</th>
+                    <th>Mortels / 100 graves</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>&lt; 160 cm</td>
+                    <td>1 578</td>
+                    <td>18,91</td>
+                  </tr>
+                  <tr>
+                    <td>160-179 cm</td>
+                    <td>700</td>
+                    <td>23,89</td>
+                  </tr>
+                  <tr>
+                    <td>&ge; 180 cm</td>
+                    <td>357</td>
+                    <td>31,25</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <aside class="automobile-method" aria-labelledby="automobile-method-title">
+          <h3 id="automobile-method-title">Méthode courte</h3>
+          <p>
+            Données d'accidents SAAQ 2012-2022 enrichies par appariement marque-modèle avec des dimensions ouvertes de véhicules. La hauteur de capot est un proxy dérivé de la hauteur totale et du type de véhicule.
+          </p>
+          <a href="scripts/dangerosite_automobile/README.md" aria-label="Voir la documentation des scripts de dangerosité automobile">Scripts copiés</a>
+          <a href="data/processed/dangerosite_automobile/ratio_mortels_graves_hauteur_capot_estimee.csv" aria-label="Voir un CSV traité de dangerosité automobile">Données traitées</a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="content-band automobile-figures-band" aria-labelledby="automobile-figures-title">
+      <div class="section-heading">
+        <p class="eyebrow">Figures</p>
+        <h2 id="automobile-figures-title">Lecture visuelle des écarts</h2>
+      </div>
+
+      <div class="automobile-figure-grid">
+        <figure class="automobile-figure">
+          <img src="assets/dangerosite_automobile/hood_height_safety/07_ratio_mortels_graves_par_hauteur_capot.svg" alt="Ratio de décès par 100 blessés graves selon la hauteur de capot estimée.">
+          <figcaption>Gravité des collisions selon la hauteur de capot estimée.</figcaption>
+        </figure>
+        <figure class="automobile-figure">
+          <img src="assets/dangerosite_automobile/vehicle_height_safety/05_ratio_mortels_graves_par_hauteur_vehicule_3_categories.svg" alt="Ratio de décès par 100 blessés graves selon la hauteur totale du véhicule en trois classes.">
+          <figcaption>Gravité des collisions selon la hauteur totale du véhicule.</figcaption>
+        </figure>
+        <figure class="automobile-figure">
+          <img src="assets/dangerosite_automobile/hood_height_safety/04_ratio_accidents_vs_parc_par_hauteur_capot.svg" alt="Surreprésentation des collisions par rapport au parc automobile selon la hauteur de capot.">
+          <figcaption>Surreprésentation des accidents par rapport au parc roulant apparié.</figcaption>
+        </figure>
+        <figure class="automobile-figure">
+          <img src="assets/dangerosite_automobile/vehicle_height_safety/02_ratio_mortalite_vs_parc_par_hauteur_vehicule.svg" alt="Surreprésentation des décès par rapport au parc automobile selon la hauteur totale du véhicule.">
+          <figcaption>Surreprésentation des décès par rapport au parc roulant apparié.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="content-band automobile-files-band" aria-labelledby="automobile-files-title">
+      <div class="section-heading">
+        <p class="eyebrow">Reproductibilité</p>
+        <h2 id="automobile-files-title">Analyse copiée et structurée</h2>
+      </div>
+
+      <div class="automobile-file-grid">
+        <article>
+          <span>Scripts</span>
+          <strong>scripts/dangerosite_automobile</strong>
+          <small>Génération des analyses hauteur de capot, hauteur totale, ratios mortels/graves et comparaisons au parc roulant.</small>
+        </article>
+        <article>
+          <span>Données</span>
+          <strong>data/processed/dangerosite_automobile</strong>
+          <small>CSV agrégés utilisés pour les indicateurs, comparaisons et ratios publiés sur cette page.</small>
+        </article>
+        <article>
+          <span>Figures</span>
+          <strong>assets/dangerosite_automobile</strong>
+          <small>SVG exportés depuis l'analyse source, séparés entre hauteur de capot et hauteur totale du véhicule.</small>
+        </article>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources à confirmer pour le module automobile.</span>
+    <span id="sourceReferences">Sources: SAAQ accidents 2012-2022; SAAQ véhicules en circulation; cardata.wiki.</span>
   </footer>
 
   <script src="data/site-data.js"></script>

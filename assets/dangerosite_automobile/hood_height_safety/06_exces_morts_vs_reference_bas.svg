@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="#fbfbfb"/>
+<text x="95" y="38" font-family="Arial" font-size="23" font-weight="700" fill="#1b1b1b">Excès de morts par hauteur de capot estimée</text>
+<text x="95" y="62" font-family="Arial" font-size="14" fill="#555">Référence: taux mortel de la classe &lt; 75 cm</text>
+<text x="24" y="290.0" transform="rotate(-90 24 290.0)" font-family="Arial" font-size="14" fill="#444">Morts observés - morts attendus</text>
+<line x1="95" y1="290.0" x2="965" y2="290.0" stroke="#333"/>
+<line x1="95" y1="78" x2="95" y2="502" stroke="#333"/>
+<line x1="95" y1="502.0" x2="965" y2="502.0" stroke="#e5e5e5"/>
+<text x="86" y="506.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">-43</text>
+<line x1="95" y1="396.0" x2="965" y2="396.0" stroke="#e5e5e5"/>
+<text x="86" y="400.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">-21</text>
+<line x1="95" y1="290.0" x2="965" y2="290.0" stroke="#e5e5e5"/>
+<text x="86" y="294.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">0</text>
+<line x1="95" y1="184.0" x2="965" y2="184.0" stroke="#e5e5e5"/>
+<text x="86" y="188.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">21</text>
+<line x1="95" y1="78.0" x2="965" y2="78.0" stroke="#e5e5e5"/>
+<text x="86" y="82.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">43</text>
+<rect x="134.2" y="290.0" width="95.7" height="0.0" fill="#315f72"/>
+<text x="182.0" y="282.0" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">+0.0</text>
+<text x="182.0" y="532" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">< 75 cm</text>
+<rect x="308.1" y="180.3" width="95.7" height="109.7" fill="#9d3f3f"/>
+<text x="356.0" y="172.3" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">+22.0</text>
+<text x="356.0" y="532" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">75-84 cm</text>
+<rect x="482.1" y="230.1" width="95.7" height="59.9" fill="#9d3f3f"/>
+<text x="530.0" y="222.1" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">+12.0</text>
+<text x="530.0" y="532" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">85-94 cm</text>
+<rect x="656.1" y="157.1" width="95.7" height="132.9" fill="#9d3f3f"/>
+<text x="704.0" y="149.1" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">+26.7</text>
+<text x="704.0" y="532" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">95-104 cm</text>
+<rect x="830.1" y="120.4" width="95.7" height="169.6" fill="#9d3f3f"/>
+<text x="878.0" y="112.4" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">+34.1</text>
+<text x="878.0" y="532" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">>= 105 cm</text>
+</svg>

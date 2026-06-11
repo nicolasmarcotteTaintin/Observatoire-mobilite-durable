@@ -1,0 +1,6 @@
+classe_hauteur_capot_estimee,graves,mortels,ratio_mortels_graves,mortels_par_100_graves
+< 75 cm,400,67,0.1675,16.75
+75-84 cm,939,183,0.1949,19.49
+85-94 cm,143,38,0.2657,26.57
+95-104 cm,423,102,0.2411,24.11
+>= 105 cm,276,86,0.3116,31.16
