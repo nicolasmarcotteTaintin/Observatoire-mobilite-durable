@@ -12,7 +12,7 @@ Scripts importes depuis `/Volumes/Extreme SSD/github_external/SAAQ_accidents` po
 - `vehicle_height_fatal_to_severe_ratio.py`: ratio morts / blesses graves par hauteur totale.
 - `vehicle_height_fatal_to_severe_ratio_3bins.py`: version en trois classes.
 - `vehicle_height_fatal_to_severe_ratio_10bins.py`: version en dix classes.
-- `render_figures_with_n.py`: generateur local des quatre figures publiees sur la page automobile, avec le `n` de chaque categorie.
+- `render_figures_with_n.py`: generateur local des deux figures publiees sur la page automobile, avec le `n` de chaque categorie.
 
 ## Sorties utilisees par le site
 

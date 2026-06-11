@@ -192,7 +192,7 @@ body[data-page="velo"] .nav-menu summary,
 
 .home-entry-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-top: 28px;
 }
@@ -1264,9 +1264,21 @@ tbody tr:last-child td {
   font-size: 16px;
 }
 
+.automobile-example-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .automobile-table-wrap td,
 .automobile-table-wrap th {
   padding: 10px 12px;
+}
+
+.automobile-table-wrap td:last-child {
+  min-width: 190px;
+  color: var(--muted);
 }
 
 .automobile-method h3 {

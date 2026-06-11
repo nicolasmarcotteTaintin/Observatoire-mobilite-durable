@@ -108,41 +108,9 @@ def render_vehicle_ratio_3bins() -> None:
     )
 
 
-def render_hood_accident_vs_fleet() -> None:
-    rows = read_rows(DATA / "comparaison_hauteur_capot_parc_AU_accidents_2012-2022.csv")
-    render_bar_chart(
-        ASSETS / "hood_height_safety/04_ratio_accidents_vs_parc_par_hauteur_capot.svg",
-        title="Surrepresentation accidents vs parc par hauteur estimee",
-        subtitle="n = accidents AU apparies par categorie",
-        y_label="Ratio part accidents / part parc",
-        labels=[row["classe_hauteur_capot_estimee"] for row in rows],
-        values=[float(row["ratio_accidents_vs_parc"]) for row in rows],
-        ns=[int(row["accidents_AU_apparies"]) for row in rows],
-        height=600,
-        highlight_max=False,
-    )
-
-
-def render_vehicle_mortality_vs_fleet() -> None:
-    rows = read_rows(DATA / "comparaison_mortalite_hauteur_vehicule_parc_AU_2012-2022.csv")
-    render_bar_chart(
-        ASSETS / "vehicle_height_safety/02_ratio_mortalite_vs_parc_par_hauteur_vehicule.svg",
-        title="Surrepresentation mortalite vs parc par hauteur vehicule",
-        subtitle="n = morts AU apparies par categorie",
-        y_label="Ratio part morts / part parc",
-        labels=[row["classe_hauteur_vehicule"] for row in rows],
-        values=[float(row["ratio_morts_vs_parc"]) for row in rows],
-        ns=[int(row["morts_AU_apparies"]) for row in rows],
-        height=600,
-        highlight=">= 180 cm",
-    )
-
-
 def main() -> None:
     render_hood_ratio()
     render_vehicle_ratio_3bins()
-    render_hood_accident_vs_fleet()
-    render_vehicle_mortality_vs_fleet()
 
 
 if __name__ == "__main__":

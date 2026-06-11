@@ -12,4 +12,3 @@ Cette analyse reprend l'exercice de hauteur de capot estimee, mais avec la haute
 - `data/processed/comparaison_mortalite_hauteur_vehicule_parc_AU_2012-2022.csv`
 - `data/processed/parc_AU_hauteur_vehicule_2012-2022_annuel.csv`
 - `output images/vehicle_height_safety/01_ratio_accidents_vs_parc_par_hauteur_vehicule.svg`
-- `output images/vehicle_height_safety/02_ratio_mortalite_vs_parc_par_hauteur_vehicule.svg`
