@@ -22,10 +22,14 @@
 }
 
 html {
+  max-width: 100%;
+  overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
 body {
+  max-width: 100%;
+  overflow-x: hidden;
   margin: 0;
   color: var(--ink);
   background:
@@ -840,7 +844,10 @@ h4 {
 }
 
 .annual-chart-wrap {
+  max-width: 100%;
   padding: 10px 12px 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   background: #fff;
 }
 
@@ -927,8 +934,11 @@ h4 {
 }
 
 .seasonal-chart-wrap {
+  max-width: 100%;
   padding: 14px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   background: #fff;
 }
 
@@ -1717,6 +1727,7 @@ tbody tr:last-child td {
   .pedestrian-layout,
   .pedestrian-panels,
   .automobile-layout,
+  .automobile-category-tables,
   .automobile-figure-grid,
   .automobile-file-grid {
     grid-template-columns: 1fr;
@@ -1800,6 +1811,49 @@ tbody tr:last-child td {
   .animation-stats,
   .automobile-finding-grid {
     grid-template-columns: 1fr;
+  }
+
+  .automobile-summary {
+    padding: 16px;
+  }
+
+  .automobile-category-tables {
+    gap: 16px;
+  }
+
+  .automobile-table-wrap {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .automobile-table-wrap h3 {
+    padding: 13px 14px;
+  }
+
+  .automobile-table-wrap td {
+    grid-template-columns: minmax(92px, 0.42fr) minmax(0, 0.58fr);
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .automobile-table-wrap td:last-child {
+    min-width: 0;
+  }
+
+  .automobile-table-wrap td:nth-child(1)::before {
+    content: "Catégorie";
+  }
+
+  .automobile-table-wrap td:nth-child(2)::before {
+    content: "n cas";
+  }
+
+  .automobile-table-wrap td:nth-child(3)::before {
+    content: "Mortels / 100 graves";
+  }
+
+  .automobile-table-wrap td:nth-child(4)::before {
+    content: "Exemples";
   }
 
   .panel-heading,
