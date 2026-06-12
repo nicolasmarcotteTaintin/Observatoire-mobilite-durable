@@ -413,7 +413,7 @@
         const value = row[valueKey] || 0;
         const previousValue = index > 0 ? sourceRows[index - 1][valueKey] || 0 : 0;
         const percentChange = previousValue ? ((value - previousValue) / previousValue) * 100 : null;
-        const percentLabel = percentChange === null
+        const percentLabel = percentChange === null || row.partial
           ? ""
           : ` (${percentChange >= 0 ? "+" : ""}${fixedOneDecimal.format(percentChange)} %)`;
         const item = document.createElement("div");
