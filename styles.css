@@ -1827,6 +1827,14 @@ body[data-page="automobile"] .site-footer {
     min-width: 620px;
   }
 
+  .seasonal-chart-wrap {
+    padding-inline: 6px;
+  }
+
+  #seasonalRollingChart {
+    min-width: 520px;
+  }
+
   .lead {
     font-size: 16px;
   }
