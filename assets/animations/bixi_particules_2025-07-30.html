@@ -403,7 +403,7 @@
       </div>
       <div class="control-meta">
         <span>Origine-destination en ligne droite</span>
-        <label class="speed">Vitesse <input id="speed" type="range" min="60" max="1800" step="60" value="600" aria-label="Vitesse"><span id="speedValue">600x</span></label>
+        <label class="speed">Vitesse <input id="speed" type="range" min="60" max="1800" step="60" value="120" aria-label="Vitesse"><span id="speedValue">120x</span></label>
       </div>
       <div class="toggles">
         <label class="toggle"><input id="showCompleted" type="checkbox" checked> Trajets passés</label>
@@ -445,6 +445,7 @@
     const showMetroToggle = document.getElementById("showMetro");
     const metroStations = [{"name": "Villa-Maria", "lat": 45.479559, "lon": -73.61979}, {"name": "Vend\u00f4me", "lat": 45.473861, "lon": -73.603865}, {"name": "Jolicoeur", "lat": 45.456783, "lon": -73.581991}, {"name": "Monk", "lat": 45.451166, "lon": -73.593265}, {"name": "Angrignon", "lat": 45.446397, "lon": -73.603293}, {"name": "Charlevoix", "lat": 45.478467, "lon": -73.569366}, {"name": "Honor\u00e9-Beaugrand", "lat": 45.596495, "lon": -73.535053}];
     const trackedStations = [
+      { name: "Parc Jeanne-Mance", lon: -73.584864, lat: 45.514875 },
       { name: "Duluth / de l'Esplanade", lon: -73.581056, lat: 45.515132 },
       { name: "de l'Esplanade / Marie-Anne", lon: -73.585766, lat: 45.517361 },
       { name: "du Mont-Royal / Clark", lon: -73.58685, lat: 45.51941 }
@@ -698,9 +699,8 @@
           getSize: 12,
           getPixelOffset: [0, -34],
           getColor: [23, 32, 42, 245],
-          background: true,
-          getBackgroundColor: [255, 255, 255, 235],
-          backgroundPadding: [5, 4],
+          outlineColor: [255, 255, 255, 220],
+          outlineWidth: 2,
           characterSet: stationCounterCharacterSet,
           fontFamily: "Inter, Arial, sans-serif",
           fontWeight: 760,

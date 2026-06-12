@@ -193,7 +193,7 @@ ANIMATIONS = [
         "label": "Orchestre Métropolitain au pied du mont Royal",
         "city": "montreal",
         "network": "BIXI Montreal",
-        "description": "Trajets BIXI du mercredi 30 juillet 2025, soirée de l'Orchestre Métropolitain au pied du mont Royal.",
+        "description": "Trajets BIXI du mercredi 30 juillet 2025, soirée de l'Orchestre Métropolitain au pied du mont Royal, filtrés aux stations avoisinantes du parc Jeanne-Mance.",
         "html": "assets/animations/bixi_particules_2025-07-30.html",
         "js_source": BIXI_ROOT / "output/bixi_particules_2025-07-30.js",
     },
