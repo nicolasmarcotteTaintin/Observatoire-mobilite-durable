@@ -725,7 +725,7 @@
 
         const width = 900;
         const height = 430;
-        const margin = { top: 30, right: 30, bottom: 66, left: 82 };
+        const margin = { top: 30, right: 30, bottom: 66, left: 42 };
         const plotWidth = width - margin.left - margin.right;
         const plotHeight = height - margin.top - margin.bottom;
         const domainPoints = seasonalRows.flatMap((row) => row.points.filter(inDomain));
@@ -748,9 +748,9 @@
           grid.setAttribute("y2", String(yPos));
           grid.setAttribute("class", "annual-grid-line");
           const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          label.setAttribute("x", String(margin.left - 12));
-          label.setAttribute("y", String(yPos + 4));
-          label.setAttribute("class", "annual-axis-label annual-axis-label-y");
+          label.setAttribute("x", String(margin.left + 8));
+          label.setAttribute("y", String(yPos));
+          label.setAttribute("class", "annual-axis-label seasonal-axis-label-y");
           label.textContent = formatTrips(value);
           svg.append(grid, label);
         });

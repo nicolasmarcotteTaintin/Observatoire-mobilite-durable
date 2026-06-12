@@ -907,6 +907,14 @@ h4 {
   text-anchor: end;
 }
 
+.seasonal-axis-label-y {
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  text-anchor: start;
+}
+
 #chartCaption {
   padding: 12px 14px 14px;
   color: var(--muted);
@@ -1833,7 +1841,7 @@ body[data-page="automobile"] .site-footer {
 
   #seasonalRollingChart,
   #aveloSeasonalRollingChart {
-    min-width: 460px;
+    min-width: 0;
   }
 
   .lead {
