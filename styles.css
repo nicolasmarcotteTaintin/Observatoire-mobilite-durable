@@ -1831,8 +1831,9 @@ body[data-page="automobile"] .site-footer {
     padding-inline: 6px;
   }
 
-  #seasonalRollingChart {
-    min-width: 520px;
+  #seasonalRollingChart,
+  #aveloSeasonalRollingChart {
+    min-width: 460px;
   }
 
   .lead {
