@@ -1240,3 +1240,71 @@
   initPedestrians();
   applyUiPresentationOverrides();
 })();
+
+// Partage natif (Web Share API) avec repli copier-le-lien — aucun module tiers, aucune connexion.
+(() => {
+  const buttons = document.querySelectorAll("[data-share]");
+  if (!buttons.length) return;
+
+  let toast;
+  let toastTimer;
+  const showToast = (message) => {
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "share-toast";
+      toast.setAttribute("role", "status");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    void toast.offsetWidth;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+  };
+
+  const shareData = () => {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const description = document.querySelector('meta[name="description"]');
+    return {
+      title: document.title,
+      text: description ? description.content : "",
+      url: canonical ? canonical.href : location.href,
+    };
+  };
+
+  const copyLink = async (url) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = url;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand("copy");
+        document.body.removeChild(field);
+      }
+      showToast("Lien copié");
+    } catch (error) {
+      showToast("Copie impossible");
+    }
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      const data = shareData();
+      if (navigator.share) {
+        try {
+          await navigator.share(data);
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+          copyLink(data.url);
+        }
+      } else {
+        copyLink(data.url);
+      }
+    });
+  });
+})();
