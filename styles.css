@@ -14,7 +14,35 @@
   --red: #c8473a;
   --shadow: 0 18px 42px rgba(23, 33, 29, 0.09);
   --shadow-soft: 0 8px 24px rgba(23, 33, 29, 0.06);
+  --shadow-hover: 0 22px 50px rgba(23, 33, 29, 0.14);
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-pill: 999px;
+  /* Accent tokens — overridden per page via body[data-page]; default = brand green */
+  --accent: var(--green);
+  --accent-strong: var(--green-dark);
+  --accent-tint: rgba(19, 122, 93, 0.10);
+  --card-accent: var(--accent);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Per-page accent identity */
+body[data-page="velo"] {
+  --accent: var(--green);
+  --accent-strong: var(--green-dark);
+  --accent-tint: rgba(19, 122, 93, 0.10);
+}
+
+body[data-page="pietons"] {
+  --accent: var(--blue);
+  --accent-strong: #275f88;
+  --accent-tint: rgba(47, 111, 159, 0.12);
+}
+
+body[data-page="automobile"] {
+  --accent: var(--red);
+  --accent-strong: #9d3f3f;
+  --accent-tint: rgba(200, 71, 58, 0.10);
 }
 
 * {
@@ -132,7 +160,7 @@ body[data-page="velo"] .nav-menu summary,
 .nav-menu[open] summary,
 .nav-menu summary:hover {
   color: var(--ink);
-  background: rgba(19, 122, 93, 0.1);
+  background: var(--accent-tint);
 }
 
 .nav-menu {
@@ -226,9 +254,9 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .home-entry-card:hover {
-  border-color: var(--green-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(23, 33, 29, 0.09);
+  border-color: var(--accent-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
 }
 
 .home-entry-card-muted {
@@ -236,7 +264,7 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .home-entry-card span {
-  color: var(--orange);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -264,12 +292,14 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .transport-card {
+  position: relative;
   display: grid;
   gap: 8px;
   min-height: 168px;
   padding: 22px;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78)),
     var(--surface);
@@ -277,10 +307,40 @@ body[data-page="velo"] .nav-menu summary,
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
+.transport-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--card-accent);
+}
+
 .transport-card:hover {
-  border-color: var(--green-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 16px 36px rgba(23, 33, 29, 0.1);
+  border-color: var(--accent-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.transport-card span {
+  color: var(--card-accent);
+}
+
+/* Color-code the three mode cards on the home page */
+body[data-page="accueil"] .transport-grid .transport-card:nth-child(1) {
+  --card-accent: var(--green);
+}
+
+body[data-page="accueil"] .transport-grid .transport-card:nth-child(2) {
+  --card-accent: var(--blue);
+}
+
+body[data-page="accueil"] .transport-grid .transport-card:nth-child(3) {
+  --card-accent: var(--red);
+}
+
+/* Pedestrian-page bridge card points to the automobile analysis */
+body[data-page="pietons"] .transport-card {
+  --card-accent: var(--red);
 }
 
 .transport-card-coming-soon,
@@ -333,9 +393,9 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .city-choice-card:hover {
-  border-color: var(--green-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(23, 33, 29, 0.09);
+  border-color: var(--accent-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
 }
 
 .city-choice-card-featured {
@@ -398,7 +458,7 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .coming-soon-grid span {
-  color: var(--orange);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -425,7 +485,7 @@ body[data-page="velo"] .nav-menu summary,
 
 .eyebrow {
   margin: 0 0 8px;
-  color: var(--orange);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -506,6 +566,7 @@ h4 {
 .metric-card strong {
   display: block;
   margin: 6px 0;
+  color: var(--accent);
   font-size: 32px;
   line-height: 1.05;
   word-break: break-word;
@@ -636,7 +697,7 @@ h4 {
 .network-controls button.is-active,
 .segmented-control button.is-active,
 .animation-tabs button.is-active {
-  border-color: var(--green-dark);
+  border-color: var(--accent-strong);
   color: #fff;
   background: var(--green-dark);
 }
@@ -740,7 +801,7 @@ h4 {
 }
 
 .city-index a:hover {
-  border-color: var(--green-dark);
+  border-color: var(--accent-strong);
   color: var(--ink);
 }
 
@@ -825,7 +886,7 @@ h4 {
 }
 
 .chart-tabs button.is-active {
-  border-color: var(--green-dark);
+  border-color: var(--accent-strong);
   color: #fff;
   background: var(--green-dark);
 }
@@ -1304,7 +1365,7 @@ body[data-page="automobile"] .site-footer {
 
 .automobile-finding-grid span,
 .automobile-file-grid span {
-  color: var(--orange);
+  color: var(--accent);
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -1680,7 +1741,7 @@ body[data-page="automobile"] .site-footer {
 .network-controls button:hover,
 .segmented-control button:hover,
 .animation-tabs button:hover {
-  border-color: var(--green-dark);
+  border-color: var(--accent-strong);
 }
 
 .frame-shell {
@@ -1966,5 +2027,30 @@ body[data-page="automobile"] .site-footer {
   .frame-shell,
   .frame-shell iframe {
     min-height: 460px;
+  }
+
+  /* Analysis #1 table has 5 columns — override the 4-column automobile labels */
+  .gabarit-table-wrap td {
+    grid-template-columns: minmax(120px, 0.5fr) minmax(0, 0.5fr);
+  }
+
+  .gabarit-table-wrap td:nth-child(1)::before {
+    content: "Hauteur du véhicule";
+  }
+
+  .gabarit-table-wrap td:nth-child(2)::before {
+    content: "Piétons (morts/100 graves)";
+  }
+
+  .gabarit-table-wrap td:nth-child(3)::before {
+    content: "n piétons";
+  }
+
+  .gabarit-table-wrap td:nth-child(4)::before {
+    content: "Cyclistes (morts/100 graves)";
+  }
+
+  .gabarit-table-wrap td:nth-child(5)::before {
+    content: "n cyclistes";
   }
 }
