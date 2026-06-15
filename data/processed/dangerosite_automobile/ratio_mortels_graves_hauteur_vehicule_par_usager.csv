@@ -1,0 +1,7 @@
+type_usager,classe_hauteur_vehicule,graves,mortels,ratio_mortels_graves,mortels_par_100_graves
+Piéton,< 160 cm,996,226,0.2269,22.69
+Piéton,160-179 cm,427,125,0.2927,29.27
+Piéton,>= 180 cm,198,71,0.3586,35.86
+Cycliste,< 160 cm,331,25,0.0755,7.55
+Cycliste,160-179 cm,138,10,0.0725,7.25
+Cycliste,>= 180 cm,74,14,0.1892,18.92

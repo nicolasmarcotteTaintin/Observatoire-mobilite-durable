@@ -1,0 +1,11 @@
+type_usager,classe_hauteur_capot_estimee,graves,mortels,ratio_mortels_graves,mortels_par_100_graves
+Piéton,< 75 cm,300,62,0.2067,20.67
+Piéton,75-84 cm,712,164,0.2303,23.03
+Piéton,85-94 cm,111,35,0.3153,31.53
+Piéton,95-104 cm,310,93,0.3,30.0
+Piéton,>= 105 cm,188,68,0.3617,36.17
+Cycliste,< 75 cm,100,5,0.05,5.0
+Cycliste,75-84 cm,227,19,0.0837,8.37
+Cycliste,85-94 cm,32,3,0.0938,9.38
+Cycliste,95-104 cm,113,8,0.0708,7.08
+Cycliste,>= 105 cm,71,14,0.1972,19.72

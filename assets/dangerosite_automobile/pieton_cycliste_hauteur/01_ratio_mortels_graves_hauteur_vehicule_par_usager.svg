@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760">
+<rect width="100%" height="100%" fill="#fbfbfb"/>
+<text x="95" y="38" font-family="Arial" font-size="23" font-weight="700" fill="#1b1b1b">Letalite pour les pietons et cyclistes selon la hauteur du vehicule</text>
+<text x="95" y="62" font-family="Arial" font-size="14" fill="#555">Morts pour 100 blesses graves, collisions SAAQ 2012-2022 (vehicules legers)</text>
+<text x="24" y="360.0" transform="rotate(-90 24 360.0)" font-family="Arial" font-size="14" fill="#444">Mortels / 100 graves</text>
+<line x1="95" y1="628" x2="965" y2="628" stroke="#333"/>
+<line x1="95" y1="92" x2="95" y2="628" stroke="#333"/>
+<line x1="95" y1="628.0" x2="965" y2="628.0" stroke="#e5e5e5"/>
+<text x="86" y="632.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">0</text>
+<line x1="95" y1="520.8" x2="965" y2="520.8" stroke="#e5e5e5"/>
+<text x="86" y="524.8" text-anchor="end" font-family="Arial" font-size="12" fill="#555">9</text>
+<line x1="95" y1="413.6" x2="965" y2="413.6" stroke="#e5e5e5"/>
+<text x="86" y="417.6" text-anchor="end" font-family="Arial" font-size="12" fill="#555">18</text>
+<line x1="95" y1="306.4" x2="965" y2="306.4" stroke="#e5e5e5"/>
+<text x="86" y="310.4" text-anchor="end" font-family="Arial" font-size="12" fill="#555">27</text>
+<line x1="95" y1="199.2" x2="965" y2="199.2" stroke="#e5e5e5"/>
+<text x="86" y="203.2" text-anchor="end" font-family="Arial" font-size="12" fill="#555">36</text>
+<line x1="95" y1="92.0" x2="965" y2="92.0" stroke="#e5e5e5"/>
+<text x="86" y="96.0" text-anchor="end" font-family="Arial" font-size="12" fill="#555">45</text>
+<rect x="138.5" y="356.7" width="92.8" height="271.3" fill="#9d3f3f"/>
+<text x="184.9" y="349.7" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">22.7</text>
+<text x="184.9" y="676" text-anchor="middle" font-family="Arial" font-size="11" fill="#777">n = 1 222</text>
+<rect x="248.7" y="537.7" width="92.8" height="90.3" fill="#315f72"/>
+<text x="295.1" y="530.7" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">7.6</text>
+<text x="295.1" y="676" text-anchor="middle" font-family="Arial" font-size="11" fill="#777">n = 356</text>
+<text x="240.0" y="656" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">&lt; 160 cm</text>
+<rect x="428.5" y="277.9" width="92.8" height="350.1" fill="#9d3f3f"/>
+<text x="474.9" y="270.9" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">29.3</text>
+<text x="474.9" y="676" text-anchor="middle" font-family="Arial" font-size="11" fill="#777">n = 552</text>
+<rect x="538.7" y="541.3" width="92.8" height="86.7" fill="#315f72"/>
+<text x="585.1" y="534.3" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">7.2</text>
+<text x="585.1" y="676" text-anchor="middle" font-family="Arial" font-size="11" fill="#777">n = 148</text>
+<text x="530.0" y="656" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">160-179 cm</text>
+<rect x="718.5" y="199.2" width="92.8" height="428.8" fill="#9d3f3f"/>
+<text x="764.9" y="192.2" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">35.9</text>
+<text x="764.9" y="676" text-anchor="middle" font-family="Arial" font-size="11" fill="#777">n = 269</text>
+<rect x="828.7" y="401.8" width="92.8" height="226.2" fill="#315f72"/>
+<text x="875.1" y="394.8" text-anchor="middle" font-family="Arial" font-size="13" fill="#222">18.9</text>
+<text x="875.1" y="676" text-anchor="middle" font-family="Arial" font-size="11" fill="#777">n = 88</text>
+<text x="820.0" y="656" text-anchor="middle" font-family="Arial" font-size="13" fill="#333">&gt;= 180 cm</text>
+<rect x="95" y="719" width="14" height="14" fill="#9d3f3f"/>
+<text x="115" y="730" font-family="Arial" font-size="13" fill="#333">Piéton</text>
+<rect x="265" y="719" width="14" height="14" fill="#315f72"/>
+<text x="285" y="730" font-family="Arial" font-size="13" fill="#333">Cycliste</text>
+</svg>
