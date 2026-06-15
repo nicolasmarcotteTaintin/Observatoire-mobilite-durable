@@ -1286,7 +1286,7 @@
         document.execCommand("copy");
         document.body.removeChild(field);
       }
-      showToast("Lien copié");
+      showToast("Lien de la page copié");
     } catch (error) {
       showToast("Copie impossible");
     }
