@@ -1450,6 +1450,18 @@ body[data-page="automobile"] .site-footer {
   background: #fff;
 }
 
+.air-priority-wrap {
+  margin-top: 18px;
+}
+
+.air-map-wrap {
+  margin-top: 20px;
+}
+
+.air-map-figure img {
+  min-height: clamp(320px, 42vw, 620px);
+}
+
 .automobile-access-panel {
   max-width: 960px;
   padding: 22px;
@@ -2100,5 +2112,30 @@ body[data-page="automobile"] .site-footer {
 
   .gabarit-table-wrap td:nth-child(5)::before {
     content: "n cyclistes";
+  }
+
+  /* Air + trafic table has 5 columns — override the 4-column automobile labels */
+  .air-priority-wrap td {
+    grid-template-columns: minmax(120px, 0.5fr) minmax(0, 0.5fr);
+  }
+
+  .air-priority-wrap td:nth-child(1)::before {
+    content: "Secteur";
+  }
+
+  .air-priority-wrap td:nth-child(2)::before {
+    content: "Heures PM2.5 > 15 µg/m³";
+  }
+
+  .air-priority-wrap td:nth-child(3)::before {
+    content: "Trafic normalisé";
+  }
+
+  .air-priority-wrap td:nth-child(4)::before {
+    content: "Vulnérabilité";
+  }
+
+  .air-priority-wrap td:nth-child(5)::before {
+    content: "Score priorité";
   }
 }

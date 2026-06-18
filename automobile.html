@@ -292,6 +292,101 @@
       </div>
     </section>
 
+    <section id="air-trafic-montreal" class="content-band automobile-band" aria-labelledby="air-trafic-title">
+      <div class="section-heading">
+        <p class="eyebrow">Région de Montréal · Air et trafic</p>
+        <h2 id="air-trafic-title">Le trafic automobile pèse aussi sur l'air qu'on respire</h2>
+      </div>
+
+      <div class="automobile-layout">
+        <article class="automobile-summary">
+          <p class="lead">
+            Au-delà des collisions, l'automobile laisse une trace sanitaire diffuse: les particules fines (PM2.5) et les polluants de combustion. En croisant les mesures du Réseau de surveillance de la qualité de l'air (RSQA, 2023-2025) avec les comptages routiers de la Ville de Montréal, on voit où la charge de pollution, la pression routière et la vulnérabilité sociale se cumulent. Les secteurs qui ressortent — Décarie, Montréal-Nord, Anjou, le Sud-Ouest — sont aussi ceux des grands corridors automobiles.
+          </p>
+
+          <div class="automobile-finding-grid">
+            <div>
+              <span>Échangeur Décarie</span>
+              <strong>11,4 % des heures &gt; 15 µg/m³</strong>
+              <small>PM2.5 les plus élevés de l'île, contre un corridor autoroutier majeur. n = 730 jours valides.</small>
+            </div>
+            <div>
+              <span>Montréal-Nord / Charleroi</span>
+              <strong>Score de priorité 0,90</strong>
+              <small>PM2.5 élevés, faisceau Pie-IX / Henri-Bourassa et vulnérabilité sociale forte (90/100).</small>
+            </div>
+          </div>
+
+          <p class="automobile-example-note">
+            Lecture: la corrélation entre les heures de PM2.5 &gt; 15 µg/m³ et le trafic cumulé à 1 km est de 0,56, mais elle retombe à 0,33 une fois le trafic normalisé par point de comptage et par jour, et à 0,00 pour les seuls véhicules lourds. Les PM2.5 sont un bon indicateur sanitaire, pas un traceur pur du trafic: pour attribuer une part au trafic, il faut aussi lire le NO2, le carbone noir et les particules ultrafines. Le total brut de Montréal-Nord (≈ 1,05 M véhicules) paraissait dix fois plus élevé que Décarie, mais il additionne 22 intersections comptées; ramené au point-jour, l'écart redevient un signal de corridor chargé (26 990 contre 11 130 véh./point-jour), pas un facteur dix.
+          </p>
+
+          <div class="table-wrap automobile-table-wrap air-priority-wrap">
+            <h3>Top 5 — PM2.5 + trafic + vulnérabilité</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Secteur</th>
+                  <th>Heures PM2.5 &gt; 15 µg/m³</th>
+                  <th>Trafic normalisé</th>
+                  <th>Vulnérabilité</th>
+                  <th>Score priorité</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Secteur">Montréal-Nord / Charleroi</td>
+                  <td data-label="Heures PM2.5 &gt; 15 µg/m³">11,1 %</td>
+                  <td data-label="Trafic normalisé">26 990 véh./pt-jour</td>
+                  <td data-label="Vulnérabilité">90 / 100</td>
+                  <td data-label="Score priorité">0,90</td>
+                </tr>
+                <tr>
+                  <td data-label="Secteur">Décarie / Mont-Royal</td>
+                  <td data-label="Heures PM2.5 &gt; 15 µg/m³">11,4 %</td>
+                  <td data-label="Trafic normalisé">11 130 véh./pt-jour</td>
+                  <td data-label="Vulnérabilité">64 / 100</td>
+                  <td data-label="Score priorité">0,84</td>
+                </tr>
+                <tr>
+                  <td data-label="Secteur">Anjou</td>
+                  <td data-label="Heures PM2.5 &gt; 15 µg/m³">10,6 %</td>
+                  <td data-label="Trafic normalisé">13 531 véh./pt-jour</td>
+                  <td data-label="Vulnérabilité">68 / 100</td>
+                  <td data-label="Score priorité">0,76</td>
+                </tr>
+                <tr>
+                  <td data-label="Secteur">Hochelaga-Maisonneuve</td>
+                  <td data-label="Heures PM2.5 &gt; 15 µg/m³">8,6 %</td>
+                  <td data-label="Trafic normalisé">43 500 véh./pt-jour</td>
+                  <td data-label="Vulnérabilité">84 / 100</td>
+                  <td data-label="Score priorité">0,70</td>
+                </tr>
+                <tr>
+                  <td data-label="Secteur">York-Roberval / Sud-Ouest</td>
+                  <td data-label="Heures PM2.5 &gt; 15 µg/m³">9,2 %</td>
+                  <td data-label="Trafic normalisé">7 304 véh./pt-jour</td>
+                  <td data-label="Vulnérabilité">77 / 100</td>
+                  <td data-label="Score priorité">0,65</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="automobile-example-note">
+            Trafic normalisé: véhicules observés par point de comptage et par jour, dans un rayon de 1 km autour de la station. Vulnérabilité: indice composite (pauvreté, racisation, jeunes, aînés) sur 100. Score de priorité: combinaison PM2.5 + trafic normalisé + vulnérabilité, de 0 à 1.
+          </p>
+        </article>
+      </div>
+
+      <div class="air-map-wrap">
+        <figure class="automobile-figure air-map-figure">
+          <img src="assets/air_trafic_montreal/carte_pm25_trafic_montreal.svg" alt="Carte de Montréal situant les cinq secteurs où PM2.5 élevés et trafic routier normalisé se cumulent, du Sud-Ouest à Montréal-Nord.">
+          <figcaption>Où les risques se cumulent: PM2.5 et intensité routière normalisée par secteur (RSQA et comptages, Ville de Montréal, 2023-2025).</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="content-band automobile-access-band" aria-labelledby="automobile-access-title">
       <div class="automobile-access-panel">
         <div class="section-heading">
@@ -330,13 +425,28 @@
           <strong>assets/dangerosite_automobile</strong>
           <small>SVG exportés depuis l'analyse source, séparés entre hauteur de capot et hauteur totale du véhicule.</small>
         </article>
+        <article>
+          <span>Scripts air et trafic</span>
+          <strong>scripts/air_trafic_montreal</strong>
+          <small>Croisement PM2.5 RSQA et comptages routiers, normalisation par point-jour et carte des secteurs prioritaires.</small>
+        </article>
+        <article>
+          <span>Données air et trafic</span>
+          <strong>data/processed/air_trafic_montreal</strong>
+          <small>Synthèses par station, intersections les plus chargées et rapports PM2.5 / qualité de l'air et vulnérabilités.</small>
+        </article>
+        <article>
+          <span>Carte</span>
+          <strong>assets/air_trafic_montreal</strong>
+          <small>Carte SVG du Top 5 « PM2.5 + trafic normalisé » à l'échelle de l'agglomération de Montréal.</small>
+        </article>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources: SAAQ accidents 2012-2022; SAAQ véhicules en circulation; cardata.wiki.</span>
+    <span id="sourceReferences">Sources: SAAQ accidents 2012-2022; SAAQ véhicules en circulation; cardata.wiki; Ville de Montréal RSQA multi-polluants et comptages routiers 2023-2025; OMS lignes directrices qualité de l'air 2021.</span>
   </footer>
 
   <script src="data/site-data.js"></script>
