@@ -43,6 +43,7 @@
       </details>
       <a href="pietons.html">Piétons</a>
       <a href="automobile.html">Automobile</a>
+      <a href="contribuer.html">Contribuer</a>
       <button type="button" class="share-btn" data-share aria-label="Partager cette page">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
         <span>Partager la page</span>
@@ -105,42 +106,67 @@
         <p class="eyebrow">Territoires</p>
         <h2 id="city-choice-title">Explorer par ville</h2>
       </div>
-      <div class="city-choice-grid">
-        <a class="city-choice-card city-choice-card-featured" href="velo.html#velo-montreal">
-          <span>Montréal</span>
-          <strong>BIXI Montréal</strong>
-          <small>Trajets annuels, moyennes glissantes, stations, couverture par arrondissement et flux animés.</small>
-        </a>
-        <a class="city-choice-card" href="velo.html#velo-longueuil">
-          <span>Longueuil</span>
-          <strong>BIXI Longueuil</strong>
-          <small>Volumes par année, stations de référence et journée animée du réseau longueuillois.</small>
-        </a>
-        <a class="city-choice-card" href="velo.html#velo-quebec">
-          <span>Québec</span>
-          <strong>àVélo Québec</strong>
-          <small>Moyenne glissante calibrée, volumes saisonniers et animations de journées typiques ou événementielles.</small>
-        </a>
-        <a class="city-choice-card" href="velo.html#volumes-bixi-villes">
-          <span>Couronnes et régions</span>
-          <strong>Municipalités BIXI</strong>
-          <small>Laval, Boucherville, Terrebonne, Sainte-Julie, Sherbrooke, Saint-Eustache, Deux-Montagnes et autres villes détectées.</small>
-        </a>
-        <a class="city-choice-card" href="pietons.html">
-          <span>Montréal</span>
-          <strong>Piétons</strong>
-          <small>Sécurité autour des CHSLD, gériatrie et résidences privées pour aînés.</small>
-        </a>
-        <a class="city-choice-card" href="automobile.html#air-trafic-montreal">
-          <span>Montréal</span>
-          <strong>Air et trafic</strong>
-          <small>PM2.5 du RSQA croisés aux comptages routiers: secteurs où pollution, trafic et vulnérabilité sociale se cumulent.</small>
-        </a>
-        <a class="city-choice-card" href="automobile.html">
-          <span>Québec</span>
-          <strong>Dangerosité automobile</strong>
-          <small>Analyse SAAQ 2012-2022 des véhicules impliqués, profils de risque et collisions graves.</small>
-        </a>
+      <div class="city-groups">
+        <div class="city-group">
+          <h3 class="city-group-title">Montréal</h3>
+          <div class="city-choice-grid">
+            <a class="city-choice-card city-choice-card-featured" href="velo.html#velo-montreal">
+              <span>Vélo</span>
+              <strong>BIXI Montréal</strong>
+              <small>Trajets annuels, moyennes glissantes, stations, couverture par arrondissement et flux animés.</small>
+            </a>
+            <a class="city-choice-card" href="pietons.html">
+              <span>Piétons</span>
+              <strong>Piétons</strong>
+              <small>Sécurité autour des CHSLD, gériatrie et résidences privées pour aînés.</small>
+            </a>
+            <a class="city-choice-card" href="automobile.html#air-trafic-montreal">
+              <span>Air et trafic</span>
+              <strong>Air et trafic</strong>
+              <small>PM2.5 du RSQA croisés aux comptages routiers: secteurs où pollution, trafic et vulnérabilité sociale se cumulent.</small>
+            </a>
+          </div>
+        </div>
+        <div class="city-group">
+          <h3 class="city-group-title">Longueuil</h3>
+          <div class="city-choice-grid">
+            <a class="city-choice-card" href="velo.html#velo-longueuil">
+              <span>Vélo</span>
+              <strong>BIXI Longueuil</strong>
+              <small>Volumes par année, stations de référence et journée animée du réseau longueuillois.</small>
+            </a>
+          </div>
+        </div>
+        <div class="city-group">
+          <h3 class="city-group-title">Québec</h3>
+          <div class="city-choice-grid">
+            <a class="city-choice-card" href="velo.html#velo-quebec">
+              <span>Vélo</span>
+              <strong>àVélo Québec</strong>
+              <small>Moyenne glissante calibrée, volumes saisonniers et animations de journées typiques ou événementielles.</small>
+            </a>
+          </div>
+        </div>
+        <div class="city-group">
+          <h3 class="city-group-title">Couronnes et régions</h3>
+          <div class="city-choice-grid">
+            <a class="city-choice-card" href="velo.html#volumes-bixi-villes">
+              <span>Vélo</span>
+              <strong>Municipalités BIXI</strong>
+              <small>Laval, Boucherville, Terrebonne, Sainte-Julie, Sherbrooke, Saint-Eustache, Deux-Montagnes et autres villes détectées.</small>
+            </a>
+          </div>
+        </div>
+        <div class="city-group">
+          <h3 class="city-group-title">Tout le Québec</h3>
+          <div class="city-choice-grid">
+            <a class="city-choice-card" href="automobile.html">
+              <span>Automobile</span>
+              <strong>Dangerosité automobile</strong>
+              <small>Analyse SAAQ 2012-2022 des véhicules impliqués, profils de risque et collisions graves.</small>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   </main>

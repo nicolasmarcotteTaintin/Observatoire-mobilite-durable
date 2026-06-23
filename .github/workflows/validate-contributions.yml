@@ -1,0 +1,31 @@
+name: Valider les contributions
+
+on:
+  pull_request:
+    paths:
+      - "contributions/**"
+      - "data/contributions.js"
+      - "scripts/build_contributions.py"
+  push:
+    branches: [main]
+    paths:
+      - "contributions/**"
+      - "data/contributions.js"
+      - "scripts/build_contributions.py"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Valider et régénérer
+        run: python3 scripts/build_contributions.py
+      - name: Vérifier que data/contributions.js est à jour
+        run: |
+          if ! git diff --exit-code data/contributions.js; then
+            echo "::error::data/contributions.js n'est pas à jour. Lancez 'python3 scripts/build_contributions.py' et committez le résultat."
+            exit 1
+          fi

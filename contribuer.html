@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contribuer - L'Observatoire de la mobilité durable</title>
+  <meta name="description" content="Proposez votre propre analyse de mobilité durable : la démarche, le gabarit et les contributions publiées par la communauté.">
+  <link rel="canonical" href="https://observatoiremobilite.ca/contribuer.html">
+  <meta name="theme-color" content="#6a57b8">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="L'Observatoire de la mobilité durable">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:title" content="Contribuer une analyse à l'Observatoire">
+  <meta property="og:description" content="Un site participatif : proposez une section d'analyse, dans les règles de l'art.">
+  <meta property="og:url" content="https://observatoiremobilite.ca/contribuer.html">
+  <meta property="og:image" content="https://observatoiremobilite.ca/assets/og/index.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Contribuer à l'Observatoire de la mobilité durable">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Contribuer une analyse à l'Observatoire">
+  <meta name="twitter:description" content="Un site participatif : proposez une section d'analyse, dans les règles de l'art.">
+  <meta name="twitter:image" content="https://observatoiremobilite.ca/assets/og/index.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/og/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="contribuer">
+  <header class="site-header">
+    <a class="brand" href="index.html#top" aria-label="L'Observatoire de la mobilité durable">
+      <span class="brand-mark" aria-hidden="true">OM</span>
+      <span>L'Observatoire de la mobilité durable</span>
+    </a>
+    <nav class="header-nav" aria-label="Sections">
+      <a href="index.html">Accueil</a>
+      <details class="nav-menu">
+        <summary>Vélo en libre partage</summary>
+        <div class="nav-submenu">
+          <a href="velo.html#velo-montreal">Montréal</a>
+          <a href="velo.html#velo-longueuil">Longueuil</a>
+          <a href="velo.html#velo-quebec">Québec</a>
+        </div>
+      </details>
+      <a href="pietons.html">Piétons</a>
+      <a href="automobile.html">Automobile</a>
+      <a href="contribuer.html" class="is-active">Contribuer</a>
+      <button type="button" class="share-btn" data-share aria-label="Partager cette page">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        <span>Partager la page</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="dashboard-shell transport-hero" aria-labelledby="contribuer-page-title">
+      <div class="intro-column">
+        <p class="eyebrow">Participer</p>
+        <h1 id="contribuer-page-title">Contribuer une analyse</h1>
+        <p class="lead">L'Observatoire est ouvert aux tiers. Vous avez repéré un signal dans des données ouvertes de mobilité ? Proposez votre propre section d'analyse. Voici la démarche, le gabarit, et les contributions déjà publiées.</p>
+      </div>
+    </section>
+
+    <section class="content-band" aria-labelledby="demarche-title">
+      <div class="section-heading">
+        <p class="eyebrow">Démarche</p>
+        <h2 id="demarche-title">Proposer une section, étape par étape</h2>
+      </div>
+
+      <p class="lead">Une contribution est une section d'analyse autonome : un constat, des chiffres vérifiables, des sources ouvertes et une méthode. Une fois acceptée, elle s'affiche plus bas avec le même habillage que les analyses du site.</p>
+
+      <ol class="procedure-steps">
+        <li>
+          <h3>Choisir un sujet et des données ouvertes</h3>
+          <p>Partez d'une question de mobilité durable (vélo, piétons, automobile…) et de données publiques vérifiables — par exemple sur Données Québec ou un portail municipal.</p>
+        </li>
+        <li>
+          <h3>Rédiger selon le gabarit</h3>
+          <p>Remplissez le bloc de métadonnées (titre, indicateurs, sources…) et écrivez votre analyse en paragraphes simples. Le format complet est décrit dans « Le gabarit » ci-dessous.</p>
+        </li>
+        <li>
+          <h3>Soumettre par l'un des deux canaux</h3>
+          <p>Par formulaire (sans coder) ou par Pull Request (si vous êtes à l'aise avec Git). Les deux sont décrits plus bas.</p>
+        </li>
+        <li>
+          <h3>Validation automatique et revue</h3>
+          <p>Un validateur vérifie la conformité (champs requis, sources avec URL, structure). Un mainteneur relit le fond avant publication.</p>
+        </li>
+        <li>
+          <h3>Publication, puis promotion éventuelle</h3>
+          <p>La section paraît sur cette page. Si elle est mûre, elle peut être promue en section canonique sur la page du mode concerné, avec un lien-passerelle — jamais de doublon.</p>
+        </li>
+      </ol>
+
+      <h3>Critères d'acceptation</h3>
+      <ul class="criteria-list">
+        <li>Sources ouvertes, vérifiables et citées (au moins une, avec URL).</li>
+        <li>Méthode décrite et, idéalement, reproductible (script ou requête partagés).</li>
+        <li>Constat clair et chiffres exacts ; pas d'extrapolation non étayée.</li>
+        <li>Aucune donnée personnelle, aucun contenu diffamatoire.</li>
+        <li>Licence compatible — CC BY 4.0 par défaut.</li>
+      </ul>
+
+      <div class="channel-grid">
+        <div class="channel-card">
+          <h3>Sans coder</h3>
+          <p>Remplissez un formulaire structuré : il reprend exactement les champs du gabarit. Un mainteneur le convertit en fiche et ouvre la proposition pour vous.</p>
+          <a class="btn-link" href="https://github.com/nicolasmarcotteTaintin/Observatoire-mobilite-durable/issues/new?template=proposer-section.yml" target="_blank" rel="noopener noreferrer">Ouvrir le formulaire</a>
+        </div>
+        <div class="channel-card">
+          <h3>Avec Git</h3>
+          <p>Forkez le dépôt, ajoutez un fichier <code>contributions/&lt;slug&gt;.md</code> selon le gabarit, lancez le validateur, puis ouvrez une Pull Request.</p>
+          <a class="btn-link is-ghost" href="https://github.com/nicolasmarcotteTaintin/Observatoire-mobilite-durable/tree/main/contributions" target="_blank" rel="noopener noreferrer">Voir le dossier contributions</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-band" aria-labelledby="gabarit-title">
+      <div class="section-heading">
+        <p class="eyebrow">Gabarit</p>
+        <h2 id="gabarit-title">Le format d'une contribution</h2>
+      </div>
+
+      <p class="lead">Chaque contribution est un fichier <code>contributions/&lt;slug&gt;.md</code> : un bloc de métadonnées en JSON (entre deux lignes <code>---</code>), suivi du texte d'analyse en paragraphes. Le texte est affiché tel quel — aucun code ne peut être injecté.</p>
+
+      <pre class="code-sample">---
+{
+  "titre": "Titre de votre analyse",
+  "eyebrow": "Surtitre court",
+  "page": "velo | pietons | automobile | general",
+  "resume": "Une phrase qui résume le constat principal.",
+  "indicateurs": [
+    { "label": "Ce que mesure le chiffre", "valeur": "42 %", "note": "n = ..., période" }
+  ],
+  "tableau": {
+    "titre": "Optionnel",
+    "colonnes": ["Catégorie", "Valeur"],
+    "lignes": [["Exemple A", "12"], ["Exemple B", "34"]]
+  },
+  "sources": [
+    { "label": "Nom de la source", "url": "https://..." }
+  ],
+  "methodo": "Méthode, données utilisées et limites.",
+  "auteur": "Votre nom ou pseudonyme",
+  "date": "2026-06-23",
+  "licence": "CC BY 4.0"
+}
+---
+
+Le texte de votre analyse, en paragraphes séparés par une ligne vide.
+
+Privilégiez un constat clair, des chiffres vérifiables et une méthode reproductible.</pre>
+
+      <p>Seuls <code>titre</code>, <code>eyebrow</code>, <code>page</code>, <code>resume</code>, <code>sources</code>, <code>auteur</code> et <code>date</code> sont obligatoires. Validez localement avant de soumettre :</p>
+      <pre class="code-sample">python3 scripts/build_contributions.py</pre>
+    </section>
+
+    <section class="content-band" aria-labelledby="communaute-title">
+      <div class="section-heading">
+        <p class="eyebrow">Communauté</p>
+        <h2 id="communaute-title">Contributions publiées</h2>
+      </div>
+      <p class="lead">Les analyses proposées par des tiers et acceptées apparaissent ici.</p>
+    </section>
+
+    <div id="contributions-list" class="contributions-list"></div>
+  </main>
+
+  <footer class="site-footer">
+    <span id="generatedAt">Données préparées localement.</span>
+    <span id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal; Données Québec.</span>
+  </footer>
+
+  <script src="data/site-data.js"></script>
+  <script src="data/contributions.js"></script>
+  <script src="data/site-ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

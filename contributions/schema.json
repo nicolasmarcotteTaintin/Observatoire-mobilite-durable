@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://observatoiremobilite.ca/contributions/schema.json",
+  "title": "Contribution de section — Observatoire de la mobilité durable",
+  "description": "Métadonnées (frontmatter JSON) d'une section d'analyse proposée par un tiers. Le corps Markdown qui suit le frontmatter porte le texte d'analyse, en paragraphes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["titre", "eyebrow", "page", "resume", "sources", "auteur", "date"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "description": "Identifiant en minuscules-tirets. Si absent, dérivé du nom de fichier.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "titre": {
+      "type": "string",
+      "description": "Titre de la section (h2).",
+      "minLength": 6,
+      "maxLength": 120
+    },
+    "eyebrow": {
+      "type": "string",
+      "description": "Court surtitre affiché au-dessus du titre.",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "page": {
+      "type": "string",
+      "description": "Mode auquel l'analyse se rattache (pilote l'accent et la future promotion en page canonique).",
+      "enum": ["velo", "pietons", "automobile", "general"]
+    },
+    "resume": {
+      "type": "string",
+      "description": "Paragraphe d'accroche (lead).",
+      "minLength": 20,
+      "maxLength": 400
+    },
+    "indicateurs": {
+      "type": "array",
+      "description": "Cartes-indicateurs (chiffres-clés). Optionnel.",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "valeur"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "valeur": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "note": { "type": "string", "maxLength": 160 }
+        }
+      }
+    },
+    "tableau": {
+      "type": "object",
+      "description": "Tableau de données optionnel.",
+      "additionalProperties": false,
+      "required": ["colonnes", "lignes"],
+      "properties": {
+        "titre": { "type": "string", "maxLength": 120 },
+        "colonnes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "lignes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": { "type": ["string", "number"] }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Sources citées. Au moins une, chacune avec une URL http(s).",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string", "minLength": 2, "maxLength": 160 },
+          "url": { "type": "string", "pattern": "^https?://" }
+        }
+      }
+    },
+    "methodo": {
+      "type": "string",
+      "description": "Note de méthodologie / limites. Optionnel mais fortement recommandé.",
+      "maxLength": 600
+    },
+    "auteur": {
+      "type": "string",
+      "description": "Nom ou pseudonyme du contributeur (crédit affiché).",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "date": {
+      "type": "string",
+      "description": "Date de proposition, format AAAA-MM-JJ.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "licence": {
+      "type": "string",
+      "description": "Licence de la contribution. Défaut: CC BY 4.0.",
+      "maxLength": 40
+    }
+  }
+}

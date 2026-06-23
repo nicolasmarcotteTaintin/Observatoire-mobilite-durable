@@ -1308,3 +1308,134 @@
     });
   });
 })();
+
+// Sections participatives — rendu des contributions tierces validées (data/contributions.js).
+// Le DOM est construit via textContent : aucun HTML provenant des données n'est injecté.
+(() => {
+  const list = document.getElementById("contributions-list");
+  if (!list) return;
+
+  const contributions = Array.isArray(window.OBS_CONTRIBUTIONS)
+    ? window.OBS_CONTRIBUTIONS
+    : [];
+
+  const PAGE_LABELS = {
+    velo: "Vélo",
+    pietons: "Piétons",
+    automobile: "Automobile",
+    general: "Général",
+  };
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  };
+
+  if (!contributions.length) {
+    const empty = el("p", "contributions-empty");
+    empty.textContent =
+      "Aucune contribution publiée pour le moment. Soyez la première personne à en proposer une.";
+    list.appendChild(empty);
+    return;
+  }
+
+  const frParts = (contribution) => {
+    const parts = [`Par ${contribution.auteur}`];
+    if (contribution.date) parts.push(contribution.date);
+    if (contribution.licence) parts.push(contribution.licence);
+    parts.push(PAGE_LABELS[contribution.page] || "Général");
+    return parts.join(" · ");
+  };
+
+  contributions.forEach((contribution) => {
+    const section = el("section", "content-band contribution-band");
+    section.dataset.contribPage = contribution.page || "general";
+    const headingId = `contrib-${contribution.slug}`;
+    section.setAttribute("aria-labelledby", headingId);
+
+    const heading = el("div", "section-heading");
+    const eyebrow = el("p", "eyebrow");
+    eyebrow.appendChild(el("span", "contribution-badge", "Contribution"));
+    eyebrow.appendChild(document.createTextNode(` ${contribution.eyebrow}`));
+    heading.appendChild(eyebrow);
+    const title = el("h2", null, contribution.titre);
+    title.id = headingId;
+    heading.appendChild(title);
+    section.appendChild(heading);
+
+    section.appendChild(el("p", "contribution-meta", frParts(contribution)));
+
+    if (contribution.resume) {
+      section.appendChild(el("p", "lead", contribution.resume));
+    }
+
+    (contribution.paragraphes || []).forEach((paragraph) => {
+      section.appendChild(el("p", "contribution-text", paragraph));
+    });
+
+    const indicateurs = contribution.indicateurs || [];
+    if (indicateurs.length) {
+      const grid = el("div", "metric-grid");
+      grid.setAttribute("aria-label", "Indicateurs de la contribution");
+      indicateurs.forEach((indicateur) => {
+        const card = el("article", "metric-card");
+        card.appendChild(el("span", null, indicateur.label));
+        card.appendChild(el("strong", null, indicateur.valeur));
+        if (indicateur.note) card.appendChild(el("small", null, indicateur.note));
+        grid.appendChild(card);
+      });
+      section.appendChild(grid);
+    }
+
+    const tableau = contribution.tableau;
+    if (tableau && Array.isArray(tableau.colonnes) && Array.isArray(tableau.lignes)) {
+      const wrap = el("div", "table-wrap");
+      if (tableau.titre) wrap.appendChild(el("h3", null, tableau.titre));
+      const table = el("table");
+      const thead = el("thead");
+      const headRow = el("tr");
+      tableau.colonnes.forEach((column) => headRow.appendChild(el("th", null, column)));
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      const tbody = el("tbody");
+      tableau.lignes.forEach((row) => {
+        const tr = el("tr");
+        row.forEach((cell) => tr.appendChild(el("td", null, String(cell))));
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      section.appendChild(wrap);
+    }
+
+    if (contribution.methodo) {
+      const methodo = el("p", "contribution-methodo");
+      methodo.appendChild(el("strong", null, "Méthode : "));
+      methodo.appendChild(document.createTextNode(contribution.methodo));
+      section.appendChild(methodo);
+    }
+
+    const sources = contribution.sources || [];
+    if (sources.length) {
+      const wrap = el("div", "contribution-sources");
+      wrap.appendChild(el("h3", null, sources.length > 1 ? "Sources" : "Source"));
+      const ul = el("ul");
+      sources.forEach((source) => {
+        const li = el("li");
+        const link = el("a", null, source.label);
+        // url validée à la compilation (^https?://) — sûr à poser en href.
+        link.href = source.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        li.appendChild(link);
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+      section.appendChild(wrap);
+    }
+
+    list.appendChild(section);
+  });
+})();

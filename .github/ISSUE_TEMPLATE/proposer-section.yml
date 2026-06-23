@@ -1,0 +1,112 @@
+name: Proposer une section d'analyse
+description: Proposez une analyse de mobilité durable à publier sur l'Observatoire (sans coder).
+title: "[Contribution] "
+labels: ["contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de proposer une analyse ! Remplissez les champs ci-dessous : ils reprennent
+        exactement le gabarit d'une section. Un mainteneur convertira votre proposition en
+        fiche `contributions/<slug>.md` et la publiera après revue.
+
+        Rappel des critères : sources ouvertes et citées, méthode décrite, chiffres exacts,
+        aucune donnée personnelle, licence compatible (CC BY 4.0 par défaut).
+  - type: input
+    id: titre
+    attributes:
+      label: Titre
+      description: Le titre de la section (6 à 120 caractères).
+      placeholder: Quand le véhicule monte, la gravité monte aussi
+    validations:
+      required: true
+  - type: input
+    id: eyebrow
+    attributes:
+      label: Surtitre
+      description: Court surtitre affiché au-dessus du titre (2 à 40 caractères).
+      placeholder: Hauteur et risque
+    validations:
+      required: true
+  - type: dropdown
+    id: page
+    attributes:
+      label: Mode concerné
+      description: À quel mode l'analyse se rattache-t-elle ?
+      options:
+        - Général
+        - Vélo
+        - Piétons
+        - Automobile
+    validations:
+      required: true
+  - type: input
+    id: resume
+    attributes:
+      label: Résumé (accroche)
+      description: Une phrase qui résume le constat principal (20 à 400 caractères).
+    validations:
+      required: true
+  - type: textarea
+    id: analyse
+    attributes:
+      label: Analyse
+      description: Le texte de l'analyse, en paragraphes séparés par une ligne vide.
+    validations:
+      required: true
+  - type: textarea
+    id: indicateurs
+    attributes:
+      label: Indicateurs (optionnel)
+      description: Un chiffre-clé par ligne, au format « libellé | valeur | note ».
+      placeholder: |
+        Capot ≥ 105 cm | 31,2 morts / 100 graves | n = 362 cas
+        Véhicule ≥ 180 cm | 31,3 | n = 357 cas
+  - type: textarea
+    id: tableau
+    attributes:
+      label: Tableau (optionnel)
+      description: Première ligne = en-têtes, puis une ligne de données par ligne, colonnes séparées par « | ».
+      placeholder: |
+        Catégorie | n cas | Mortels / 100 graves
+        < 75 cm | 467 | 16,75
+        ≥ 105 cm | 362 | 31,16
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Une source par ligne, au format « libellé | https://url ». Au moins une.
+      placeholder: |
+        Rapports d'accident — SAAQ | https://www.donneesquebec.ca/recherche/dataset/rapports-d-accident
+    validations:
+      required: true
+  - type: textarea
+    id: methodo
+    attributes:
+      label: Méthode et limites
+      description: Données utilisées, traitement, limites. Une analyse reproductible est privilégiée.
+  - type: input
+    id: auteur
+    attributes:
+      label: Crédit (votre nom ou pseudonyme)
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: Laissez vide pour CC BY 4.0.
+      placeholder: CC BY 4.0
+  - type: checkboxes
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      options:
+        - label: Mes sources sont ouvertes et citées avec une URL.
+          required: true
+        - label: J'ai décrit la méthode ; les chiffres sont exacts.
+          required: true
+        - label: La fiche ne contient aucune donnée personnelle.
+          required: true
+        - label: J'accepte que ma contribution soit publiée sous CC BY 4.0 (ou la licence indiquée).
+          required: true
