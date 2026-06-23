@@ -1292,6 +1292,55 @@
       const slot = plotWidth / monthly.length;
       const barWidth = Math.min(34, slot * 0.62);
 
+      const monthlyByKey = new Map(monthly.map((entry) => [`${entry.year}-${entry.month}`, entry]));
+      const tipHost = svg.closest("#comptage-quebec") || svg.closest(".qcec-chart-wrap");
+      let tip = tipHost ? tipHost.querySelector(".qcec-tip") : null;
+      if (tipHost && !tip) {
+        tip = document.createElement("div");
+        tip.className = "qcec-tip";
+        tip.setAttribute("hidden", "");
+        tipHost.appendChild(tip);
+      }
+      const hideTip = () => {
+        if (tip) {
+          tip.setAttribute("hidden", "");
+        }
+      };
+      const showTip = (row, rect) => {
+        if (!tip || !tipHost) {
+          return;
+        }
+        tip.replaceChildren();
+        const head = document.createElement("strong");
+        head.className = "qcec-tip-label";
+        head.textContent = row.label;
+        const value = document.createElement("span");
+        value.className = "qcec-tip-value";
+        const state = row.partial ? " · mois en cours" : row.rampUp ? " · mise en service" : "";
+        value.textContent = `${formatTrips(row.total)} passages${state}`;
+        tip.append(head, value);
+        const prev = monthlyByKey.get(`${row.year - 1}-${row.month}`);
+        if (prev) {
+          const prevLine = document.createElement("span");
+          prevLine.className = "qcec-tip-prev";
+          prevLine.textContent = `${prev.label} : ${formatTrips(prev.total)}`;
+          tip.append(prevLine);
+          if (prev.total) {
+            const pct = ((row.total - prev.total) / prev.total) * 100;
+            const delta = document.createElement("span");
+            delta.className = "qcec-tip-delta " + (pct >= 0 ? "is-up" : "is-down");
+            const caveat = prev.rampUp ? " · base en mise en service" : row.partial ? " · mois partiel" : "";
+            delta.textContent = `${pct >= 0 ? "+" : ""}${fixedOneDecimal.format(pct)} % sur un an${caveat}`;
+            tip.append(delta);
+          }
+        }
+        const hostRect = tipHost.getBoundingClientRect();
+        const barRect = rect.getBoundingClientRect();
+        tip.style.left = `${barRect.left - hostRect.left + barRect.width / 2}px`;
+        tip.style.top = `${barRect.top - hostRect.top}px`;
+        tip.removeAttribute("hidden");
+      };
+
       [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
         const value = yMax * ratio;
         const yPos = y(value);
@@ -1326,10 +1375,7 @@
           cls += " qcec-col-ramp";
         }
         rect.setAttribute("class", cls);
-        const tip = document.createElementNS(ns, "title");
-        const note = row.partial ? " (mois en cours)" : row.rampUp ? " (mise en service)" : "";
-        tip.textContent = `${row.label} : ${formatTrips(row.total)} passages${note}`;
-        rect.append(tip);
+        rect.addEventListener("mouseenter", () => showTip(row, rect));
         svg.append(rect);
 
         const monthLabel = document.createElementNS(ns, "text");
@@ -1357,6 +1403,8 @@
       axisX.setAttribute("y2", String(baseline));
       axisX.setAttribute("class", "annual-axis-line");
       svg.append(axisX);
+
+      svg.addEventListener("mouseleave", hideTip);
     }
 
     if (caption && monthly.length) {
