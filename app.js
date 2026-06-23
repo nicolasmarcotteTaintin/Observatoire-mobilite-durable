@@ -1229,6 +1229,183 @@
     }
   }
 
+  function initQuebecEcoCompteur() {
+    const eco = data.quebecEcoCompteur;
+    const svg = $("#qcecMonthlyChart");
+    if (!eco || !svg) {
+      return;
+    }
+    const ns = "http://www.w3.org/2000/svg";
+    const monthly = eco.monthly || [];
+    const statsEl = $("#qcecStats");
+    const caption = $("#qcecMonthlyCaption");
+    const growthEl = $("#qcecGrowthBars");
+    const growthNote = $("#qcecGrowthNote");
+
+    if (statsEl) {
+      const cards = [
+        { value: `~${formatCompact(eco.cumulative)}`, label: `passages cumulés depuis ${eco.since}` },
+        { value: String(eco.counterCount), label: "compteurs permanents (réseau stable)" },
+      ];
+      if (eco.peak) {
+        cards.push({ value: formatCompact(eco.peak.total), label: `pic — ${eco.peak.label}` });
+      }
+      if (eco.trough) {
+        cards.push({ value: formatCompact(eco.trough.total), label: `creux — ${eco.trough.label}` });
+      }
+      statsEl.replaceChildren();
+      cards.forEach((card) => {
+        const cell = document.createElement("div");
+        cell.className = "qcec-stat";
+        const value = document.createElement("strong");
+        value.className = "qcec-stat-value";
+        value.textContent = card.value;
+        const label = document.createElement("span");
+        label.className = "qcec-stat-label";
+        label.textContent = card.label;
+        cell.append(value, label);
+        statsEl.append(cell);
+      });
+    }
+
+    svg.replaceChildren();
+    const title = document.createElementNS(ns, "title");
+    title.id = "qcecMonthlyTitle";
+    title.textContent = "Passages vélo par mois — réseau de compteurs permanents de Québec";
+    const desc = document.createElementNS(ns, "desc");
+    desc.id = "qcecMonthlyDesc";
+    desc.textContent = monthly.length
+      ? `Passages vélo mensuels, de ${monthly[0].label} à ${monthly[monthly.length - 1].label}.`
+      : "Aucune donnée disponible.";
+    svg.append(title, desc);
+
+    if (monthly.length) {
+      const width = 760;
+      const height = 360;
+      const margin = { top: 24, right: 20, bottom: 64, left: 64 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const baseline = margin.top + plotHeight;
+      const maxValue = Math.max(...monthly.map((row) => row.total));
+      const yMax = Math.max(100000, Math.ceil(maxValue / 100000) * 100000);
+      const y = (value) => margin.top + plotHeight - (value / yMax) * plotHeight;
+      const slot = plotWidth / monthly.length;
+      const barWidth = Math.min(34, slot * 0.62);
+
+      [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
+        const value = yMax * ratio;
+        const yPos = y(value);
+        const grid = document.createElementNS(ns, "line");
+        grid.setAttribute("x1", String(margin.left));
+        grid.setAttribute("x2", String(width - margin.right));
+        grid.setAttribute("y1", String(yPos));
+        grid.setAttribute("y2", String(yPos));
+        grid.setAttribute("class", "annual-grid-line");
+        const label = document.createElementNS(ns, "text");
+        label.setAttribute("x", String(margin.left - 10));
+        label.setAttribute("y", String(yPos + 4));
+        label.setAttribute("class", "annual-axis-label annual-axis-label-y");
+        label.textContent = value === 0 ? "0" : `${number.format(Math.round(value / 1000))} k`;
+        svg.append(grid, label);
+      });
+
+      let lastYear = null;
+      monthly.forEach((row, index) => {
+        const cx = margin.left + slot * index + slot / 2;
+        const top = y(row.total);
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", (cx - barWidth / 2).toFixed(1));
+        rect.setAttribute("y", top.toFixed(1));
+        rect.setAttribute("width", barWidth.toFixed(1));
+        rect.setAttribute("height", Math.max(0, baseline - top).toFixed(1));
+        rect.setAttribute("rx", "3");
+        let cls = "qcec-col";
+        if (row.partial) {
+          cls += " qcec-col-partial";
+        } else if (row.rampUp) {
+          cls += " qcec-col-ramp";
+        }
+        rect.setAttribute("class", cls);
+        const tip = document.createElementNS(ns, "title");
+        const note = row.partial ? " (mois en cours)" : row.rampUp ? " (mise en service)" : "";
+        tip.textContent = `${row.label} : ${formatTrips(row.total)} passages${note}`;
+        rect.append(tip);
+        svg.append(rect);
+
+        const monthLabel = document.createElementNS(ns, "text");
+        monthLabel.setAttribute("x", String(cx));
+        monthLabel.setAttribute("y", String(baseline + 16));
+        monthLabel.setAttribute("class", "qcec-col-label");
+        monthLabel.textContent = row.shortLabel;
+        svg.append(monthLabel);
+
+        if (row.year !== lastYear) {
+          const yearLabel = document.createElementNS(ns, "text");
+          yearLabel.setAttribute("x", String(cx));
+          yearLabel.setAttribute("y", String(baseline + 34));
+          yearLabel.setAttribute("class", "qcec-col-year");
+          yearLabel.textContent = String(row.year);
+          svg.append(yearLabel);
+          lastYear = row.year;
+        }
+      });
+
+      const axisX = document.createElementNS(ns, "line");
+      axisX.setAttribute("x1", String(margin.left));
+      axisX.setAttribute("x2", String(width - margin.right));
+      axisX.setAttribute("y1", String(baseline));
+      axisX.setAttribute("y2", String(baseline));
+      axisX.setAttribute("class", "annual-axis-line");
+      svg.append(axisX);
+    }
+
+    if (caption && monthly.length) {
+      const last = monthly[monthly.length - 1];
+      caption.textContent = `Passages vélo par mois, ${monthly[0].label} → ${last.label}${last.partial ? " (mois en cours)" : ""}. ${eco.counterCount} compteurs permanents.`;
+    }
+
+    const growth = eco.growth;
+    if (growth && growthEl) {
+      if (growthNote && growth.counters.length) {
+        const lead = growth.counters[0];
+        const netPct = growth.networkDeltaPct;
+        const sign = (value) => (value >= 0 ? "+" : "");
+        growthNote.textContent =
+          `Les ${eco.counterCount} compteurs sont entrés en service en même temps (${eco.since}); ` +
+          `la comparaison se fait donc à saison égale, ${growth.fromLabel} → ${growth.toLabel}. ` +
+          `Le réseau global est resté quasi stable (${sign(netPct)}${fixedOneDecimal.format(netPct)} %), ` +
+          `tandis que « ${lead.name} » a connu la plus forte hausse (${sign(lead.deltaPct)}${fixedOneDecimal.format(lead.deltaPct)} %).`;
+      }
+      growthEl.replaceChildren();
+      const maxTo = Math.max(...growth.counters.map((counter) => counter.to));
+      growth.counters.forEach((counter, index) => {
+        const row = document.createElement("div");
+        row.className = "annual-row qcec-grow-row" + (index === 0 ? " qcec-grow-row-lead" : "");
+        const name = document.createElement("span");
+        name.className = "annual-year qcec-grow-name";
+        name.textContent = counter.name;
+        const track = document.createElement("span");
+        track.className = "annual-track";
+        const bar = document.createElement("span");
+        bar.className = "annual-bar qcec-grow-bar";
+        const width = maxTo ? Math.max(4, (counter.to / maxTo) * 100) : 4;
+        bar.style.width = `${width.toFixed(2)}%`;
+        const value = document.createElement("span");
+        value.className = "annual-value";
+        value.append(document.createTextNode(`${formatTrips(counter.to)} en ${growth.toLabel} `));
+        if (counter.deltaPct !== null && counter.deltaPct !== undefined) {
+          const badge = document.createElement("span");
+          badge.className = "qcec-delta " + (counter.deltaPct >= 0 ? "is-up" : "is-down");
+          badge.textContent = `${counter.deltaPct >= 0 ? "+" : ""}${fixedOneDecimal.format(counter.deltaPct)} %`;
+          value.append(badge);
+        }
+        track.append(bar, value);
+        row.append(name, track);
+        growthEl.append(row);
+      });
+    }
+  }
+
   applyUiDataOverrides();
   applyUiPresentationOverrides();
   initNavigation();
@@ -1238,6 +1415,7 @@
   initCoverage();
   initAnimations();
   initPedestrians();
+  initQuebecEcoCompteur();
   applyUiPresentationOverrides();
 })();
 

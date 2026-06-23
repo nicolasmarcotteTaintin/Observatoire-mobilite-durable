@@ -1151,6 +1151,129 @@ h4 {
   gap: 12px;
 }
 
+/* --- Québec : comptage vélo réel (Eco-Counter) --- */
+.qcec-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 4px 0 20px;
+}
+
+.qcec-stat {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.qcec-stat-value {
+  display: block;
+  color: var(--accent-strong);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.qcec-stat-label {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.qcec-chart-wrap {
+  max-width: 100%;
+  padding: 12px 12px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  background: #fff;
+}
+
+#qcecMonthlyChart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.qcec-col {
+  fill: var(--accent);
+}
+
+.qcec-col-ramp {
+  fill: rgba(19, 122, 93, 0.4);
+}
+
+.qcec-col-partial {
+  fill: rgba(19, 122, 93, 0.4);
+  stroke: var(--accent-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.qcec-col-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.qcec-col-year {
+  fill: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.qcec-growth {
+  margin-top: 26px;
+}
+
+.qcec-grow-row {
+  display: block;
+}
+
+.qcec-grow-name {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.qcec-grow-bar {
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+}
+
+.qcec-grow-row-lead .qcec-grow-name {
+  color: var(--accent-strong);
+}
+
+.qcec-grow-row-lead .qcec-grow-bar {
+  background: linear-gradient(90deg, var(--green), var(--orange));
+}
+
+.qcec-delta {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.qcec-delta.is-up {
+  color: #0f6b3f;
+  background: rgba(19, 122, 93, 0.14);
+}
+
+.qcec-delta.is-down {
+  color: #9d3f3f;
+  background: rgba(200, 71, 58, 0.12);
+}
+
 .coverage-top {
   align-items: center;
   margin-bottom: 18px;

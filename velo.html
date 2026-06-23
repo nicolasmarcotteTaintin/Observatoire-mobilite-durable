@@ -257,6 +257,36 @@
           <h3 id="quebec-title">àVélo Québec</h3>
         </div>
 
+        <section id="comptage-quebec" class="city-module" aria-labelledby="qcec-title">
+          <div class="section-heading">
+            <p class="eyebrow">Comptage réel · Eco-Counter</p>
+            <h4 id="qcec-title">Passages vélo sur le réseau de compteurs permanents</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              Contrairement aux courbes àVélo simulées plus bas, ces chiffres sont des <strong>comptages réels</strong>, mesurés par les compteurs vélo permanents de la Ville de Québec et publiés sur son tableau de bord Eco-Counter, puis agrégés par mois.
+            </p>
+          </div>
+
+          <div id="qcecStats" class="qcec-stats"></div>
+
+          <figure class="chart-panel">
+            <div class="qcec-chart-wrap">
+              <svg id="qcecMonthlyChart" viewBox="0 0 760 360" role="img" aria-labelledby="qcecMonthlyTitle qcecMonthlyDesc"></svg>
+            </div>
+            <figcaption id="qcecMonthlyCaption">Passages vélo par mois — réseau de compteurs permanents de la Ville de Québec.</figcaption>
+          </figure>
+
+          <div class="qcec-growth">
+            <div class="section-heading">
+              <p class="eyebrow">Croissance · à saison égale</p>
+              <h5 id="qcec-growth-title">Évolution par compteur depuis l'entrée en service</h5>
+            </div>
+            <p id="qcecGrowthNote" class="method-note"></p>
+            <div id="qcecGrowthBars" class="annual-bars" aria-labelledby="qcec-growth-title"></div>
+          </div>
+        </section>
+
         <section id="tendance-quebec" class="city-module" aria-labelledby="avelo-seasonal-title">
           <div class="section-heading">
             <p class="eyebrow">Saisonnalité</p>

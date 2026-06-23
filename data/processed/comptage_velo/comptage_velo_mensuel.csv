@@ -1,0 +1,28 @@
+ville,annee,mois,passages_velo,statut,source,note
+Quebec,2025,1,,sans_donnee,Eco-Counter - Ville de Quebec (tableau de bord public),reseau de compteurs permanents deploye en avril 2025
+Quebec,2025,2,,sans_donnee,Eco-Counter - Ville de Quebec (tableau de bord public),reseau de compteurs permanents deploye en avril 2025
+Quebec,2025,3,,sans_donnee,Eco-Counter - Ville de Quebec (tableau de bord public),reseau de compteurs permanents deploye en avril 2025
+Quebec,2025,4,21866,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,5,506530,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,6,669780,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,7,822917,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,8,798549,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,9,657703,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,10,456502,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,11,196562,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2025,12,125505,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2026,1,114527,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2026,2,142447,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2026,3,174001,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2026,4,311507,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2026,5,519717,complet,Eco-Counter - Ville de Quebec (tableau de bord public),somme des 11 compteurs permanents
+Quebec,2026,6,478956,partiel,Eco-Counter - Ville de Quebec (tableau de bord public),mois en cours au 2026-06-23
+Gatineau,2016,4,2970,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 4 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,5,79988,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 6 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,6,45355,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 5 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,7,59434,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 4 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,8,92896,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 4 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,9,46438,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 4 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,10,30281,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 4 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,11,0,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 0 compteur(s) actif(s); pas de donnees publiques apres 2016
+Gatineau,2016,12,0,complet_archive,Donnees Quebec - Eco-Compteur (archive),compteurs cyclistes urbains; 0 compteur(s) actif(s); pas de donnees publiques apres 2016

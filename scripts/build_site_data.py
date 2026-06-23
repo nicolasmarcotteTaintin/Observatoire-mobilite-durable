@@ -485,6 +485,106 @@ def read_csv_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+QC_ECO_CSV = ROOT / "data" / "processed" / "comptage_velo" / "comptage_velo_quebec_par_compteur.csv"
+MOIS_ABBR = {
+    1: "janv.", 2: "févr.", 3: "mars", 4: "avr.", 5: "mai", 6: "juin",
+    7: "juill.", 8: "août", 9: "sept.", 10: "oct.", 11: "nov.", 12: "déc.",
+}
+
+
+def load_quebec_eco_counter() -> dict | None:
+    """Comptages vélo mensuels du réseau permanent Eco-Counter de la Ville de Québec.
+
+    Source : data/processed/comptage_velo/comptage_velo_quebec_par_compteur.csv
+    (11 compteurs x N mois, extrait du tableau de bord public villedequebec.eco-counter.com).
+    """
+    if not QC_ECO_CSV.exists():
+        return None
+    rows = read_csv_rows(QC_ECO_CSV)
+    if not rows:
+        return None
+
+    monthly_total: dict[tuple[int, int], int] = {}
+    monthly_partial: dict[tuple[int, int], bool] = {}
+    per_counter: dict[str, dict[tuple[int, int], int]] = {}
+    for row in rows:
+        year = csv_int(row["annee"])
+        month = csv_int(row["mois"])
+        value = csv_int(row["passages_velo"])
+        name = row["compteur"]
+        key = (year, month)
+        monthly_total[key] = monthly_total.get(key, 0) + value
+        monthly_partial[key] = monthly_partial.get(key, False) or (row.get("statut") == "partiel")
+        per_counter.setdefault(name, {})[key] = value
+
+    months = sorted(monthly_total)
+    monthly = [
+        {
+            "year": y,
+            "month": m,
+            "label": f"{MOIS_ABBR[m]} {y}",
+            "shortLabel": MOIS_ABBR[m],
+            "total": monthly_total[(y, m)],
+            "partial": monthly_partial[(y, m)],
+            # Le 1er mois est une mise en service progressive (compteurs activés en cours de mois),
+            # donc non représentatif pour le pic/creux saisonnier.
+            "rampUp": (y, m) == months[0],
+        }
+        for (y, m) in months
+    ]
+    representative = [entry for entry in monthly if not entry["partial"] and not entry["rampUp"]]
+    peak = max(representative, key=lambda entry: entry["total"]) if representative else None
+    trough = min(representative, key=lambda entry: entry["total"]) if representative else None
+
+    # Croissance à saison égale : dernier mois complet présent dans deux années consécutives.
+    yoy_pairs = [
+        (y, y + 1, m)
+        for (y, m) in months
+        if (y + 1, m) in monthly_total and not monthly_partial[(y, m)] and not monthly_partial[(y + 1, m)]
+    ]
+    growth = None
+    if yoy_pairs:
+        y0, y1, mm = yoy_pairs[-1]
+        counters = []
+        for name, series in per_counter.items():
+            a = series.get((y0, mm))
+            b = series.get((y1, mm))
+            if a is None or b is None:
+                continue
+            counters.append({
+                "name": name,
+                "from": a,
+                "to": b,
+                "deltaAbs": b - a,
+                "deltaPct": round((b - a) / a * 100, 1) if a else None,
+            })
+        counters.sort(key=lambda c: (c["deltaPct"] is None, -(c["deltaPct"] or 0)))
+        net_from = sum(c["from"] for c in counters)
+        net_to = sum(c["to"] for c in counters)
+        growth = {
+            "fromLabel": f"{MOIS_ABBR[mm]} {y0}",
+            "toLabel": f"{MOIS_ABBR[mm]} {y1}",
+            "networkFrom": net_from,
+            "networkTo": net_to,
+            "networkDeltaPct": round((net_to - net_from) / net_from * 100, 1) if net_from else None,
+            "counters": counters,
+        }
+
+    return {
+        "source": {
+            "label": "Ville de Québec — tableau de bord Eco-Counter",
+            "url": "https://villedequebec.eco-counter.com/",
+        },
+        "counterCount": len(per_counter),
+        "since": monthly[0]["label"] if monthly else None,
+        "cumulative": sum(monthly_total.values()),
+        "peak": peak,
+        "trough": trough,
+        "monthly": monthly,
+        "growth": growth,
+    }
+
+
 def load_pedestrian_safety() -> dict:
     radius_rows = read_csv_rows(SENIOR_SAFETY / "resume_rayons_lieux_aines_montreal.csv")
     type_rows = read_csv_rows(SENIOR_SAFETY / "resume_par_type_lieu_aines_250m.csv")
@@ -795,6 +895,7 @@ def main() -> None:
         ],
         "animations": animations,
         "pedestrians": load_pedestrian_safety(),
+        "quebecEcoCompteur": load_quebec_eco_counter(),
     }
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
