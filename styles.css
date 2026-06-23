@@ -1319,25 +1319,20 @@ h4 {
 .qcec-tip-label {
   display: block;
   font-size: 13px;
-  font-weight: 900;
-}
-
-.qcec-tip-value {
-  display: block;
-  margin-top: 1px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .qcec-tip-prev {
   display: block;
-  margin-top: 6px;
-  color: rgba(255, 255, 255, 0.82);
-  font-weight: 700;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .qcec-tip-delta {
   display: block;
-  margin-top: 2px;
+  margin-top: 5px;
   font-weight: 900;
 }
 

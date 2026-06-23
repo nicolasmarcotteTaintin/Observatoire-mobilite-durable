@@ -1311,28 +1311,23 @@
           return;
         }
         tip.replaceChildren();
-        const head = document.createElement("strong");
-        head.className = "qcec-tip-label";
-        head.textContent = row.label;
-        const value = document.createElement("span");
-        value.className = "qcec-tip-value";
         const state = row.partial ? " · mois en cours" : row.rampUp ? " · mise en service" : "";
-        value.textContent = `${formatTrips(row.total)} passages${state}`;
-        tip.append(head, value);
+        const current = document.createElement("strong");
+        current.className = "qcec-tip-label";
+        current.textContent = `${row.label} : ${formatTrips(row.total)}${state}`;
+        tip.append(current);
         const prev = monthlyByKey.get(`${row.year - 1}-${row.month}`);
-        if (prev) {
+        // Comparaison uniquement quand elle est lisible : on l'omet pour avril 2026
+        // (base = mois de mise en service) et pour le mois en cours (partiel).
+        if (prev && prev.total && !prev.rampUp && !row.partial) {
           const prevLine = document.createElement("span");
           prevLine.className = "qcec-tip-prev";
           prevLine.textContent = `${prev.label} : ${formatTrips(prev.total)}`;
-          tip.append(prevLine);
-          if (prev.total) {
-            const pct = ((row.total - prev.total) / prev.total) * 100;
-            const delta = document.createElement("span");
-            delta.className = "qcec-tip-delta " + (pct >= 0 ? "is-up" : "is-down");
-            const caveat = prev.rampUp ? " · base en mise en service" : row.partial ? " · mois partiel" : "";
-            delta.textContent = `${pct >= 0 ? "+" : ""}${fixedOneDecimal.format(pct)} % sur un an${caveat}`;
-            tip.append(delta);
-          }
+          const pct = ((row.total - prev.total) / prev.total) * 100;
+          const delta = document.createElement("span");
+          delta.className = "qcec-tip-delta " + (pct >= 0 ? "is-up" : "is-down");
+          delta.textContent = `${pct >= 0 ? "+" : ""}${fixedOneDecimal.format(pct)} % sur un an`;
+          tip.append(prevLine, delta);
         }
         const hostRect = tipHost.getBoundingClientRect();
         const barRect = rect.getBoundingClientRect();
