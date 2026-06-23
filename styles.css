@@ -399,16 +399,16 @@ body[data-page="pietons"] .transport-card {
 
 .city-choice-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 300px));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(186px, 212px));
+  gap: 12px;
 }
 
 .city-choice-card {
   display: grid;
   align-content: start;
-  gap: 8px;
-  min-height: 178px;
-  padding: 18px;
+  gap: 5px;
+  min-height: 118px;
+  padding: 13px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background:
@@ -432,20 +432,21 @@ body[data-page="pietons"] .transport-card {
 
 .city-choice-card span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
   text-transform: uppercase;
 }
 
 .city-choice-card strong {
-  font-size: 20px;
+  font-size: 15px;
   line-height: 1.15;
 }
 
 .city-choice-card small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 650;
+  line-height: 1.35;
 }
 
 .coming-soon-band {
