@@ -635,7 +635,8 @@
 
       renderAnnualTrend();
     }
-    renderAnnualBars($("#annualBars"), rows);
+    // Volumes par année de Montréal : on exclut l'année en cours (partielle).
+    renderAnnualBars($("#annualBars"), rows.filter((row) => !row.partial));
     renderAnnualBars(
       $("#longueuilAnnualBars"),
       // Volumes par année de Longueuil : on exclut l'année en cours (partielle).
