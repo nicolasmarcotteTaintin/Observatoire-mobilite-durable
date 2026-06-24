@@ -1455,50 +1455,121 @@
     }
   }
 
-  // Composeur de fiches : sur une page portant [data-fiche-page], injecte l'en-tête
-  // de la page puis chaque fiche du registre (window.OBS_FICHES). Doit s'exécuter AVANT
-  // les moteurs de rendu (graphiques/animations) pour qu'ils trouvent leurs conteneurs.
+  // URL de la page isolée d'une fiche (partageable sur les réseaux sociaux).
+  function ficheStandaloneUrl(slug) {
+    return `fiche-${slug}.html`;
+  }
+
+  // Composeur de fiches. Doit s'exécuter AVANT les moteurs de rendu
+  // (graphiques/animations) pour qu'ils trouvent leurs conteneurs.
+  //  - [data-fiche-page]   : page agrégée (manifeste registry.pages) ; une fiche
+  //                          par bloc, chacune avec une barre de partage propre.
+  //  - [data-fiche-single] : page isolée d'une seule fiche, partageable telle
+  //                          quelle (en-tête bâti à partir de fiche.share).
   function composeFichePages() {
     const registry = window.OBS_FICHES;
-    const host = document.querySelector("[data-fiche-page]");
-    if (!registry || !host) {
+    if (!registry) {
       return;
     }
-    const page = registry.pages && registry.pages[host.getAttribute("data-fiche-page")];
-    if (!page) {
-      return;
-    }
-    const hero = document.createElement("section");
-    hero.className = "dashboard-shell transport-hero";
-    const intro = document.createElement("div");
-    intro.className = "intro-column";
-    const eyebrow = document.createElement("p");
-    eyebrow.className = "eyebrow";
-    eyebrow.textContent = page.eyebrow || "";
-    const title = document.createElement("h1");
-    title.textContent = page.title || "";
-    const lead = document.createElement("p");
-    lead.className = "lead";
-    lead.textContent = page.intro || "";
-    intro.append(eyebrow, title, lead);
-    hero.append(intro);
-    host.append(hero);
 
-    const band = document.createElement("section");
-    band.className = "content-band fiche-band";
-    (page.fiches || []).forEach((id) => {
+    const makeHero = ({ eyebrow, title, intro, backlink }) => {
+      const hero = document.createElement("section");
+      hero.className = "dashboard-shell transport-hero";
+      const column = document.createElement("div");
+      column.className = "intro-column";
+      const eyebrowEl = document.createElement("p");
+      eyebrowEl.className = "eyebrow";
+      eyebrowEl.textContent = eyebrow || "";
+      const titleEl = document.createElement("h1");
+      titleEl.textContent = title || "";
+      const leadEl = document.createElement("p");
+      leadEl.className = "lead";
+      leadEl.textContent = intro || "";
+      column.append(eyebrowEl, titleEl, leadEl);
+      if (backlink && backlink.href) {
+        const link = document.createElement("a");
+        link.className = "fiche-context-link";
+        link.href = backlink.href;
+        link.textContent = backlink.label || "Voir dans le contexte";
+        column.append(link);
+      }
+      hero.append(column);
+      return hero;
+    };
+
+    const makeFiche = (id, { withToolbar }) => {
       const fiche = registry.fiches && registry.fiches[id];
       if (!fiche) {
-        return;
+        return null;
       }
-      const wrap = document.createElement("article");
-      wrap.className = "fiche";
-      wrap.setAttribute("data-fiche", id);
+      const article = document.createElement("article");
+      article.className = "fiche";
+      article.setAttribute("data-fiche", id);
+      const share = fiche.share;
+      if (withToolbar && share) {
+        const slug = share.slug || id;
+        const toolbar = document.createElement("div");
+        toolbar.className = "fiche-toolbar";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "fiche-share";
+        button.setAttribute("data-share", "");
+        button.dataset.shareUrl = ficheStandaloneUrl(slug);
+        button.dataset.shareTitle = share.title || document.title;
+        button.dataset.shareText = share.description || "";
+        button.innerHTML =
+          '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg><span>Partager la fiche</span>';
+        toolbar.append(button);
+        article.append(toolbar);
+      }
       // markup de confiance, défini dans fiches.js (aucune entrée utilisateur).
-      wrap.innerHTML = fiche.markup;
-      band.append(wrap);
-    });
-    host.append(band);
+      article.insertAdjacentHTML("beforeend", fiche.markup);
+      return article;
+    };
+
+    const aggregateHost = document.querySelector("[data-fiche-page]");
+    if (aggregateHost) {
+      const page =
+        registry.pages && registry.pages[aggregateHost.getAttribute("data-fiche-page")];
+      if (page) {
+        aggregateHost.append(makeHero(page));
+        const band = document.createElement("section");
+        band.className = "content-band fiche-band";
+        (page.fiches || []).forEach((id) => {
+          const article = makeFiche(id, { withToolbar: true });
+          if (article) {
+            band.append(article);
+          }
+        });
+        aggregateHost.append(band);
+      }
+    }
+
+    const singleHost = document.querySelector("[data-fiche-single]");
+    if (singleHost) {
+      const id = singleHost.getAttribute("data-fiche-single");
+      const fiche = registry.fiches && registry.fiches[id];
+      const share = fiche && fiche.share;
+      if (share) {
+        singleHost.append(
+          makeHero({
+            eyebrow: share.eyebrow,
+            title: share.title,
+            intro: share.description,
+            backlink: share.parent
+              ? { href: share.parent, label: "Voir cette fiche dans son contexte" }
+              : null,
+          })
+        );
+        const band = document.createElement("section");
+        band.className = "content-band fiche-band fiche-band-single";
+        const article = makeFiche(id, { withToolbar: false });
+        if (article) {
+          band.append(article);
+        }
+        singleHost.append(band);
+      }
+    }
   }
 
   composeFichePages();
@@ -1536,17 +1607,23 @@
     toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
   };
 
-  const shareData = () => {
+  // Données de partage : par défaut la page courante ; si le bouton porte des
+  // attributs data-share-* (boutons par fiche), on partage la fiche isolée.
+  const shareData = (button) => {
+    const dataset = (button && button.dataset) || {};
     const canonical = document.querySelector('link[rel="canonical"]');
     const description = document.querySelector('meta[name="description"]');
+    const pageUrl = canonical ? canonical.href : location.href;
+    const url = dataset.shareUrl ? new URL(dataset.shareUrl, pageUrl).href : pageUrl;
     return {
-      title: document.title,
-      text: description ? description.content : "",
-      url: canonical ? canonical.href : location.href,
+      title: dataset.shareTitle || document.title,
+      text: dataset.shareText || (description ? description.content : ""),
+      url,
+      isFiche: Boolean(dataset.shareUrl),
     };
   };
 
-  const copyLink = async (url) => {
+  const copyLink = async (url, isFiche) => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(url);
@@ -1560,7 +1637,7 @@
         document.execCommand("copy");
         document.body.removeChild(field);
       }
-      showToast("Lien de la page copié");
+      showToast(isFiche ? "Lien de la fiche copié" : "Lien de la page copié");
     } catch (error) {
       showToast("Copie impossible");
     }
@@ -1568,16 +1645,17 @@
 
   buttons.forEach((button) => {
     button.addEventListener("click", async () => {
-      const data = shareData();
+      const data = shareData(button);
+      const payload = { title: data.title, text: data.text, url: data.url };
       if (navigator.share) {
         try {
-          await navigator.share(data);
+          await navigator.share(payload);
         } catch (error) {
           if (error && error.name === "AbortError") return;
-          copyLink(data.url);
+          copyLink(data.url, data.isFiche);
         }
       } else {
-        copyLink(data.url);
+        copyLink(data.url, data.isFiche);
       }
     });
   });

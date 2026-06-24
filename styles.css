@@ -869,6 +869,61 @@ h4 {
   border-top: 1px solid var(--line);
 }
 
+/* Barre de partage par fiche : permet de partager une fiche isolée depuis une
+   page agrégée (le bouton porte data-share-url vers fiche-<slug>.html). */
+.fiche-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.fiche-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.fiche-share:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-tint);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.fiche-share svg {
+  color: var(--accent);
+}
+
+/* Lien retour vers la page d'origine, affiché dans l'en-tête d'une fiche isolée. */
+.fiche-context-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.fiche-context-link::before {
+  content: "←";
+}
+
+.fiche-context-link:hover {
+  text-decoration: underline;
+}
+
 .trend-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.55fr);

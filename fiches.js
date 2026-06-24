@@ -6,6 +6,17 @@ window.OBS_FICHES = {
   fiches: {
     // --- Québec : comptage réel (Eco-Counter), tous les cyclistes ---
     "compteurs-quebec": {
+      // Métadonnées de partage : alimentent la page isolée (en-tête de fiche),
+      // les balises Open Graph et l'image OG générée pour cette fiche.
+      share: {
+        slug: "compteurs-quebec",
+        page: "velo",
+        eyebrow: "Vélo à Québec · Comptage réel",
+        title: "Passages vélo sur les compteurs permanents de Québec",
+        description:
+          "Comptages réels Eco-Counter : tous les cyclistes (vélos personnels comme àVélo) sur le réseau de compteurs permanents de la Ville de Québec, agrégés par mois.",
+        parent: "velo-quebec.html#comptage-quebec",
+      },
       markup: `
         <section id="comptage-quebec" class="city-module" aria-labelledby="qcec-title">
           <div class="section-heading">
@@ -44,6 +55,15 @@ window.OBS_FICHES = {
 
     // --- Québec : àVélo (vélopartage du RTC, séries calibrées + simulation de flux) ---
     "avelo-quebec": {
+      share: {
+        slug: "avelo-quebec",
+        page: "velo",
+        eyebrow: "Vélo à Québec · àVélo",
+        title: "àVélo : saisonnalité et simulation de flux du vélopartage",
+        description:
+          "Séries calibrées du vélopartage àVélo (RTC) à Québec : moyenne mobile sur 15 jours, volumes par année et simulation de flux à partir des stations publiques.",
+        parent: "velo-quebec.html#tendance-quebec",
+      },
       markup: `
         <section id="tendance-quebec" class="city-module" aria-labelledby="avelo-seasonal-title">
           <div class="section-heading">
