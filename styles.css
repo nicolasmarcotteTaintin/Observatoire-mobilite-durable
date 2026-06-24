@@ -2453,6 +2453,18 @@ body[data-page="automobile"] .site-footer {
     margin-top: 3px;
   }
 
+  /* Volumes par année : rapprocher le début de la barre du libellé d'année
+     (colonne et écart réduits) pour allonger les barres sur mobile. */
+  .annual-row {
+    grid-template-columns: 42px 1fr;
+    gap: 8px;
+  }
+
+  /* Exception àVélo : libellés longs (« 2026 à date ») → colonne plus large. */
+  #aveloAnnualBars .annual-row {
+    grid-template-columns: 84px 1fr;
+  }
+
   .seasonal-chart-wrap {
     padding-inline: 6px;
   }
