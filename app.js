@@ -619,28 +619,18 @@
     }
 
     if (hasAnnualTrend) {
+      // Légende couleur/année, non interactive : toutes les années sont toujours
+      // affichées (la dé-sélection d'une année n'apportait rien d'utile).
       rows.forEach((row, index) => {
-        const label = document.createElement("label");
-        label.className = "year-filter";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = true;
-        checkbox.value = String(row.year);
-        checkbox.addEventListener("change", () => {
-          if (checkbox.checked) {
-            selectedYears.add(row.year);
-          } else {
-            selectedYears.delete(row.year);
-          }
-          renderAnnualTrend();
-        });
+        const item = document.createElement("span");
+        item.className = "year-filter";
         const swatch = document.createElement("span");
         swatch.className = "year-filter-swatch";
         swatch.style.background = colors[index % colors.length];
         const text = document.createElement("span");
         text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
-        label.append(checkbox, swatch, text);
-        filters.append(label);
+        item.append(swatch, text);
+        filters.append(item);
       });
 
       renderAnnualTrend();
