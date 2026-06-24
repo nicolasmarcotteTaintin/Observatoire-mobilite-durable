@@ -2364,13 +2364,22 @@ body[data-page="automobile"] .site-footer {
     font-size: 25px;
   }
 
+  /* Le panneau du graphique (élément de grille) doit pouvoir rétrécir sous la
+     largeur de son contenu, sinon la ligne de filtres élargirait la page. */
+  .chart-panel {
+    min-width: 0;
+  }
+
   /* Filtres/légende d'années : tout sur une seule ligne, défilement horizontal
-     si les libellés (ex. àVélo « 2026 à date ») dépassent la largeur. */
+     interne si les libellés (ex. àVélo « 2026 à date ») dépassent la largeur.
+     Capés à 100 % pour ne jamais dépasser la largeur de l'écran. */
   .year-filters,
   .chart-tabs {
     gap: 8px;
     padding: 12px;
     flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
