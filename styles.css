@@ -386,6 +386,86 @@ body[data-page="pietons"] .transport-card {
   border-style: dashed;
 }
 
+/* Tags par mode de transport — pastilles « icône + libellé », couleur du mode.
+   --tag = ton vif (icône) · --tag-strong = ton lisible (texte) · --tag-rgb = teintes. */
+.mode-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.mode-tag {
+  --tag: var(--auto);
+  --tag-strong: var(--auto-strong);
+  --tag-rgb: 91, 102, 112;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border: 1px solid rgba(var(--tag-rgb), 0.28);
+  border-radius: 16px;
+  background: rgba(var(--tag-rgb), 0.07);
+  color: var(--tag-strong);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+a.mode-tag:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--tag-rgb), 0.55);
+  background: rgba(var(--tag-rgb), 0.12);
+  box-shadow: var(--shadow-soft);
+}
+
+.mode-tag svg {
+  width: 30px;
+  height: 30px;
+  color: var(--tag);
+  flex: none;
+}
+
+.mode-tag[data-mode="velo"] {
+  --tag: var(--velo);
+  --tag-strong: var(--velo-strong);
+  --tag-rgb: 63, 163, 125;
+}
+
+.mode-tag[data-mode="pieton"] {
+  --tag: var(--pieton);
+  --tag-strong: var(--pieton-strong);
+  --tag-rgb: 171, 198, 108;
+}
+
+.mode-tag[data-mode="auto"] {
+  --tag: var(--auto);
+  --tag-strong: var(--auto-strong);
+  --tag-rgb: 91, 102, 112;
+}
+
+.mode-tag[data-mode="transit"] {
+  --tag: var(--transit);
+  --tag-strong: var(--transit-strong);
+  --tag-rgb: 42, 111, 151;
+}
+
+.mode-tag.is-upcoming {
+  cursor: default;
+  border-style: dashed;
+}
+
+.mode-tag .tag-soon {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--tag-rgb), 0.16);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
 .transport-card span {
   color: var(--muted);
   font-size: 13px;
