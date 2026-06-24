@@ -2364,20 +2364,30 @@ body[data-page="automobile"] .site-footer {
     font-size: 25px;
   }
 
-  .year-filters {
-    gap: 8px;
-    padding: 12px;
-  }
-
-  .year-filter,
-  .chart-tabs button {
-    min-height: 32px;
-    font-size: 12px;
-  }
-
+  /* Filtres/légende d'années : tout sur une seule ligne, défilement horizontal
+     si les libellés (ex. àVélo « 2026 à date ») dépassent la largeur. */
+  .year-filters,
   .chart-tabs {
     gap: 8px;
     padding: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .year-filters::-webkit-scrollbar,
+  .chart-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .year-filter,
+  .year-toggle,
+  .chart-tabs button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   .annual-chart-wrap {
