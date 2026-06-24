@@ -2474,6 +2474,18 @@ body[data-page="automobile"] .site-footer {
     min-width: 0;
   }
 
+  /* Les graphiques moyenne mobile 15 j se mettent à l'échelle de la fenêtre,
+     donc leur texte rétrécit : on agrandit les polices internes sur mobile. */
+  #seasonalRollingChart .annual-axis-label,
+  #aveloSeasonalRollingChart .annual-axis-label {
+    font-size: 22px;
+  }
+
+  #seasonalRollingChart .seasonal-line-label,
+  #aveloSeasonalRollingChart .seasonal-line-label {
+    font-size: 21px;
+  }
+
   .lead {
     font-size: 16px;
   }
