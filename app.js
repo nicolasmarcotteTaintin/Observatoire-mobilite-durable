@@ -405,7 +405,8 @@
     const hasAnnualTrend = Boolean(filters && svg && caption);
     const rows = [...data.annualTrips].sort((a, b) => a.year - b.year);
     const selectedYears = new Set(rows.map((row) => row.year));
-    const colors = ["#137a5d", "#2f6f9f", "#d69b28", "#df5c2f", "#0f4f40", "#c8473a"];
+    // Palette mobilité : vélo, transport en commun, automobile, piéton, bleu nuit, vert foncé.
+    const colors = ["#3fa37d", "#2a6f97", "#5b6670", "#abc66c", "#16324f", "#258060"];
 
     function renderAnnualBars(container, sourceRows, { valueKey = "trips" } = {}) {
       if (!container || !sourceRows.length) {

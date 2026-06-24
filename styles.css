@@ -1,55 +1,86 @@
 :root {
   color-scheme: light;
-  --ink: #17211d;
-  --muted: #62736c;
-  --paper: #f3f7f5;
+  /* Neutres — refroidis vers le bleu-ardoise de la palette */
+  --ink: #15263a;
+  --muted: #5c6b78;
+  --paper: #f4f7f9;
   --surface: #ffffff;
-  --surface-soft: #edf3f0;
-  --line: #d5ded8;
-  --green: #137a5d;
-  --green-dark: #0f4f40;
+  --surface-soft: #eef3f6;
+  --line: #d9e1e7;
+
+  /* Palette mobilité par mode — IDENTITÉ (ton vif : cartes, marqueurs, graphes, images de partage) */
+  --velo: #3fa37d;        /* Vert mobilité — couleur repère / marque */
+  --pieton: #abc66c;      /* humain */
+  --transit: #2a6f97;     /* transport en commun (réservé) */
+  --auto: #5b6670;        /* automobile — modéré */
+
+  /* Variante FONCTIONNELLE (ton foncé lisible : texte, boutons à texte blanc, survols) */
+  --velo-strong: #258060;
+  --pieton-strong: #4e6b1d;
+  --transit-strong: #18465f;
+  --auto-strong: #444d56;
+
+  /* Couleurs d'appui */
+  --steel: #2f5d7c;       /* bleu acier — secondaire */
+  --navy: #16324f;        /* bleu nuit — UI sombre / titres */
+
+  /* Sémantique — conservée pour le danger (décès, collisions, valeurs négatives) */
+  --danger: #c8473a;
+  --warning: #d69b28;
   --orange: #df5c2f;
-  --yellow: #d69b28;
-  --blue: #2f6f9f;
-  --red: #c8473a;
-  --violet: #6a57b8;
-  --shadow: 0 18px 42px rgba(23, 33, 29, 0.09);
-  --shadow-soft: 0 8px 24px rgba(23, 33, 29, 0.06);
-  --shadow-hover: 0 22px 50px rgba(23, 33, 29, 0.14);
+
+  /* Alias de compatibilité (anciens noms encore référencés dans la feuille) */
+  --green: var(--velo);
+  --green-dark: var(--velo-strong);
+  --blue: var(--steel);
+  --red: var(--danger);
+  --yellow: var(--warning);
+  --violet: var(--navy);
+
+  --shadow: 0 18px 42px rgba(21, 38, 58, 0.10);
+  --shadow-soft: 0 8px 24px rgba(21, 38, 58, 0.07);
+  --shadow-hover: 0 22px 50px rgba(21, 38, 58, 0.15);
   --radius-sm: 8px;
   --radius: 12px;
   --radius-pill: 999px;
-  /* Accent tokens — overridden per page via body[data-page]; default = brand green */
-  --accent: var(--green);
-  --accent-strong: var(--green-dark);
-  --accent-tint: rgba(19, 122, 93, 0.10);
-  --card-accent: var(--accent);
+
+  /* Accent par défaut = vélo (marque).
+     --accent = ton lisible (texte/boutons) ; --accent-bright = ton vif d'identité. */
+  --accent: var(--velo-strong);
+  --accent-strong: #1f6e51;
+  --accent-bright: var(--velo);
+  --accent-tint: rgba(63, 163, 125, 0.12);
+  --card-accent: var(--accent-bright);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Per-page accent identity */
+/* Identité couleur par mode de transport (cf. palette mobilité, vélo = repère) */
 body[data-page="velo"] {
-  --accent: var(--green);
-  --accent-strong: var(--green-dark);
-  --accent-tint: rgba(19, 122, 93, 0.10);
+  --accent: var(--velo-strong);
+  --accent-strong: #1f6e51;
+  --accent-bright: var(--velo);
+  --accent-tint: rgba(63, 163, 125, 0.12);
 }
 
 body[data-page="pietons"] {
-  --accent: var(--blue);
-  --accent-strong: #275f88;
-  --accent-tint: rgba(47, 111, 159, 0.12);
+  --accent: #5f7a2b;
+  --accent-strong: var(--pieton-strong);
+  --accent-bright: var(--pieton);
+  --accent-tint: rgba(171, 198, 108, 0.22);
 }
 
 body[data-page="automobile"] {
-  --accent: var(--red);
-  --accent-strong: #9d3f3f;
-  --accent-tint: rgba(200, 71, 58, 0.10);
+  --accent: var(--auto);
+  --accent-strong: var(--auto-strong);
+  --accent-bright: var(--auto);
+  --accent-tint: rgba(91, 102, 112, 0.16);
 }
 
 body[data-page="contribuer"] {
-  --accent: var(--violet);
-  --accent-strong: #4f3f93;
-  --accent-tint: rgba(106, 87, 184, 0.12);
+  --accent: var(--navy);
+  --accent-strong: #0e2336;
+  --accent-bright: var(--steel);
+  --accent-tint: rgba(22, 50, 79, 0.10);
 }
 
 * {
@@ -68,7 +99,7 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(circle at top left, rgba(19, 122, 93, 0.08), transparent 360px),
+    radial-gradient(circle at top left, rgba(63, 163, 125, 0.08), transparent 360px),
     linear-gradient(180deg, rgba(255, 255, 255, 0.52), transparent 520px),
     var(--paper);
   font-size: 16px;
@@ -140,7 +171,7 @@ button {
   background: linear-gradient(145deg, var(--green-dark), var(--green));
   font-size: 13px;
   font-weight: 900;
-  box-shadow: 0 8px 18px rgba(15, 79, 64, 0.18);
+  box-shadow: 0 8px 18px rgba(37, 128, 96, 0.18);
 }
 
 .header-nav {
@@ -329,25 +360,25 @@ body[data-page="velo"] .nav-menu summary,
 }
 
 .transport-card span {
-  color: var(--card-accent);
+  color: var(--ink);
 }
 
-/* Color-code the three mode cards on the home page */
+/* Color-code the three mode cards on the home page (palette par mode) */
 body[data-page="accueil"] .transport-grid .transport-card:nth-child(1) {
-  --card-accent: var(--green);
+  --card-accent: var(--velo);
 }
 
 body[data-page="accueil"] .transport-grid .transport-card:nth-child(2) {
-  --card-accent: var(--blue);
+  --card-accent: var(--pieton);
 }
 
 body[data-page="accueil"] .transport-grid .transport-card:nth-child(3) {
-  --card-accent: var(--red);
+  --card-accent: var(--auto);
 }
 
 /* Pedestrian-page bridge card points to the automobile analysis */
 body[data-page="pietons"] .transport-card {
-  --card-accent: var(--red);
+  --card-accent: var(--auto);
 }
 
 .transport-card-coming-soon,
@@ -426,7 +457,7 @@ body[data-page="pietons"] .transport-card {
 
 .city-choice-card-featured {
   background:
-    linear-gradient(135deg, rgba(19, 122, 93, 0.11), rgba(223, 92, 47, 0.06)),
+    linear-gradient(135deg, rgba(63, 163, 125, 0.11), rgba(223, 92, 47, 0.06)),
     rgba(255, 255, 255, 0.86);
 }
 
@@ -726,7 +757,7 @@ h4 {
 .animation-tabs button.is-active {
   border-color: var(--accent-strong);
   color: #fff;
-  background: var(--green-dark);
+  background: var(--accent);
 }
 
 .station-map-wrap {
@@ -741,8 +772,8 @@ h4 {
   border: 1px solid rgba(213, 222, 216, 0.9);
   border-radius: 8px;
   background:
-    linear-gradient(180deg, rgba(47, 111, 159, 0.1), rgba(19, 122, 93, 0.06)),
-    #f8fbfa;
+    linear-gradient(180deg, rgba(47, 93, 124, 0.1), rgba(63, 163, 125, 0.06)),
+    #f6f9fb;
 }
 
 .map-grid {
@@ -751,8 +782,8 @@ h4 {
 }
 
 .map-halo {
-  fill: rgba(47, 111, 159, 0.08);
-  stroke: rgba(47, 111, 159, 0.24);
+  fill: rgba(47, 93, 124, 0.08);
+  stroke: rgba(47, 93, 124, 0.24);
   stroke-width: 2;
 }
 
@@ -981,7 +1012,7 @@ h4 {
 .chart-tabs button.is-active {
   border-color: var(--accent-strong);
   color: #fff;
-  background: var(--green-dark);
+  background: var(--accent);
 }
 
 .year-filter input {
@@ -1183,7 +1214,7 @@ h4 {
   display: block;
   height: 12px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--green), var(--orange));
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent));
 }
 
 .annual-value {
@@ -1266,7 +1297,7 @@ h4 {
 }
 
 .qcec-col {
-  fill: var(--accent);
+  fill: var(--accent-bright);
   cursor: pointer;
   transition: fill 0.12s ease;
 }
@@ -1276,11 +1307,11 @@ h4 {
 }
 
 .qcec-col-ramp {
-  fill: rgba(19, 122, 93, 0.4);
+  fill: rgba(63, 163, 125, 0.4);
 }
 
 .qcec-col-partial {
-  fill: rgba(19, 122, 93, 0.4);
+  fill: rgba(63, 163, 125, 0.4);
   stroke: var(--accent-strong);
   stroke-width: 1.5;
   stroke-dasharray: 3 2;
@@ -1316,7 +1347,7 @@ h4 {
 }
 
 .qcec-grow-bar {
-  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent));
 }
 
 .qcec-grow-row-lead .qcec-grow-name {
@@ -1324,7 +1355,7 @@ h4 {
 }
 
 .qcec-grow-row-lead .qcec-grow-bar {
-  background: linear-gradient(90deg, var(--green), var(--orange));
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent));
 }
 
 .qcec-delta {
@@ -1337,8 +1368,8 @@ h4 {
 }
 
 .qcec-delta.is-up {
-  color: #0f6b3f;
-  background: rgba(19, 122, 93, 0.14);
+  color: var(--velo-strong);
+  background: rgba(63, 163, 125, 0.14);
 }
 
 .qcec-delta.is-down {
@@ -1417,7 +1448,7 @@ h4 {
 }
 
 .qcec-tip-delta.is-up {
-  color: #7ce0b0;
+  color: #6fd0a6;
 }
 
 .qcec-tip-delta.is-down {
@@ -1535,7 +1566,7 @@ tbody tr:last-child td {
   margin-top: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e7eeea;
+  background: #e7edf2;
 }
 
 .mini-bar {
@@ -1547,7 +1578,7 @@ tbody tr:last-child td {
 
 .pedestrian-band {
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(200, 71, 58, 0.04));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(171, 198, 108, 0.06));
 }
 
 .pedestrian-layout {
@@ -1584,7 +1615,7 @@ tbody tr:last-child td {
 
 .automobile-hero {
   background:
-    linear-gradient(180deg, rgba(200, 71, 58, 0.07), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, rgba(91, 102, 112, 0.08), rgba(255, 255, 255, 0)),
     transparent;
 }
 
@@ -2060,7 +2091,7 @@ body[data-page="automobile"] .site-footer {
   position: relative;
   min-height: 560px;
   overflow: hidden;
-  background: #e8efec;
+  background: #e9eef3;
 }
 
 .frame-shell iframe {
@@ -2086,8 +2117,8 @@ body[data-page="automobile"] .site-footer {
   padding: 24px;
   text-align: center;
   background:
-    radial-gradient(circle at 35% 35%, rgba(19, 122, 93, 0.16), transparent 260px),
-    linear-gradient(135deg, #f6faf8, #dfe9e5);
+    radial-gradient(circle at 35% 35%, rgba(63, 163, 125, 0.16), transparent 260px),
+    linear-gradient(135deg, #f6f9fb, #e2e9ef);
 }
 
 .frame-placeholder strong {
@@ -2581,23 +2612,23 @@ body[data-page="automobile"] .site-footer {
 }
 
 .contribution-band[data-contrib-page="velo"] {
-  --accent: var(--green);
-  --accent-strong: var(--green-dark);
+  --accent: var(--velo-strong);
+  --accent-strong: #1f6e51;
 }
 
 .contribution-band[data-contrib-page="pietons"] {
-  --accent: var(--blue);
-  --accent-strong: #275f88;
+  --accent: #5f7a2b;
+  --accent-strong: var(--pieton-strong);
 }
 
 .contribution-band[data-contrib-page="automobile"] {
-  --accent: var(--red);
-  --accent-strong: #9d3f3f;
+  --accent: var(--auto);
+  --accent-strong: var(--auto-strong);
 }
 
 .contribution-band[data-contrib-page="general"] {
-  --accent: var(--violet);
-  --accent-strong: #4f3f93;
+  --accent: var(--navy);
+  --accent-strong: #0e2336;
 }
 
 .contribution-badge {

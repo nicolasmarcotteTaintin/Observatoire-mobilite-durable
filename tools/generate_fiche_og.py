@@ -27,12 +27,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "assets", "og", "fiches")
 WIDTH, HEIGHT = 1200, 630
 
-# Accents par page (cf. body[data-page] dans styles.css) : (sombre, clair).
+# Dégradés de partage par mode (palette mobilité) : (sombre, clair).
+# On reste dans la moitié foncée de chaque teinte pour garder le titre blanc lisible.
 ACCENTS = {
-    "velo": ("#0f4f40", "#137a5d"),
-    "pietons": ("#275f88", "#2f6f9f"),
-    "automobile": ("#9d3f3f", "#c8473a"),
-    "contribuer": ("#4f3f93", "#6a57b8"),
+    "velo": ("#1f6e51", "#3fa37d"),
+    "pietons": ("#4e6b1d", "#7f9c43"),
+    "transit": ("#18465f", "#2a6f97"),
+    "automobile": ("#3a424b", "#5b6670"),
+    "contribuer": ("#0e2336", "#16324f"),
 }
 DEFAULT_ACCENT = ACCENTS["velo"]
 
