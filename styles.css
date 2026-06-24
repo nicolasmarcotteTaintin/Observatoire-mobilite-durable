@@ -1095,6 +1095,28 @@ h4 {
   background: var(--accent);
 }
 
+/* Toggle d'année des graphiques moyenne mobile : pastille + année, sans case.
+   État sélectionné = normal · dé-sélectionné = grisé (.is-off). */
+.year-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: opacity 150ms ease, border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.year-toggle.is-off {
+  opacity: 0.55;
+  border-color: var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.year-toggle.is-off .year-filter-swatch {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
 .year-filter input {
   width: 15px;
   height: 15px;

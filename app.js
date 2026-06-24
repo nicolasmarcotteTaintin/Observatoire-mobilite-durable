@@ -833,27 +833,29 @@
       }
 
       seasonalRows.forEach((row, index) => {
-        const label = document.createElement("label");
-        label.className = "year-filter";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = true;
-        checkbox.value = String(row.year);
-        checkbox.addEventListener("change", () => {
-          if (checkbox.checked) {
-            selectedSeasonalYears.add(row.year);
-          } else {
-            selectedSeasonalYears.delete(row.year);
-          }
-          renderSeasonalRolling();
-        });
+        // Bouton-toggle (sans case à cocher) : l'état dé-sélectionné est grisé.
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "year-toggle";
+        button.setAttribute("aria-pressed", "true");
         const swatch = document.createElement("span");
         swatch.className = "year-filter-swatch";
         swatch.style.background = colors[index % colors.length];
         const text = document.createElement("span");
         text.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
-        label.append(checkbox, swatch, text);
-        filters.append(label);
+        button.append(swatch, text);
+        button.addEventListener("click", () => {
+          const nowOn = !selectedSeasonalYears.has(row.year);
+          if (nowOn) {
+            selectedSeasonalYears.add(row.year);
+          } else {
+            selectedSeasonalYears.delete(row.year);
+          }
+          button.classList.toggle("is-off", !nowOn);
+          button.setAttribute("aria-pressed", String(nowOn));
+          renderSeasonalRolling();
+        });
+        filters.append(button);
       });
       renderSeasonalRolling();
     }
