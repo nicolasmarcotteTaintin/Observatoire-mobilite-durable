@@ -80,26 +80,17 @@
 
         <section id="tendance" class="city-module" aria-labelledby="trend-title">
           <div class="section-heading">
-            <p class="eyebrow">Saisonnalité</p>
-            <h4 id="trend-title">Comparaison annuelle des trajets</h4>
+            <p class="eyebrow">BIXI Montréal</p>
+            <h4 id="trend-title">Volumes par année</h4>
           </div>
 
-          <div class="trend-layout">
-            <figure class="chart-panel">
-              <div id="yearFilters" class="year-filters" role="group" aria-label="Années affichées"></div>
-              <div class="annual-chart-wrap">
-                <svg id="annualTrendChart" viewBox="0 0 760 360" role="img" aria-labelledby="annualTrendTitle annualTrendDesc">
-                  <title id="annualTrendTitle">Comparaison annuelle des trajets BIXI</title>
-                  <desc id="annualTrendDesc">Trajets annuels BIXI, toutes les années affichées.</desc>
-                </svg>
-              </div>
-              <figcaption id="chartCaption">Trajets annuels BIXI, toutes les années affichées.</figcaption>
-            </figure>
+          <div class="annual-panel annual-panel-wide">
+            <div id="annualBars" class="annual-bars annual-bars-wide"></div>
+          </div>
 
-            <aside class="annual-panel" aria-labelledby="annual-title">
-              <h4 id="annual-title">Volumes par année</h4>
-              <div id="annualBars" class="annual-bars"></div>
-            </aside>
+          <div class="section-heading">
+            <p class="eyebrow">Saisonnalité</p>
+            <h4 id="seasonal-title">Moyenne mobile sur 15 jours</h4>
           </div>
 
           <figure class="chart-panel seasonal-chart-panel">
