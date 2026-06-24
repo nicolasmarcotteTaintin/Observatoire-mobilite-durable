@@ -396,9 +396,13 @@
     const filters = $("#yearFilters");
     const svg = $("#annualTrendChart");
     const caption = $("#chartCaption");
-    if (!filters || !svg || !caption) {
+    if (!data.annualTrips) {
       return;
     }
+    // Le graphique de tendance annuelle est propre à Montréal; les autres rendus
+    // (barres Longueuil/àVélo, panneaux villes, saisonniers) doivent fonctionner même
+    // sur une page-fiche qui n'inclut pas ce graphique.
+    const hasAnnualTrend = Boolean(filters && svg && caption);
     const rows = [...data.annualTrips].sort((a, b) => a.year - b.year);
     const selectedYears = new Set(rows.map((row) => row.year));
     const colors = ["#137a5d", "#2f6f9f", "#d69b28", "#df5c2f", "#0f4f40", "#c8473a"];
@@ -613,31 +617,33 @@
       caption.textContent = `Trajets annuels BIXI: ${visibleRows.map((row) => row.year).join(", ")}.`;
     }
 
-    rows.forEach((row, index) => {
-      const label = document.createElement("label");
-      label.className = "year-filter";
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = true;
-      checkbox.value = String(row.year);
-      checkbox.addEventListener("change", () => {
-        if (checkbox.checked) {
-          selectedYears.add(row.year);
-        } else {
-          selectedYears.delete(row.year);
-        }
-        renderAnnualTrend();
+    if (hasAnnualTrend) {
+      rows.forEach((row, index) => {
+        const label = document.createElement("label");
+        label.className = "year-filter";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.value = String(row.year);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            selectedYears.add(row.year);
+          } else {
+            selectedYears.delete(row.year);
+          }
+          renderAnnualTrend();
+        });
+        const swatch = document.createElement("span");
+        swatch.className = "year-filter-swatch";
+        swatch.style.background = colors[index % colors.length];
+        const text = document.createElement("span");
+        text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
+        label.append(checkbox, swatch, text);
+        filters.append(label);
       });
-      const swatch = document.createElement("span");
-      swatch.className = "year-filter-swatch";
-      swatch.style.background = colors[index % colors.length];
-      const text = document.createElement("span");
-      text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
-      label.append(checkbox, swatch, text);
-      filters.append(label);
-    });
 
-    renderAnnualTrend();
+      renderAnnualTrend();
+    }
     renderAnnualBars($("#annualBars"), rows);
     renderAnnualBars(
       $("#longueuilAnnualBars"),
@@ -1449,6 +1455,53 @@
     }
   }
 
+  // Composeur de fiches : sur une page portant [data-fiche-page], injecte l'en-tête
+  // de la page puis chaque fiche du registre (window.OBS_FICHES). Doit s'exécuter AVANT
+  // les moteurs de rendu (graphiques/animations) pour qu'ils trouvent leurs conteneurs.
+  function composeFichePages() {
+    const registry = window.OBS_FICHES;
+    const host = document.querySelector("[data-fiche-page]");
+    if (!registry || !host) {
+      return;
+    }
+    const page = registry.pages && registry.pages[host.getAttribute("data-fiche-page")];
+    if (!page) {
+      return;
+    }
+    const hero = document.createElement("section");
+    hero.className = "dashboard-shell transport-hero";
+    const intro = document.createElement("div");
+    intro.className = "intro-column";
+    const eyebrow = document.createElement("p");
+    eyebrow.className = "eyebrow";
+    eyebrow.textContent = page.eyebrow || "";
+    const title = document.createElement("h1");
+    title.textContent = page.title || "";
+    const lead = document.createElement("p");
+    lead.className = "lead";
+    lead.textContent = page.intro || "";
+    intro.append(eyebrow, title, lead);
+    hero.append(intro);
+    host.append(hero);
+
+    const band = document.createElement("section");
+    band.className = "content-band fiche-band";
+    (page.fiches || []).forEach((id) => {
+      const fiche = registry.fiches && registry.fiches[id];
+      if (!fiche) {
+        return;
+      }
+      const wrap = document.createElement("article");
+      wrap.className = "fiche";
+      wrap.setAttribute("data-fiche", id);
+      // markup de confiance, défini dans fiches.js (aucune entrée utilisateur).
+      wrap.innerHTML = fiche.markup;
+      band.append(wrap);
+    });
+    host.append(band);
+  }
+
+  composeFichePages();
   applyUiDataOverrides();
   applyUiPresentationOverrides();
   initNavigation();

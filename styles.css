@@ -858,6 +858,17 @@ h4 {
   margin-top: 30px;
 }
 
+/* --- Pages composées de fiches (registre fiches.js + composeur app.js) --- */
+.fiche {
+  scroll-margin-top: 96px;
+}
+
+.fiche + .fiche {
+  margin-top: 44px;
+  padding-top: 38px;
+  border-top: 1px solid var(--line);
+}
+
 .trend-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.55fr);

@@ -1,0 +1,128 @@
+// Registre des fiches réutilisables et des pages qui les agrègent.
+// Une fiche = une unité d'analyse autonome, définie ICI une seule fois (son markup).
+// Une page agrégée déclare la liste des fiches à composer (voir le composeur dans app.js,
+// qui injecte ces fiches dans tout élément portant [data-fiche-page]).
+window.OBS_FICHES = {
+  fiches: {
+    // --- Québec : comptage réel (Eco-Counter), tous les cyclistes ---
+    "compteurs-quebec": {
+      markup: `
+        <section id="comptage-quebec" class="city-module" aria-labelledby="qcec-title">
+          <div class="section-heading">
+            <p class="eyebrow">Comptage réel · Eco-Counter</p>
+            <h4 id="qcec-title">Passages vélo sur le réseau de compteurs permanents</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              Ces chiffres comptent <strong>tous les cyclistes</strong> qui passent devant les compteurs permanents de la Ville de Québec — vélos personnels comme àVélo —, pas seulement les trajets du vélopartage. Ce sont des <strong>comptages réels</strong> (tableau de bord public Eco-Counter), agrégés par mois, à distinguer des séries àVélo calibrées présentées plus bas.
+            </p>
+          </div>
+
+          <div id="qcecStats" class="qcec-stats"></div>
+
+          <figure class="chart-panel">
+            <div class="qcec-chart-wrap">
+              <svg id="qcecMonthlyChart" viewBox="0 0 760 360" role="img" aria-labelledby="qcecMonthlyTitle qcecMonthlyDesc"></svg>
+            </div>
+            <figcaption id="qcecMonthlyCaption">Passages vélo par mois — réseau de compteurs permanents de la Ville de Québec.</figcaption>
+          </figure>
+
+          <div class="qcec-growth">
+            <div class="section-heading">
+              <p class="eyebrow">Croissance · à saison égale</p>
+              <h5 id="qcec-growth-title">Évolution par compteur depuis l'entrée en service</h5>
+            </div>
+            <p id="qcecGrowthNote" class="method-note"></p>
+            <div id="qcecGrowthBars" class="annual-bars" aria-labelledby="qcec-growth-title"></div>
+          </div>
+
+          <p class="qcec-source">
+            Source : <a href="https://villedequebec.eco-counter.com/" target="_blank" rel="noopener noreferrer">Ville de Québec — tableau de bord vélo Eco-Counter</a> (compteurs permanents, données mensuelles publiques).
+          </p>
+        </section>`,
+    },
+
+    // --- Québec : àVélo (vélopartage du RTC, séries calibrées + simulation de flux) ---
+    "avelo-quebec": {
+      markup: `
+        <section id="tendance-quebec" class="city-module" aria-labelledby="avelo-seasonal-title">
+          <div class="section-heading">
+            <p class="eyebrow">àVélo · Saisonnalité</p>
+            <h4 id="avelo-seasonal-title">Comparaison des moyennes glissantes sur 15 jours</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              Les courbes àVélo sont des séries calibrées, pas un historique quotidien brut comme BIXI. Elles combinent les repères publics du RTC, les scénarios de journées typiques et une saisonnalité lissée; la moyenne mobile de 15 jours sert à comparer les saisons sans surinterpréter les variations quotidiennes simulées.
+            </p>
+          </div>
+
+          <div class="trend-layout">
+            <figure class="chart-panel seasonal-chart-panel seasonal-chart-panel-standalone">
+              <div id="aveloSeasonalYearFilters" class="chart-tabs" role="group" aria-label="Séries affichées dans la moyenne mobile àVélo"></div>
+              <div class="seasonal-chart-wrap">
+                <svg id="aveloSeasonalRollingChart" viewBox="0 0 900 430" role="img" aria-label="Moyenne mobile de 15 jours des trajets àVélo calibrés"></svg>
+              </div>
+              <figcaption id="aveloSeasonalChartCaption">Moyenne mobile sur 15 jours àVélo, séries 2024, 2025 et 2026 à date.</figcaption>
+            </figure>
+
+            <aside class="annual-panel" aria-labelledby="avelo-annual-title">
+              <h4 id="avelo-annual-title">Volumes par année</h4>
+              <div id="aveloAnnualBars" class="annual-bars"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="flux-quebec" class="city-module animation-module" aria-labelledby="quebec-animation-title">
+          <div class="section-heading">
+            <p class="eyebrow">àVélo · Simulations calibrées</p>
+            <h4 id="quebec-animation-title">Simulation de flux</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              Ces cartes àVélo ne montrent pas des trajets observés individuellement. Elles simulent des flux plausibles à partir des stations publiques, des volumes publiés par le RTC et de scénarios calibrés.
+            </p>
+          </div>
+
+          <div class="animation-layout" data-animation-city="quebec">
+            <aside class="animation-side">
+              <div class="animation-tabs" role="tablist" aria-label="Animations Québec"></div>
+              <dl class="animation-stats">
+                <div>
+                  <dt>Simulés</dt>
+                  <dd data-animation-rendered>--</dd>
+                </div>
+                <div>
+                  <dt>Heure de pointe</dt>
+                  <dd data-animation-peak>--</dd>
+                </div>
+                <div>
+                  <dt>Durée moyenne</dt>
+                  <dd data-animation-duration>--</dd>
+                </div>
+              </dl>
+              <p class="animation-description" data-animation-description>--</p>
+              <a class="open-link" data-animation-open href="assets/animations/avelo_particules_journee_typique.html?retour=../../velo-quebec.html%23flux-quebec" target="_blank" rel="noreferrer">Ouvrir la vue complète</a>
+            </aside>
+
+            <div class="frame-shell">
+              <div class="frame-placeholder">
+                <strong data-frame-title>àVélo Québec</strong>
+                <button type="button" data-load-animation>Charger la carte</button>
+              </div>
+              <iframe data-animation-frame title="Simulation de flux àVélo à Québec" loading="lazy"></iframe>
+            </div>
+          </div>
+        </section>`,
+    },
+  },
+
+  pages: {
+    "velo-quebec": {
+      eyebrow: "Québec",
+      title: "Vélo à Québec",
+      intro:
+        "Deux mesures complémentaires du vélo à Québec : le comptage réel de tous les cyclistes par le réseau de compteurs permanents (Eco-Counter), et le service de vélopartage àVélo (séries calibrées).",
+      fiches: ["compteurs-quebec", "avelo-quebec"],
+    },
+  },
+};
