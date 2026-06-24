@@ -1284,6 +1284,20 @@ h4 {
   position: relative;
 }
 
+.qcec-source {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.qcec-source a {
+  color: var(--accent-strong);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .qcec-tip {
   position: absolute;
   z-index: 6;
