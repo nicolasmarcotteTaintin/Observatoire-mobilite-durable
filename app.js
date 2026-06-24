@@ -648,7 +648,10 @@
     renderAnnualBars($("#annualBars"), rows);
     renderAnnualBars(
       $("#longueuilAnnualBars"),
-      (data.bixiCityAnnual || []).find((city) => city.city === "Longueuil")?.rows || [],
+      // Volumes par année de Longueuil : on exclut l'année en cours (partielle).
+      ((data.bixiCityAnnual || []).find((city) => city.city === "Longueuil")?.rows || []).filter(
+        (row) => !row.partial,
+      ),
     );
     renderBixiCityAnnualPanels();
     renderAnnualBars($("#aveloAnnualBars"), [...(data.aveloSeasonalRolling || [])].sort((a, b) => a.year - b.year), {
