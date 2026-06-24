@@ -2403,11 +2403,20 @@ body[data-page="automobile"] .site-footer {
     padding-inline: 6px;
   }
 
-  /* Le graphique de comparaison annuelle reste dans la fenêtre (pas de scroll
-     horizontal) : il se met à l'échelle de la largeur via son viewBox. */
+  /* Graphiques qui se mettent à l'échelle de la fenêtre (pas de scroll
+     horizontal) : la largeur suit le conteneur via leur viewBox. */
   #annualTrendChart {
     min-width: 0;
     min-height: 220px;
+  }
+
+  .qcec-chart-wrap {
+    padding-inline: 6px;
+  }
+
+  #qcecMonthlyChart {
+    min-width: 0;
+    min-height: 240px;
   }
 
   /* Volumes par année — Villes et municipalités : 2 régions par ligne et

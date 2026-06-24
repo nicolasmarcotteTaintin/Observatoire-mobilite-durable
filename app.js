@@ -1239,7 +1239,9 @@
       return;
     }
     const ns = "http://www.w3.org/2000/svg";
-    const monthly = eco.monthly || [];
+    // On exclut le ou les mois de démarrage (rampUp, ex. avril 2025) : réseau en
+    // cours d'installation, non représentatif des passages mensuels.
+    const monthly = (eco.monthly || []).filter((row) => !row.rampUp);
     const statsEl = $("#qcecStats");
     const caption = $("#qcecMonthlyCaption");
     const growthEl = $("#qcecGrowthBars");
