@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Côte-des-Neiges vs avenue du Parc — sécurité, débits, Vision Zéro</title>
+<style>
+:root{
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --cdn:#2a78d6; --parc:#1baf7a; --critical:#d03b3b;
+  --cdn-soft:rgba(42,120,214,.12); --parc-soft:rgba(27,175,122,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --ring:rgba(255,255,255,.10);
+    --cdn:#3987e5; --parc:#199e70; --critical:#e66767;
+    --cdn-soft:rgba(57,135,229,.18); --parc-soft:rgba(25,158,112,.20);
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --ring:rgba(255,255,255,.10);
+  --cdn:#3987e5; --parc:#199e70; --critical:#e66767;
+  --cdn-soft:rgba(57,135,229,.18); --parc-soft:rgba(25,158,112,.20);
+}
+:root[data-theme="light"]{
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --cdn:#2a78d6; --parc:#1baf7a; --critical:#d03b3b;
+  --cdn-soft:rgba(42,120,214,.12); --parc-soft:rgba(27,175,122,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;}
+main{max-width:960px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--baseline);text-underline-offset:2px}
+a:hover{text-decoration-color:var(--ink-2)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0 0 14px;text-wrap:balance;letter-spacing:-.015em}
+.standfirst{font-size:18px;color:var(--ink-2);max-width:46em;margin:0 0 10px}
+.meta{font-size:13px;color:var(--muted);margin:0 0 8px}
+h2{font-size:22px;margin:56px 0 6px;letter-spacing:-.01em}
+h3{font-size:16px;margin:28px 0 6px}
+p{max-width:46em}
+.lede{color:var(--ink-2)}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.chip.c{background:var(--cdn)} .chip.p{background:var(--parc)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:6px 0 4px}
+.legend b{color:var(--ink);font-weight:600}
+
+/* verdict tiles */
+.duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:26px 0 8px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:14px 16px}
+.tile .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;margin-bottom:8px}
+.tile .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 0}
+.tile .who{font-size:12.5px;color:var(--ink-2)}
+.tile .val{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.tile .val small{font-size:12px;font-weight:500;color:var(--muted)}
+.tile .note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.val.c{color:var(--cdn)} .val.p{color:var(--parc)}
+
+/* chart cards */
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:18px 18px 12px;margin:18px 0}
+.card h3{margin:0 0 2px;font-size:15.5px}
+.card .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.card svg{width:100%;height:auto;display:block}
+.card .src{font-size:11.5px;color:var(--muted);margin:10px 0 2px;line-height:1.5}
+details{font-size:13px;color:var(--ink-2);margin:8px 0 2px}
+details summary{cursor:pointer;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;margin:8px 0}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--grid)}
+td{padding:6px 10px 6px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+td.num,th.num{text-align:right;padding-right:0;padding-left:10px}
+.tables2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 34px}
+.overflow{overflow-x:auto}
+
+/* duel bars (débits) */
+.dbar{margin:14px 0 2px}
+.dbar .mode{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--grid)}
+.dbar .mode:last-child{border-bottom:none}
+.dbar .mname{font-size:14px;font-weight:600}
+.dbar .munit{font-size:11.5px;color:var(--muted);font-weight:400}
+.dbar .bars{display:grid;gap:5px}
+.dbar .brow{display:grid;grid-template-columns:38px 1fr 74px;align-items:center;gap:10px;font-size:12.5px}
+.dbar .bwho{color:var(--muted)}
+.dbar .btrack{height:14px;border-radius:4px;background:transparent;position:relative}
+.dbar .bfill{height:14px;border-radius:4px;min-width:2px}
+.dbar .bval{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2)}
+.bfill.c{background:var(--cdn)} .bfill.p{background:var(--parc)}
+
+blockquote{margin:18px 0;padding:12px 18px;border-left:3px solid var(--critical);background:var(--surface);border-radius:0 8px 8px 0;color:var(--ink-2);font-size:15px}
+blockquote .who{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 40px}
+ul{padding-left:20px;max-width:46em} li{margin:6px 0}
+.tl{list-style:none;padding:0;margin:10px 0;max-width:46em}
+.tl li{padding:7px 0 7px 18px;border-left:2px solid var(--grid);position:relative;margin:0;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-5px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--baseline)}
+.tl li.hit::before{background:var(--critical)}
+.tl b.dt{font-variant-numeric:tabular-nums;color:var(--ink)}
+.foot{margin-top:60px;border-top:1px solid var(--grid);padding-top:16px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.srclist{font-size:13px;color:var(--ink-2);columns:2;column-gap:40px;padding-left:18px}
+.srclist li{break-inside:avoid;margin:4px 0}
+@media (max-width:640px){.srclist{columns:1}.dbar .mode{grid-template-columns:1fr}}
+
+/* tooltip */
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12.5px;line-height:1.45;
+  padding:7px 10px;border-radius:7px;max-width:260px;opacity:0;transition:opacity .12s;z-index:10}
+@media (prefers-reduced-motion: reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Observatoire de la mobilité durable · Dossier comparatif · Montréal</p>
+<h1>Chemin de la Côte-des-Neiges et avenue du Parc&nbsp;: deux artères de la montagne, deux bilans routiers</h1>
+<p class="standfirst">Les deux grandes artères qui contournent le mont Royal se ressemblent&nbsp;: ~5&nbsp;km, voies réservées bus depuis 1992, quartiers parmi les plus denses du Canada. Mais l'avenue du Parc tue davantage&nbsp;— 8&nbsp;morts contre 3 entre 2012 et 2021, et au moins 3 autres depuis, contre aucun décès recensé sur Côte-des-Neiges depuis 2019.</p>
+<p class="meta">Collisions&nbsp;: SAAQ géolocalisées 2012–2021 (donnees.montreal.ca) · Débits&nbsp;: comptages aux feux 2020–2025, éco-compteurs, GTFS STM 2026 · Recherche documentaire Vision Zéro jusqu'en juillet 2026. Chaque volet a été contre-vérifié indépendamment.</p>
+<div class="legend"><span><i class="chip c"></i><b>Chemin de la Côte-des-Neiges</b> — 5,17&nbsp;km, Sherbrooke/Guy → Jean-Talon</span>
+<span><i class="chip p"></i><b>Avenue du Parc</b> — 4,66&nbsp;km, Sherbrooke → Jean-Talon</span></div>
+
+<div class="duel">
+  <div class="tile"><div class="lbl">Morts 2012–2021 (SAAQ)</div>
+    <div class="row"><span class="who">Côte-des-Neiges</span><span class="val c">3</span></div>
+    <div class="row"><span class="who">Avenue du Parc</span><span class="val p">8</span></div>
+    <div class="note">Depuis&nbsp;: 0 décès recensé sur CDN, au moins 3 sur Parc (2023, 2024, 2025).</div></div>
+  <div class="tile"><div class="lbl">Morts + blessés graves / km</div>
+    <div class="row"><span class="who">Côte-des-Neiges</span><span class="val c">4,45</span></div>
+    <div class="row"><span class="who">Avenue du Parc</span><span class="val p">6,87 <small>+54&nbsp;%</small></span></div>
+    <div class="note">Cumul 2012–2021 par km de corridor.</div></div>
+  <div class="tile"><div class="lbl">Collisions / km / an</div>
+    <div class="row"><span class="who">Côte-des-Neiges</span><span class="val c">27,3</span></div>
+    <div class="row"><span class="who">Avenue du Parc</span><span class="val p">24,1</span></div>
+    <div class="note">CDN a plus d'accrochages&nbsp;; Parc, plus de victimes (9,6 vs 8,2 victimes/km/an).</div></div>
+  <div class="tile"><div class="lbl">Victimes cyclistes / km / an</div>
+    <div class="row"><span class="who">Côte-des-Neiges</span><span class="val c">0,85</span></div>
+    <div class="row"><span class="who">Avenue du Parc</span><span class="val p">1,44 <small>×1,7</small></span></div>
+    <div class="note">Aucune des deux artères n'a d'aménagement cyclable sur son axe.</div></div>
+</div>
+
+<h2>1 · Sécurité routière&nbsp;: plus de tôle sur Côte-des-Neiges, plus de corps sur Parc</h2>
+<p class="lede">Sur dix ans, Côte-des-Neiges cumule <b>1&nbsp;412 collisions</b> contre <b>1&nbsp;122</b> sur l'avenue du Parc. Mais les trois quarts des collisions de CDN sont des dommages matériels. Rapportée au kilomètre, l'avenue du Parc blesse plus (9,6 victimes/km/an contre 8,2) et tue nettement plus&nbsp;: 8&nbsp;morts contre 3 (2,7&nbsp;fois plus), 1,5&nbsp;fois plus de morts et blessés graves au km. Les taux de victimes piétonnes au km sont quasi identiques (1,89 vs 1,90/km/an)&nbsp;— c'est chez les cyclistes et les motocyclistes que Parc se démarque.</p>
+
+<div class="card">
+  <h3>Collisions par année</h3>
+  <p class="sub">Toutes gravités, collisions rapportées à la police et géocodées sur le corridor · 2012–2021</p>
+  <div id="chLine"></div>
+  <details><summary>Voir les données</summary>
+    <div class="overflow"><table id="tblLine"></table></div>
+  </details>
+  <p class="src">La chute de 2020 (pandémie) est plus marquée sur Parc (65 collisions contre ~121 en moyenne 2012–2019). Source&nbsp;: collisions routières SAAQ géolocalisées, Ville de Montréal.</p>
+</div>
+
+<div class="card">
+  <h3>Victimes par mode, au kilomètre et par année</h3>
+  <p class="sub">Blessés + décès 2012–2021, normalisés à la longueur du corridor (victimes/km/an)</p>
+  <div id="chModes"></div>
+  <p class="src">En valeurs absolues (2012–2021)&nbsp;— CDN&nbsp;: 98 piétons, 44 cyclistes, 10 motocyclistes, 269 occupants. Parc&nbsp;: 88 piétons, 67 cyclistes, 23 motocyclistes, 270 occupants.</p>
+</div>
+
+<div class="card">
+  <h3>Chaque décès, 2012–2026</h3>
+  <p class="sub">Points pleins&nbsp;: données SAAQ 2012–2021. Points cerclés&nbsp;: décès 2022–2026 recensés via médias et rapport de coroner (les données ouvertes s'arrêtent fin 2021). Survolez pour le détail.</p>
+  <div id="chDeaths"></div>
+  <p class="src">Radio-Canada rapporte «&nbsp;13 morts en 13 ans&nbsp;» sur l'avenue du Parc (juin 2026)&nbsp;— cohérent avec nos 8 décès SAAQ 2012–2021 + 3 décès médiatisés depuis. Aucun décès repéré sur le chemin de la Côte-des-Neiges même depuis 2019, ni dans les données, ni dans les médias.</p>
+</div>
+
+<h3>Les intersections qui concentrent les collisions</h3>
+<div class="tables2">
+  <div><table>
+    <tr><th><i class="chip c"></i>Côte-des-Neiges ×</th><th class="num">Collisions 2012–2021</th></tr>
+    <tr><td>Linton</td><td class="num">54</td></tr>
+    <tr><td>Queen-Mary</td><td class="num">54</td></tr>
+    <tr><td>Côte-Sainte-Catherine</td><td class="num">50</td></tr>
+    <tr><td>Jean-Talon</td><td class="num">39</td></tr>
+    <tr><td>Docteur-Penfield</td><td class="num">38</td></tr>
+  </table></div>
+  <div><table>
+    <tr><th><i class="chip p"></i>Avenue du Parc ×</th><th class="num">Collisions 2012–2021</th></tr>
+    <tr><td>Mont-Royal</td><td class="num">79</td></tr>
+    <tr><td>des Pins</td><td class="num">74</td></tr>
+    <tr><td>Beaubien</td><td class="num">56</td></tr>
+    <tr><td>Duluth</td><td class="num">52</td></tr>
+    <tr><td>Bernard</td><td class="num">52</td></tr>
+  </table></div>
+</div>
+<p class="src" style="max-width:46em">Parc/Mont-Royal et Parc/des Pins dominent tout le comparatif. La Ville elle-même comptait 220 collisions et un décès à Parc/Mont-Royal depuis 2015 en annonçant sa sécurisation (mars 2025). Sur CDN, les points chauds (Linton, Queen-Mary, Côte-Sainte-Catherine) sont dans le cœur commerçant, là où la 165 charge le plus.</p>
+
+<h2>2 · Débits&nbsp;: mêmes autos, mêmes piétons, mêmes bus — sept fois plus de vélos sur Parc</h2>
+<p class="lede">Aux intersections à feux, les deux artères écoulent des volumes semblables d'automobiles et de piétons, et des fréquences de bus comparables. La vraie différence est cycliste&nbsp;: ~50 vélos/h sur Parc contre ~7 sur CDN, sans aménagement ni sur l'une ni sur l'autre&nbsp;— la pente de la côte et le corridor cyclable du parc Jeanne-Mance expliquent l'écart.</p>
+
+<div class="card">
+  <h3>Débits moyens par intersection, tous usages</h3>
+  <p class="sub">Moyenne des comptages les plus récents par intersection (CDN&nbsp;: 16 intersections, 2020–2024&nbsp;· Parc&nbsp;: 8 intersections, 2020–2025), ramenés à la fenêtre standard de 8&nbsp;h de la Ville (6&nbsp;h&nbsp;30–9&nbsp;h&nbsp;30, 11&nbsp;h–13&nbsp;h, 15&nbsp;h&nbsp;30–18&nbsp;h&nbsp;30), deux directions. Chaque ligne a sa propre échelle.</p>
+  <div class="dbar" id="chDebits"></div>
+  <p class="src">Comptages ponctuels (1 à 3 jours)&nbsp;: aucun DJMA officiel n'existe pour ces axes. Les rares comptages 24&nbsp;h donnent&nbsp;: Parc/Van Horne 35&nbsp;438 véh/j et Parc au sud de Duluth 26&nbsp;224 véh/j (janv. 2025), Parc/Mont-Royal 22&nbsp;474 véh/j (déc. 2025&nbsp;; ~31&nbsp;000 en été 2024)&nbsp;— contre 12&nbsp;320 véh/j au seul site 24&nbsp;h de CDN (The Boulevard, nov. 2021, segment Westmount peu représentatif). Piéton record du comparatif&nbsp;: 909 traversées/h à CDN/Van Horne (2024).</p>
+</div>
+
+<div class="cols2">
+<div>
+<h3>Vélo</h3>
+<p>L'éco-compteur permanent <b>Parc/Duluth</b> mesurait <b>1&nbsp;784 passages/jour</b> en moyenne en 2023 et 1&nbsp;671 en 2024, en recul de ~30&nbsp;% depuis (fenêtre comparable janv.–juil. 2023 → 2026)&nbsp;— chantiers, report ou capteur, la cause n'est pas établie. Il n'existe <b>aucun compteur sur Côte-des-Neiges</b>&nbsp;; l'axe cyclable parallèle le plus proche (Côte-Sainte-Catherine/Stuart, à ~2,2&nbsp;km) est en croissance continue&nbsp;: 1&nbsp;565/j en 2024, +69&nbsp;% entre 2019 et 2025.</p>
+</div>
+<div>
+<h3>Bus</h3>
+<p>Côte-des-Neiges porte la <b>165</b>&nbsp;— ligne la plus achalandée du réseau STM en 2023 avec <b>20&nbsp;698 passagers/jour</b> de semaine (+11&nbsp;% sur un an)&nbsp;— plus les 166, 465 Express et 369 de nuit&nbsp;: jusqu'à <b>330 bus/jour</b> et 25 bus/h en pointe à l'écran nord. L'avenue du Parc porte la <b>80</b> (articulés), la 480 Express et la 129 au sud&nbsp;: 278 bus/jour et jusqu'à 22 bus/h. L'express 435 qui liait les deux axes a été scindé en 480/465 à l'automne 2019 (Mouvement orange).</p>
+</div>
+</div>
+
+<h2>3 · Vision Zéro&nbsp;: une artère nommée, l'autre pas</h2>
+<p class="lede">Montréal a adhéré à Vision Zéro en 2016 et vise zéro mort et blessé grave en 2040. Trois plans d'action plus tard (2019, 2022, 2025), le bilan de l'île reste mauvais&nbsp;— 37 décès en 2024, 31 en 2025, blessés graves en hausse&nbsp;— et 90&nbsp;% des collisions mortelles ou graves surviennent sur des artères. Dans ce cadre, les deux corridors ont des trajectoires opposées&nbsp;: l'avenue du Parc est devenue un cas d'école des limites de la démarche, pendant que Côte-des-Neiges recevait un seul grand réaménagement, à son extrémité la moins urbaine.</p>
+
+<div class="cols2">
+<div>
+<h3><i class="chip p"></i>Avenue du Parc&nbsp;: la dangerosité documentée, l'action tardive</h3>
+<ul class="tl">
+  <li class="hit"><b class="dt">2016</b> — Piétons Québec qualifie Parc d'«&nbsp;artère meurtrière&nbsp;» après la mort de Concepción Cortacans, 62 ans, happée près de Duluth par un conducteur qui consultait son GPS (décédée six jours plus tard). Un second piéton meurt à Parc/Bernard en août.</li>
+  <li class="hit"><b class="dt">2017–2021</b> — 4 autres décès SAAQ&nbsp;: cycliste à des Pins (2017), piéton (2019), deux piétons à Parc/Milton (2020), cycliste à Mont-Royal (2021). Le Plateau avait pourtant abaissé ses artères à 40&nbsp;km/h dès 2016–2017.</li>
+  <li class="hit"><b class="dt">2023–2024</b> — Piéton tué à Parc/Saint-Joseph (août 2023)&nbsp;; garçon de 11 ans tué par un camion tournant à droite à Parc/Bernard (nov. 2024), intersection dénoncée depuis des années.</li>
+  <li><b class="dt">Mars 2025</b> — La Ville annonce la sécurisation de Parc/Mont-Royal (220 collisions, 1 décès depuis 2015)&nbsp;: piste bidirectionnelle prolongée jusqu'à Mont-Royal, travaux 2025.</li>
+  <li class="hit"><b class="dt">Sept. 2025</b> — La cycliste Amanda Augustsson, 31 ans, meurt sur Parc au nord de Bernard&nbsp;: elle accroche le rétroviseur d'un véhicule stationné et chute, un camion lourd derrière elle. La coroner Marie-Claude Boutin conclut que «&nbsp;l'espace latéral disponible pour la circulation cycliste était insuffisant&nbsp;».</li>
+  <li><b class="dt">Mai–juin 2026</b> — Le rapport de la coroner recommande d'étudier la réallocation des voies pour un «&nbsp;lien cyclable continu et sécuritaire&nbsp;» (recommandations «&nbsp;appliquées en partie seulement&nbsp;»). Le 12 juin, la mairesse Martinez Ferrada lance un chantier de réflexion sur le réaménagement de l'avenue (Jean-Talon → des Pins d'abord)&nbsp;; Projet Montréal, qui promettait en campagne (sept. 2025) un réaménagement complet avec bus rapide, réclame depuis l'opposition un audit des artères dangereuses. Bilan cité&nbsp;: <b>13 morts en 13 ans</b>.</li>
+</ul>
+</div>
+<div>
+<h3><i class="chip c"></i>Côte-des-Neiges&nbsp;: un grand chantier, un angle mort cyclable</h3>
+<ul class="tl">
+  <li class="hit"><b class="dt">2013–2018</b> — 3 décès SAAQ sur le corridor&nbsp;: cycliste à Linton (2013), piétons en 2016 et à Belvédère (2018). Aucun décès recensé depuis 2019 (données puis veille médias).</li>
+  <li><b class="dt">2021–2024</b> — Réaménagement majeur Remembrance/Côte-des-Neiges (52,2&nbsp;M$)&nbsp;: l'échangeur des années 1960 devient une intersection au sol avec feux, traverses à décompte et 430 arbres.</li>
+  <li><b class="dt">2022</b> — Voie réservée bus sur Queen-Mary (transversale)&nbsp;: −20&nbsp;% de temps de parcours pour les lignes 51 et 166 après un an, selon la STM.</li>
+  <li><b class="dt">2023</b> — L'arrondissement protège ~9&nbsp;km d'aménagements cyclables qui se <i>raccordent</i> au chemin (Édouard-Montpetit, Plamondon, Barclay, Lacombe)&nbsp;— mais toujours <b>aucune piste ni bande sur le chemin lui-même</b> (page officielle, oct. 2025). Saillies et réfections de trottoirs entre Dupuis et Côte-Sainte-Catherine.</li>
+  <li><b class="dt">Constat</b> — CDN n'apparaît ni dans le top du palmarès municipal des 276 intersections accidentogènes (2018–2022), ni dans les annonces de sécurisation d'artères&nbsp;: sa dangerosité, réelle mais diffuse (accrochages, cœur commerçant), mobilise moins que les décès en série de Parc.</li>
+</ul>
+</div>
+</div>
+
+<blockquote>«&nbsp;L'espace latéral disponible pour la circulation cycliste était insuffisant.&nbsp;» La coroner recommande à la Ville d'étudier la réallocation des voies de l'avenue du Parc pour créer un lien cyclable continu et sécuritaire, puis de la réaménager progressivement.
+<span class="who">— Rapport de la coroner Marie-Claude Boutin sur le décès du 7 septembre 2025, publié en mai 2026&nbsp;· statut&nbsp;: «&nbsp;appliquées en partie seulement&nbsp;»</span></blockquote>
+
+<h3>Lecture d'ensemble</h3>
+<p>Les deux artères remplissent la même fonction — drainer, avec Queen-Mary, «&nbsp;les flots les plus importants de véhicules sur la montagne&nbsp;» selon la Ville — dans des milieux comparables&nbsp;: l'arrondissement CDN-NDG est le plus populeux de Montréal (170&nbsp;583 hab.), Parc-Extension parmi les quartiers les plus denses du pays. Toutes deux étaient inscrites au réseau initial de tramway du Plan de transport 2008, jamais réalisé&nbsp;; toutes deux figuraient aux études «&nbsp;Mouvement bus&nbsp;» de 2021 pour des voies réservées bonifiées, sans suite structurante à ce jour.</p>
+<p>La différence de bilan tient surtout à l'exposition des usagers vulnérables&nbsp;: à volumes motorisés équivalents, Parc concentre sept fois plus de cyclistes, des trottoirs très chargés autour du parc Jeanne-Mance et du Mile End, et une chaussée de cinq voies sans protection latérale. C'est précisément le scénario que Vision Zéro dit vouloir éliminer — et il aura fallu treize morts en treize ans, un rapport de coroner et une année électorale pour qu'un réaménagement de l'avenue du Parc soit mis à l'étude, sans échéancier. Côte-des-Neiges, elle, illustre l'angle mort inverse&nbsp;: pas de crise médiatique, donc pas de projet — alors que ses 7&nbsp;400 véhicules-heure standard, ses 336 piétons/h par intersection et l'absence totale d'aménagement cyclable sur 5,2&nbsp;km en font un corridor à risque diffus, où la 165 la plus achalandée du réseau croise 54 collisions à Linton sans qu'aucune liste officielle ne le nomme.</p>
+
+<h2>4 · Méthodologie et limites</h2>
+<ul>
+  <li><b>Collisions</b>&nbsp;: jeu SAAQ géolocalisé de la Ville (218&nbsp;272 enregistrements, 2012–2021&nbsp;— le jeu ouvert s'arrête fin 2021). Filtrage par nom de rue normalisé (89 variantes retenues pour CDN, 59 pour Parc) <i>et</i> validation spatiale contre l'axe de la géobase (≤&nbsp;100&nbsp;m&nbsp;; médiane 0,5&nbsp;m). Les homonymes (Parc-La&nbsp;Fontaine, Parc-Georges, l'«&nbsp;avenue du Parc&nbsp;» d'Ahuntsic, Côte-Sainte-Catherine) ont été exclus et l'exclusion contre-vérifiée. Les collisions codées sur la rue transversale ne sont pas comptées&nbsp;: les totaux sont des planchers, comparables entre corridors.</li>
+  <li><b>Longueurs</b>&nbsp;: plus court chemin le long de la géobase&nbsp;— CDN 5,17&nbsp;km (Sherbrooke/Guy → Décarie/Jean-Talon), Parc 4,66&nbsp;km (Sherbrooke → Jean-Talon, extrémité nord confirmée dans la géobase&nbsp;; le tronçon d'Ahuntsic homonyme n'est pas contigu).</li>
+  <li><b>Débits</b>&nbsp;: comptages ponctuels aux feux (2020–2025) ramenés à la fenêtre standard de 8&nbsp;h&nbsp;— pas des DJMA. Plusieurs comptages datent de périodes COVID et sous-estiment les volumes actuels&nbsp;; les comptages 24&nbsp;h de Parc datent de janvier/décembre (l'écart saisonnier est réel&nbsp;: ~31&nbsp;000 véh/j à Mont-Royal en été 2024 vs 22&nbsp;474 en déc. 2025). Bus&nbsp;= fréquences planifiées GTFS (mercredi type, mai 2026), pas de l'achalandage.</li>
+  <li><b>Décès 2022–2026</b>&nbsp;: recension médias + coroner, contre-vérifiée&nbsp;— non exhaustive par construction. Les blessés légers piétons/vélo sont notoirement sous-rapportés à la police sur les deux axes.</li>
+  <li>Traitements et fichiers reproductibles dans <code>data/processed/securite_routiere/comparatif_cdn_parc/</code>.</li>
+</ul>
+
+<h3>Sources principales</h3>
+<ol class="srclist">
+  <li><a href="https://donnees.montreal.ca/dataset/collisions-routieres">Collisions routières (SAAQ géolocalisées), Ville de Montréal</a></li>
+  <li><a href="https://donnees.montreal.ca/dataset/comptage-vehicules-pietons">Comptages véhicules, cyclistes, piétons aux feux, Ville de Montréal</a></li>
+  <li><a href="https://montreal.ca/articles/vision-zero-se-deplacer-en-securite-pied-en-velo-et-en-auto-14584">Vision Zéro, Ville de Montréal (plans 2019-2021, 2022-2024, 2025-2027)</a></li>
+  <li><a href="https://www.quebec.ca/nouvelles/actualites/details/bilan-routier-2024-montreal-63049">Bilan routier 2024, région de Montréal (SAAQ)</a></li>
+  <li><a href="https://journalmetro.com/actualites/montreal/3218839/bilan-routier-2025-a-montreal-moins-de-morts-mais-plus-de-blesses-graves-sur-les/">Bilan routier 2025 à Montréal, Journal Métro</a></li>
+  <li><a href="https://www.coroner.gouv.qc.ca/rapports-et-recommandations/repertoire/detail/recommandation/589">Recommandations de la coroner Boutin, avenue du Parc (2026)</a></li>
+  <li><a href="https://www.lapresse.ca/actualites/grand-montreal/2026-05-05/mort-d-une-cycliste-en-2025/montreal-devrait-creer-un-lien-cyclable-sur-l-avenue-du-parc-conclut-une-coroner.php">La Presse — «&nbsp;Montréal devrait créer un lien cyclable sur l'avenue du Parc&nbsp;», 5 mai 2026</a></li>
+  <li><a href="https://ici.radio-canada.ca/nouvelle/2261270/reamenagement-avenue-du-parc-chantier-reflexion">Radio-Canada — Chantier de réflexion, avenue du Parc (13 morts en 13 ans), 12 juin 2026</a></li>
+  <li><a href="https://www.newswire.ca/fr/news-releases/montreal-annonce-la-securisation-de-deux-arteres-dangereuses-896823299.html">Ville de Montréal — Sécurisation de Parc/Mont-Royal, 14 mars 2025</a></li>
+  <li><a href="https://www.newswire.ca/fr/news-releases/intersection-des-chemins-remembrance-et-de-la-cote-des-neiges-la-ville-de-montreal-devoile-un-projet-de-reamenagement-majeur-865605723.html">Ville de Montréal — Réaménagement Remembrance/Côte-des-Neiges, 19 mars 2021</a></li>
+  <li><a href="https://journalmetro.com/local/cote-des-neiges-notre-dame-de-grace/2987604/les-secteurs-les-plus-dangereux-de-montreal-a-pied/">Journal Métro — Les secteurs les plus dangereux à pied (collisions 2019-2021), janv. 2023</a></li>
+  <li><a href="https://www.pietons.quebec/communique-presse/2016/lavenue-parc-une-ces-arteres-meurtrieres">Piétons Québec — «&nbsp;L'avenue du Parc, une de ces artères meurtrières&nbsp;», janv. 2016</a></li>
+  <li><a href="https://www.lapresse.ca/actualites/elections-municipales/2025-09-30/avenue-du-parc/projet-montreal-propose-un-reamenagement-complet.php">La Presse — Promesse de réaménagement complet, 30 sept. 2025</a></li>
+  <li><a href="https://montreal.ca/articles/les-amenagements-cyclables-cote-des-neiges-notre-dame-de-grace-45741">Ville de Montréal — Aménagements cyclables CDN-NDG</a></li>
+  <li><a href="https://actualites.uqam.ca/2025/evaluer-la-gouvernance-de-vision-zero/">UQAM/INRS — Évaluer la gouvernance de Vision Zéro, juill. 2025</a></li>
+  <li><a href="https://www.mtlblog.com/stm-montreal-busiest-bus-metro">Achalandage 2023 des lignes STM (rapport annuel)</a></li>
+  <li><a href="https://ici.radio-canada.ca/nouvelle/1820758/mouvement-bus-stm-vision-2025">Radio-Canada — Mouvement bus, études de voies réservées CDN et Parc, août 2021</a></li>
+  <li><a href="https://www.stm.info/fr/a-propos/decouvrez-la-STM-et-son-histoire/histoire/histoire-des-bus">STM — Histoire des bus (voies réservées 1992)</a></li>
+</ol>
+
+<p class="foot">Observatoire de la mobilité durable · Dossier généré le 9 juillet 2026. Collecte et analyses réalisées par 4 volets indépendants (collisions, débits, Vision Zéro, contexte), chacun contre-vérifié par un agent adversarial&nbsp;; les corrections issues de la vérification (ratio morts+graves/km, lieu du décès de sept. 2025, historique de la ligne 435, distance du proxy vélo) sont intégrées. Données&nbsp;: donnees.montreal.ca, GTFS STM, coroner.gouv.qc.ca, presse citée.</p>
+</main>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,el)=>(el||document).querySelector(s);
+const tip=$('#tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.style.opacity=1;
+  const r=tip.getBoundingClientRect();
+  let tx=x+14, ty=y+14;
+  if(tx+r.width>innerWidth-8) tx=x-r.width-14;
+  if(ty+r.height>innerHeight-8) ty=y-r.height-14;
+  tip.style.left=tx+'px'; tip.style.top=ty+'px';}
+function hideTip(){tip.style.opacity=0;}
+const fr=n=>n.toLocaleString('fr-CA');
+
+/* ---------- data ---------- */
+const YEARS=[2012,2013,2014,2015,2016,2017,2018,2019,2020,2021];
+const COLL={CDN:[218,194,130,113,132,148,147,122,103,105],
+            PARC:[126,135,112,127,139,122,110,100,65,86]};
+const MODES=[
+ {m:'Piétons',   cdn:1.90, parc:1.89},
+ {m:'Cyclistes', cdn:0.85, parc:1.44},
+ {m:'Motos',     cdn:0.19, parc:0.49},
+ {m:'Occupants', cdn:5.21, parc:5.79}];
+const DEATHS=[
+ {c:'CDN', d:'2013-05-30', mode:'Cycliste', where:'× Linton', src:'SAAQ'},
+ {c:'CDN', d:'2016-11-24', mode:'Piéton',   where:'segment sud', src:'SAAQ'},
+ {c:'CDN', d:'2018-01-30', mode:'Piéton',   where:'× Belvédère', src:'SAAQ'},
+ {c:'PARC',d:'2013-07-18', mode:'Cycliste', where:'—', src:'SAAQ'},
+ {c:'PARC',d:'2016-01-07', mode:'Piétonne', where:'près de Duluth (C. Cortacans, 62 ans, décédée 6 jours plus tard)', src:'SAAQ'},
+ {c:'PARC',d:'2016-08-02', mode:'Piéton',   where:'× Bernard', src:'SAAQ'},
+ {c:'PARC',d:'2017-09-14', mode:'Cycliste', where:'× des Pins', src:'SAAQ'},
+ {c:'PARC',d:'2019-01-22', mode:'Piéton',   where:'—', src:'SAAQ'},
+ {c:'PARC',d:'2020-02-22', mode:'Piéton',   where:'× Milton', src:'SAAQ'},
+ {c:'PARC',d:'2020-07-27', mode:'Piétonne', where:'× Milton (48 ans)', src:'SAAQ'},
+ {c:'PARC',d:'2021-09-27', mode:'Cycliste', where:'× Mont-Royal', src:'SAAQ'},
+ {c:'PARC',d:'2023-08-13', mode:'Piéton',   where:'× Saint-Joseph (42 ans)', src:'médias'},
+ {c:'PARC',d:'2024-11-04', mode:'Piéton',   where:'× Bernard (garçon de 11 ans, camion en virage)', src:'médias'},
+ {c:'PARC',d:'2025-09-07', mode:'Cycliste', where:'au nord de Bernard (A. Augustsson, 31 ans)', src:'coroner'}];
+const DEBITS=[
+ {m:'Véhicules', u:'véh/h', cdn:1547, parc:1732},
+ {m:'Piétons',   u:'traversées/h', cdn:336, parc:305},
+ {m:'Vélos',     u:'vélos/h', cdn:7, parc:50},
+ {m:'Bus',       u:'bus/h (GTFS 2026, pointe max)', cdn:25, parc:22}];
+
+const NS='http://www.w3.org/2000/svg';
+function el(n,attrs,parent){const e=document.createElementNS(NS,n);
+  for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent)parent.appendChild(e); return e;}
+
+/* ---------- line chart : collisions/year ---------- */
+(function(){
+  const W=880,H=300,L=44,R=135,T=16,B=34;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Collisions par année, deux corridors'},null);
+  const ymax=240;
+  const x=i=>L+(W-L-R)*(i/(YEARS.length-1));
+  const y=v=>T+(H-T-B)*(1-v/ymax);
+  for(let v=0;v<=ymax;v+=60){
+    el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--baseline)','stroke-width':1},svg);
+    el('text',{x:L-8,y:y(v)+4,'text-anchor':'end',fill:'var(--muted)','font-size':11,style:'font-variant-numeric:tabular-nums'},svg).textContent=v;
+  }
+  YEARS.forEach((yr,i)=>{ if(i%1===0){
+    el('text',{x:x(i),y:H-12,'text-anchor':'middle',fill:'var(--muted)','font-size':11,style:'font-variant-numeric:tabular-nums'},svg).textContent=yr;}});
+  const mk=(key,cssVar,label)=>{
+    const pts=COLL[key].map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    el('polyline',{points:pts,fill:'none',stroke:`var(${cssVar})`,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    const li=COLL[key].length-1;
+    el('circle',{cx:x(li),cy:y(COLL[key][li]),r:3.5,fill:`var(${cssVar})`,stroke:'var(--surface)','stroke-width':2},svg);
+    el('text',{x:x(li)+9,y:y(COLL[key][li])+4,fill:`var(${cssVar})`,'font-size':12.5,'font-weight':600},svg).textContent=label;
+  };
+  mk('CDN','--cdn','Côte-des-Neiges'); mk('PARC','--parc','av. du Parc');
+  /* hover */
+  const cross=el('line',{y1:T,y2:H-B,stroke:'var(--baseline)','stroke-width':1,opacity:0},svg);
+  const h1=el('circle',{r:4,fill:'var(--cdn)',stroke:'var(--surface)','stroke-width':2,opacity:0},svg);
+  const h2=el('circle',{r:4,fill:'var(--parc)',stroke:'var(--surface)','stroke-width':2,opacity:0},svg);
+  const hot=el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'transparent'},svg);
+  hot.addEventListener('mousemove',ev=>{
+    const r=svg.getBoundingClientRect();
+    const px=(ev.clientX-r.left)*(W/r.width);
+    let i=Math.round((px-L)/((W-L-R)/(YEARS.length-1)));
+    i=Math.max(0,Math.min(YEARS.length-1,i));
+    cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',.6);
+    h1.setAttribute('cx',x(i));h1.setAttribute('cy',y(COLL.CDN[i]));h1.setAttribute('opacity',1);
+    h2.setAttribute('cx',x(i));h2.setAttribute('cy',y(COLL.PARC[i]));h2.setAttribute('opacity',1);
+    showTip(`<b>${YEARS[i]}</b><br>Côte-des-Neiges&nbsp;: <b>${COLL.CDN[i]}</b> collisions<br>av. du Parc&nbsp;: <b>${COLL.PARC[i]}</b> collisions`,ev.clientX,ev.clientY);
+  });
+  hot.addEventListener('mouseleave',()=>{[cross,h1,h2].forEach(e=>e.setAttribute('opacity',0));hideTip();});
+  $('#chLine').appendChild(svg);
+  /* table view */
+  const t=$('#tblLine');
+  t.innerHTML='<tr><th>Corridor</th>'+YEARS.map(y=>`<th class="num">${y}</th>`).join('')+'</tr>'
+   +`<tr><td>Côte-des-Neiges</td>${COLL.CDN.map(v=>`<td class="num">${v}</td>`).join('')}</tr>`
+   +`<tr><td>Avenue du Parc</td>${COLL.PARC.map(v=>`<td class="num">${v}</td>`).join('')}</tr>`;
+})();
+
+/* ---------- grouped bars : victims by mode /km/yr ---------- */
+(function(){
+  const W=880,H=270,L=44,R=12,T=18,B=30;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Victimes par mode au km par an'},null);
+  const ymax=6;
+  const y=v=>T+(H-T-B)*(1-v/ymax);
+  for(let v=0;v<=ymax;v+=2){
+    el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--baseline)','stroke-width':1},svg);
+    el('text',{x:L-8,y:y(v)+4,'text-anchor':'end',fill:'var(--muted)','font-size':11},svg).textContent=v;
+  }
+  const gw=(W-L-R)/MODES.length, bw=34, gap=2;
+  MODES.forEach((d,i)=>{
+    const cx=L+gw*i+gw/2;
+    const bars=[{v:d.cdn,c:'--cdn',n:'Côte-des-Neiges',x:cx-bw-gap/2},{v:d.parc,c:'--parc',n:'av. du Parc',x:cx+gap/2}];
+    bars.forEach(b=>{
+      const bh=Math.max(2,y(0)-y(b.v));
+      const r=el('rect',{x:b.x,y:y(b.v),width:bw,height:bh,rx:4,fill:`var(${b.c})`},svg);
+      el('text',{x:b.x+bw/2,y:y(b.v)-6,'text-anchor':'middle',fill:'var(--ink-2)','font-size':11.5,'font-weight':600,style:'font-variant-numeric:tabular-nums'},svg)
+        .textContent=b.v.toLocaleString('fr-CA',{minimumFractionDigits:2});
+      r.addEventListener('mousemove',ev=>showTip(`<b>${d.m} — ${b.n}</b><br>${b.v.toLocaleString('fr-CA')} victime(s)/km/an (2012–2021)`,ev.clientX,ev.clientY));
+      r.addEventListener('mouseleave',hideTip);
+    });
+    el('text',{x:cx,y:H-9,'text-anchor':'middle',fill:'var(--ink-2)','font-size':12.5},svg).textContent=d.m;
+  });
+  $('#chModes').appendChild(svg);
+})();
+
+/* ---------- deaths timeline ---------- */
+(function(){
+  const W=880,H=190,L=150,R=24,T=26,B=30;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Chronologie des décès 2012-2026'},null);
+  const x0=2012,x1=2026.7;
+  const x=t=>L+(W-L-R)*((t-x0)/(x1-x0));
+  const lanes={CDN:T+34,PARC:T+96};
+  for(let yr=2012;yr<=2026;yr+=2){
+    el('line',{x1:x(yr),x2:x(yr),y1:T,y2:H-B,stroke:'var(--grid)','stroke-width':1},svg);
+    el('text',{x:x(yr),y:H-10,'text-anchor':'middle',fill:'var(--muted)','font-size':11,style:'font-variant-numeric:tabular-nums'},svg).textContent=yr;
+  }
+  const cutoff=x(2022);
+  el('line',{x1:cutoff,x2:cutoff,y1:T-4,y2:H-B,stroke:'var(--baseline)','stroke-dasharray':'3 4'},svg);
+  el('text',{x:cutoff+6,y:T+4,fill:'var(--muted)','font-size':10.5},svg).textContent='fin des données ouvertes → médias/coroner';
+  [['CDN','Côte-des-Neiges','--cdn'],['PARC','Avenue du Parc','--parc']].forEach(([k,lbl,c])=>{
+    el('line',{x1:L,x2:W-R,y1:lanes[k],y2:lanes[k],stroke:'var(--grid)'},svg);
+    el('text',{x:L-10,y:lanes[k]+4,'text-anchor':'end',fill:`var(${c})`,'font-size':12.5,'font-weight':600},svg).textContent=lbl;
+  });
+  DEATHS.forEach(d=>{
+    const yr=+d.d.slice(0,4), mo=+d.d.slice(5,7);
+    const t=yr+(mo-.5)/12;
+    const cy=lanes[d.c];
+    const col=d.c==='CDN'?'--cdn':'--parc';
+    const isVelo=/Cycl/.test(d.mode);
+    let mark;
+    if(d.src==='SAAQ'){
+      mark=isVelo
+        ? el('path',{d:`M ${x(t)} ${cy-6} L ${x(t)+6} ${cy+5} L ${x(t)-6} ${cy+5} Z`,fill:`var(${col})`,stroke:'var(--surface)','stroke-width':1.5},svg)
+        : el('circle',{cx:x(t),cy:cy,r:6,fill:`var(${col})`,stroke:'var(--surface)','stroke-width':1.5},svg);
+    }else{
+      mark=isVelo
+        ? el('path',{d:`M ${x(t)} ${cy-6} L ${x(t)+6} ${cy+5} L ${x(t)-6} ${cy+5} Z`,fill:'var(--surface)',stroke:`var(${col})`,'stroke-width':2.5},svg)
+        : el('circle',{cx:x(t),cy:cy,r:5.5,fill:'var(--surface)',stroke:`var(${col})`,'stroke-width':2.5},svg);
+    }
+    const hot=el('circle',{cx:x(t),cy:cy,r:12,fill:'transparent'},svg);
+    const dt=new Date(d.d+'T12:00:00').toLocaleDateString('fr-CA',{year:'numeric',month:'long',day:'numeric'});
+    hot.addEventListener('mousemove',ev=>showTip(`<b>${d.mode}</b> — ${dt}<br>${d.c==='CDN'?'Côte-des-Neiges':'Avenue du Parc'} ${d.where}<br><i>Source&nbsp;: ${d.src}</i>`,ev.clientX,ev.clientY));
+    hot.addEventListener('mouseleave',hideTip);
+  });
+  const lg=$('#chDeaths');
+  lg.appendChild(svg);
+  const lgd=document.createElement('div');
+  lgd.className='legend';
+  lgd.innerHTML='<span>● Piéton&nbsp;· ▲ Cycliste</span><span>Plein&nbsp;= SAAQ 2012–2021</span><span>Cerclé&nbsp;= médias / coroner 2022–2026</span>';
+  lg.appendChild(lgd);
+})();
+
+/* ---------- débits duel bars ---------- */
+(function(){
+  const wrap=$('#chDebits');
+  DEBITS.forEach(d=>{
+    const max=Math.max(d.cdn,d.parc);
+    const row=document.createElement('div'); row.className='mode';
+    row.innerHTML=`<div><div class="mname">${d.m}</div><div class="munit">${d.u}</div></div>
+      <div class="bars">
+        <div class="brow"><span class="bwho">CDN</span><span class="btrack"><span class="bfill c" style="width:${(d.cdn/max*100).toFixed(1)}%"></span></span><span class="bval">${fr(d.cdn)}</span></div>
+        <div class="brow"><span class="bwho">Parc</span><span class="btrack"><span class="bfill p" style="width:${(d.parc/max*100).toFixed(1)}%"></span></span><span class="bval">${fr(d.parc)}</span></div>
+      </div>`;
+    wrap.appendChild(row);
+    row.querySelectorAll('.brow').forEach((br,i)=>{
+      const who=i===0?'Côte-des-Neiges':'avenue du Parc', v=i===0?d.cdn:d.parc;
+      br.addEventListener('mousemove',ev=>showTip(`<b>${d.m} — ${who}</b><br>${fr(v)} ${d.u}<br><i>moyenne par intersection, fenêtre standard 8 h</i>`,ev.clientX,ev.clientY));
+      br.addEventListener('mouseleave',hideTip);
+    });
+  });
+})();
+})();
+</script>
+</body>
+</html>
