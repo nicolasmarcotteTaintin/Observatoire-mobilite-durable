@@ -6,7 +6,7 @@
   <title>Piétons - L'Observatoire de la mobilité durable</title>
   <meta name="description" content="Analyse des collisions piétonnes autour des lieux pour aînés.">
   <link rel="canonical" href="https://observatoiremobilite.ca/pietons.html">
-  <meta name="theme-color" content="#abc66c">
+  <meta name="theme-color" content="#ffd166">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="L'Observatoire de la mobilité durable">
   <meta property="og:locale" content="fr_CA">
@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://observatoiremobilite.ca/assets/og/pietons.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/og/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="pietons">
@@ -63,7 +64,8 @@
     <section id="pietons" class="content-band pedestrian-band" aria-labelledby="pedestrian-title">
       <div class="section-heading">
         <p class="eyebrow">Piétons</p>
-        <h2 id="pedestrian-title">Sécurité autour des lieux pour aînés</h2>
+        <h2 id="pedestrian-title">Près d'une collision piétonne sur cinq survient à moins de 250 m d'un lieu pour aînés</h2>
+        <p class="section-sub">Sécurité autour des lieux pour aînés — Montréal</p>
       </div>
 
       <div class="pedestrian-layout">
@@ -119,7 +121,8 @@
         <section class="pedestrian-panel" aria-labelledby="ped-types-title">
           <div class="section-heading">
             <p class="eyebrow">Types de lieux</p>
-            <h3 id="ped-types-title">CHSLD/gériatrie et RPA</h3>
+            <h3 id="ped-types-title">Deux fois moins nombreux, les CHSLD cumulent plus de décès piétons que les RPA</h3>
+            <p class="section-sub">CHSLD/gériatrie et RPA privées</p>
           </div>
           <div id="pedTypeCards" class="ped-type-cards"></div>
         </section>
@@ -128,7 +131,8 @@
       <section class="pedestrian-panel pedestrian-recent" aria-labelledby="ped-recent-title">
         <div class="section-heading">
           <p class="eyebrow">Complément récent</p>
-          <h3 id="ped-recent-title">Vision Zéro, graves et décès piétons</h3>
+          <h3 id="ped-recent-title">Où les piétons sont tués ou gravement blessés depuis 2025</h3>
+          <p class="section-sub">Vision Zéro, graves et décès piétons</p>
         </div>
         <div class="ped-recent-grid">
           <div>
@@ -146,7 +150,8 @@
         <div class="coverage-top">
           <div class="section-heading">
             <p class="eyebrow">Palmarès</p>
-            <h3 id="ped-axes-title">Axes les plus exposés à 250 m</h3>
+            <h3 id="ped-axes-title">La rue Sherbrooke domine : 148 collisions et 5 décès près des lieux pour aînés</h3>
+            <p class="section-sub">Axes les plus exposés à 250 m — 2012-2021 et Vision Zéro 2022-2024</p>
           </div>
         </div>
         <div class="table-wrap pedestrian-table-wrap">
@@ -170,10 +175,11 @@
         <div class="coverage-top">
           <div class="section-heading">
             <p class="eyebrow">Lieux</p>
-            <h3 id="ped-places-title">Lieux pour aînés les plus exposés</h3>
+            <h3 id="ped-places-title">Jusqu'à 57 collisions en dix ans autour d'une seule résidence pour aînés</h3>
+            <p class="section-sub">Lieux pour aînés les plus exposés</p>
           </div>
         </div>
-        <div class="table-wrap pedestrian-table-wrap">
+        <div class="table-wrap pedestrian-table-wrap ped-places-table-wrap">
           <table>
             <thead>
               <tr>
@@ -207,8 +213,24 @@
   </main>
 
   <footer class="site-footer">
-    <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">OM</span>
+        <p>L'Observatoire de la mobilité durable — des analyses locales et vérifiables sur le vélo, la marche et l'automobile au Québec.</p>
+        <span id="generatedAt">Données préparées localement.</span>
+      </div>
+      <nav class="footer-nav" aria-label="Navigation de pied de page">
+        <a href="velo.html">Vélo en libre partage</a>
+        <a href="velo-quebec.html">Vélo à Québec</a>
+        <a href="pietons.html">Piétons</a>
+        <a href="automobile.html">Automobile</a>
+        <a href="contribuer.html">Contribuer</a>
+      </nav>
+      <details class="footer-sources">
+        <summary>Sources des données</summary>
+        <p id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</p>
+      </details>
+    </div>
   </footer>
 
   <script src="data/site-data.js"></script>

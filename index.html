@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://observatoiremobilite.ca/assets/og/index.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/og/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="accueil">
@@ -58,21 +59,29 @@
           <p class="eyebrow">Tableau de bord territorial</p>
           <h1 id="page-title">L'Observatoire de la mobilité durable</h1>
           <p class="lead">
-            Une porte d'entrée vers des analyses locales de mobilité: vélo en libre partage, sécurité piétonne et dangerosité automobile.
+            Des analyses locales et vérifiables : vélo en libre partage, sécurité piétonne et dangerosité automobile.
           </p>
 
-          <div class="home-entry-grid" aria-label="Entrées principales">
-            <a class="home-entry-card" href="#transport-index-title">
-              <span>Modes</span>
-              <strong>Choisir un moyen de transport</strong>
-              <small>Comparer les modules vélo, piétons et automobile.</small>
+          <div class="home-kpi-grid" aria-label="Chiffres-clés">
+            <a class="kpi-tile" data-mode="velo" href="velo.html">
+              <span class="kpi-mode">Vélo</span>
+              <strong class="kpi-number"><span data-count-to="14.2" data-count-decimals="1" data-count-suffix="&nbsp;M">14,2&nbsp;M</span></strong>
+              <small>trajets BIXI en 2025 — en hausse de 7,3&nbsp;% sur un an</small>
             </a>
-            <a class="home-entry-card" href="#city-choice-title">
-              <span>Villes</span>
-              <strong>Partir d'un territoire</strong>
-              <small>Montréal, Longueuil, Québec et municipalités BIXI.</small>
+            <a class="kpi-tile" data-mode="pieton" href="pietons.html">
+              <span class="kpi-mode">Piétons</span>
+              <strong class="kpi-number kpi-number-mortalite"><span data-count-to="33">33</span></strong>
+              <small>piétons tués à moins de 250&nbsp;m d'un lieu pour aînés à Montréal (2012-2021)</small>
+            </a>
+            <a class="kpi-tile" data-mode="auto" href="automobile.html">
+              <span class="kpi-mode">Automobile</span>
+              <strong class="kpi-number kpi-number-mortalite"><span data-count-to="1.52" data-count-from="1" data-count-decimals="2" data-count-suffix="x">1,52x</span></strong>
+              <small>le risque de décès plutôt que de blessure grave : capots de 100&nbsp;cm et plus vs capots sous 85&nbsp;cm</small>
             </a>
           </div>
+          <p class="home-entry-alt">
+            Ou <a href="#city-choice-title">partir d'un territoire</a> : Montréal, Longueuil, Québec et municipalités BIXI.
+          </p>
         </div>
       </div>
     </section>
@@ -191,8 +200,24 @@
   </main>
 
   <footer class="site-footer">
-    <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">OM</span>
+        <p>L'Observatoire de la mobilité durable — des analyses locales et vérifiables sur le vélo, la marche et l'automobile au Québec.</p>
+        <span id="generatedAt">Données préparées localement.</span>
+      </div>
+      <nav class="footer-nav" aria-label="Navigation de pied de page">
+        <a href="velo.html">Vélo en libre partage</a>
+        <a href="velo-quebec.html">Vélo à Québec</a>
+        <a href="pietons.html">Piétons</a>
+        <a href="automobile.html">Automobile</a>
+        <a href="contribuer.html">Contribuer</a>
+      </nav>
+      <details class="footer-sources">
+        <summary>Sources des données</summary>
+        <p id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</p>
+      </details>
+    </div>
   </footer>
 
   <script src="data/site-data.js"></script>

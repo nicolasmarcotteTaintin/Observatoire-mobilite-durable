@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://observatoiremobilite.ca/assets/og/fiches/avelo-quebec.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/og/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="velo">
@@ -54,8 +55,24 @@
   <main id="top" class="fiche-page" data-fiche-single="avelo-quebec"></main>
 
   <footer class="site-footer">
-    <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources : àVélo GBFS et RTC.</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">OM</span>
+        <p>L'Observatoire de la mobilité durable — des analyses locales et vérifiables sur le vélo, la marche et l'automobile au Québec.</p>
+        <span id="generatedAt">Données préparées localement.</span>
+      </div>
+      <nav class="footer-nav" aria-label="Navigation de pied de page">
+        <a href="velo.html">Vélo en libre partage</a>
+        <a href="velo-quebec.html">Vélo à Québec</a>
+        <a href="pietons.html">Piétons</a>
+        <a href="automobile.html">Automobile</a>
+        <a href="contribuer.html">Contribuer</a>
+      </nav>
+      <details class="footer-sources">
+        <summary>Sources des données</summary>
+        <p id="sourceReferences">Sources : àVélo GBFS et RTC.</p>
+      </details>
+    </div>
   </footer>
 
   <script src="data/site-data.js"></script>

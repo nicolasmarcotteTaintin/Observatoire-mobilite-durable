@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   /* Neutres — refroidis vers le bleu-ardoise de la palette */
@@ -10,13 +18,13 @@
 
   /* Palette mobilité par mode — IDENTITÉ (ton vif : cartes, marqueurs, graphes, images de partage) */
   --velo: #3fa37d;        /* Vert mobilité — couleur repère / marque */
-  --pieton: #abc66c;      /* humain */
+  --pieton: #ffd166;      /* humain — jaune passage-piéton (marqueurs, aplats, jamais en texte) */
   --transit: #2a6f97;     /* transport en commun (réservé) */
   --auto: #5b6670;        /* automobile — modéré */
 
   /* Variante FONCTIONNELLE (ton foncé lisible : texte, boutons à texte blanc, survols) */
-  --velo-strong: #258060;
-  --pieton-strong: #4e6b1d;
+  --velo-strong: #1f6e51;
+  --pieton-strong: #7a5a00; /* ton texte du jaune piéton (AA sur blanc et papier) */
   --transit-strong: #18465f;
   --auto-strong: #444d56;
 
@@ -26,6 +34,7 @@
 
   /* Sémantique — conservée pour le danger (décès, collisions, valeurs négatives) */
   --danger: #c8473a;
+  --mortalite: #a92c1d;   /* réservé aux décès — textes et grands chiffres (AA) */
   --warning: #d69b28;
   --orange: #df5c2f;
 
@@ -52,6 +61,7 @@
   --accent-tint: rgba(63, 163, 125, 0.12);
   --card-accent: var(--accent-bright);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-optical-sizing: auto;
 }
 
 /* Identité couleur par mode de transport (cf. palette mobilité, vélo = repère) */
@@ -63,10 +73,10 @@ body[data-page="velo"] {
 }
 
 body[data-page="pietons"] {
-  --accent: #5f7a2b;
+  --accent: var(--pieton-strong);
   --accent-strong: var(--pieton-strong);
   --accent-bright: var(--pieton);
-  --accent-tint: rgba(171, 198, 108, 0.22);
+  --accent-tint: rgba(255, 209, 102, 0.25);
 }
 
 body[data-page="automobile"] {
@@ -153,7 +163,7 @@ button {
   align-items: center;
   gap: 12px;
   min-width: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .brand span:last-child {
@@ -170,7 +180,7 @@ button {
   color: #fff;
   background: linear-gradient(145deg, var(--green-dark), var(--green));
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   box-shadow: 0 8px 18px rgba(37, 128, 96, 0.18);
 }
 
@@ -188,7 +198,7 @@ button {
   border-radius: 8px;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   transition: background 150ms ease, color 150ms ease;
 }
 
@@ -269,54 +279,84 @@ body[data-page="velo"] .nav-menu summary,
   max-width: 1120px;
 }
 
-.home-entry-grid {
+/* Hero chiffré de l'accueil : trois chiffres-clés cliquables, un par mode.
+   La couleur d'accent vient du mode ; le rouge est réservé aux chiffres de mortalité. */
+.home-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-top: 28px;
 }
 
-.home-entry-card {
+.kpi-tile {
+  --kpi-accent: var(--velo);
+  --kpi-text: var(--velo-strong);
   display: grid;
   align-content: start;
-  gap: 8px;
-  min-height: 148px;
-  padding: 18px;
+  gap: 6px;
+  padding: 20px 18px;
   border: 1px solid var(--line);
+  border-left: 4px solid var(--kpi-accent);
   border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.76)),
-    var(--surface);
+  background: var(--surface);
   box-shadow: var(--shadow-soft);
+  text-decoration: none;
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
-.home-entry-card:hover {
-  border-color: var(--accent-strong);
+.kpi-tile:hover {
+  border-color: var(--kpi-accent);
   transform: translateY(-2px);
   box-shadow: var(--shadow-hover);
 }
 
-.home-entry-card-muted {
-  border-style: dashed;
+.kpi-tile[data-mode="pieton"] {
+  --kpi-accent: var(--pieton);
+  --kpi-text: var(--pieton-strong);
 }
 
-.home-entry-card span {
-  color: var(--accent);
+.kpi-tile[data-mode="auto"] {
+  --kpi-accent: var(--auto);
+  --kpi-text: var(--auto-strong);
+}
+
+.kpi-mode {
+  color: var(--kpi-text);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.home-entry-card strong {
-  font-size: 22px;
-  line-height: 1.15;
+.kpi-number {
+  color: var(--kpi-text);
+  font-size: clamp(38px, 3.6vw, 52px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
-.home-entry-card small {
+.kpi-number-mortalite {
+  color: var(--mortalite);
+}
+
+.kpi-tile small {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.home-entry-alt {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.home-entry-alt a {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .transport-index-band {
@@ -408,7 +448,7 @@ body[data-page="pietons"] .transport-card {
   background: rgba(var(--tag-rgb), 0.07);
   color: var(--tag-strong);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
@@ -434,9 +474,9 @@ a.mode-tag:hover {
 }
 
 .mode-tag[data-mode="pieton"] {
-  --tag: var(--pieton);
+  --tag: #c17f00; /* ambre : le jaune vif ne tient pas sur fond clair pour une icône */
   --tag-strong: var(--pieton-strong);
-  --tag-rgb: 171, 198, 108;
+  --tag-rgb: 255, 209, 102;
 }
 
 .mode-tag[data-mode="auto"] {
@@ -461,7 +501,7 @@ a.mode-tag:hover {
   border-radius: var(--radius-pill);
   background: rgba(var(--tag-rgb), 0.16);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -469,7 +509,7 @@ a.mode-tag:hover {
 .transport-card span {
   color: var(--muted);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -482,7 +522,7 @@ a.mode-tag:hover {
   max-width: 60ch;
   color: var(--muted);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .city-choice-band {
@@ -504,7 +544,7 @@ a.mode-tag:hover {
   padding-left: 12px;
   border-left: 3px solid var(--accent);
   font-size: 17px;
-  font-weight: 760;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -544,7 +584,7 @@ a.mode-tag:hover {
 .city-choice-card span {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -556,7 +596,7 @@ a.mode-tag:hover {
 .city-choice-card small {
   color: var(--muted);
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 500;
   line-height: 1.35;
 }
 
@@ -598,7 +638,7 @@ a.mode-tag:hover {
 .coming-soon-grid span {
   color: var(--accent);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -610,7 +650,7 @@ a.mode-tag:hover {
 .coming-soon-grid small {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .intro-column {
@@ -625,7 +665,7 @@ a.mode-tag:hover {
   margin: 0 0 8px;
   color: var(--accent);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -653,14 +693,14 @@ h2 {
 
 h3 {
   margin: 0;
-  font-size: 19px;
+  font-size: 24px;
   line-height: 1.2;
 }
 
 h4 {
   margin: 0;
-  font-size: 23px;
-  line-height: 1.15;
+  font-size: 20px;
+  line-height: 1.25;
 }
 
 .lead {
@@ -698,7 +738,7 @@ h4 {
   display: block;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 500;
 }
 
 .metric-card strong {
@@ -727,7 +767,7 @@ h4 {
   background: rgba(255, 255, 255, 0.74);
   color: var(--muted);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 500;
 }
 
 .station-panel,
@@ -775,7 +815,7 @@ h4 {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   text-align: right;
 }
 
@@ -821,7 +861,7 @@ h4 {
   background: var(--surface-soft);
   color: var(--ink);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .state-controls button,
@@ -902,7 +942,7 @@ h4 {
   margin-top: 10px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .section-heading {
@@ -911,6 +951,14 @@ h4 {
 
 .section-heading h2 {
   max-width: 860px;
+}
+
+/* Sous-titre descriptif sous un titre-constat (l'ancien titre du graphique) */
+.section-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .shared-bike-band {
@@ -935,7 +983,7 @@ h4 {
   background: rgba(255, 255, 255, 0.78);
   color: var(--muted);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .city-index a:hover {
@@ -999,7 +1047,7 @@ h4 {
   background: var(--surface);
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 150ms ease;
 }
@@ -1023,7 +1071,7 @@ h4 {
   gap: 6px;
   margin-top: 18px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-strong);
 }
 
@@ -1074,7 +1122,7 @@ h4 {
   background: var(--surface);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
   cursor: default;
 }
 
@@ -1086,7 +1134,7 @@ h4 {
   background: var(--surface);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .chart-tabs button.is-active {
@@ -1152,8 +1200,8 @@ h4 {
 
 .annual-axis-line,
 .annual-axis-tick {
-  stroke: rgba(23, 33, 29, 0.45);
-  stroke-width: 1.5;
+  stroke: rgba(21, 38, 58, 0.5); /* 3,1:1 — seuil non-texte WCAG */
+  stroke-width: 1;
 }
 
 .annual-line {
@@ -1176,12 +1224,13 @@ h4 {
   stroke-dasharray: 3 2;
 }
 
+/* Axes de graphiques : l'annotation chuchote, la donnée parle. */
 .annual-point-label,
 .annual-axis-label,
 .annual-empty {
   fill: var(--muted);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .annual-point-label,
@@ -1206,7 +1255,7 @@ h4 {
   padding: 12px 14px 14px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .seasonal-chart-panel {
@@ -1221,7 +1270,7 @@ h4 {
   background: rgba(255, 255, 255, 0.7);
   color: var(--muted);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .method-note p {
@@ -1247,15 +1296,19 @@ h4 {
 .seasonal-line {
   fill: none;
   stroke: var(--line-color);
-  stroke-width: 2.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.seasonal-line-hero {
+  stroke-width: 3.5;
 }
 
 .seasonal-line-label {
   fill: var(--line-color);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 #seasonalChartCaption,
@@ -1263,7 +1316,7 @@ h4 {
   padding: 12px 14px 14px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .annual-panel {
@@ -1304,7 +1357,7 @@ h4 {
 .annual-year {
   min-width: 0;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .annual-track {
@@ -1324,7 +1377,7 @@ h4 {
   margin-top: 5px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -1370,7 +1423,7 @@ h4 {
   display: block;
   color: var(--accent-strong);
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -1379,7 +1432,7 @@ h4 {
   margin-top: 4px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .qcec-chart-wrap {
@@ -1422,14 +1475,14 @@ h4 {
 .qcec-col-label {
   fill: var(--muted);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   text-anchor: middle;
 }
 
 .qcec-col-year {
   fill: var(--accent-strong);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-anchor: middle;
 }
 
@@ -1445,7 +1498,7 @@ h4 {
   display: block;
   margin-bottom: 6px;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .qcec-grow-bar {
@@ -1466,7 +1519,7 @@ h4 {
   padding: 1px 7px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .qcec-delta.is-up {
@@ -1487,12 +1540,12 @@ h4 {
   margin: 22px 0 0;
   color: var(--muted);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .qcec-source a {
   color: var(--accent-strong);
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -1532,7 +1585,7 @@ h4 {
 .qcec-tip-label {
   display: block;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .qcec-tip-prev {
@@ -1540,13 +1593,13 @@ h4 {
   margin-top: 3px;
   color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .qcec-tip-delta {
   display: block;
   margin-top: 5px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .qcec-tip-delta.is-up {
@@ -1590,7 +1643,7 @@ h4 {
   display: block;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .highlight-item strong {
@@ -1605,7 +1658,7 @@ h4 {
   margin-top: 6px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .table-wrap {
@@ -1615,6 +1668,7 @@ h4 {
 table {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
 th,
@@ -1625,17 +1679,38 @@ td {
   vertical-align: top;
 }
 
+/* Colonnes numériques alignées à droite — la première colonne reste le libellé.
+   Les chiffres deviennent comparables verticalement (avec tabular-nums). */
+th:not(:first-child),
+td:not(:first-child) {
+  text-align: right;
+}
+
+/* Colonnes redevenues textuelles (« Exemples populaires », « Type », « Secteur ») */
+.exemples-table-wrap th:last-child,
+.exemples-table-wrap td:last-child,
+.ped-places-table-wrap th:nth-child(2),
+.ped-places-table-wrap td:nth-child(2),
+.ped-places-table-wrap th:nth-child(3),
+.ped-places-table-wrap td:nth-child(3) {
+  text-align: left;
+}
+
+tbody tr:hover td {
+  background: var(--surface-soft);
+}
+
 th {
   background: var(--surface-soft);
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
 td {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 tbody tr:last-child td {
@@ -1648,7 +1723,7 @@ tbody tr:last-child td {
 
 .borough-name {
   display: block;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .rank-label {
@@ -1680,7 +1755,7 @@ tbody tr:last-child td {
 
 .pedestrian-band {
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(171, 198, 108, 0.06));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 209, 102, 0.08));
 }
 
 .pedestrian-layout {
@@ -1712,7 +1787,7 @@ tbody tr:last-child td {
 }
 
 .pedestrian-metrics .metric-card strong {
-  color: var(--red);
+  color: var(--mortalite);
 }
 
 .automobile-hero {
@@ -1736,7 +1811,7 @@ body[data-page="automobile"] .site-footer {
 }
 
 .automobile-metrics .metric-card strong {
-  color: var(--red);
+  color: var(--mortalite);
 }
 
 .automobile-band,
@@ -1800,7 +1875,7 @@ body[data-page="automobile"] .site-footer {
 .automobile-file-grid span {
   color: var(--accent);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -1816,7 +1891,7 @@ body[data-page="automobile"] .site-footer {
 .automobile-figure figcaption {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -1838,16 +1913,22 @@ body[data-page="automobile"] .site-footer {
 
 .automobile-table-wrap h3 {
   margin: 0;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 16px 0;
   font-size: 16px;
+}
+
+.automobile-table-wrap .section-sub {
+  margin: 4px 0 0;
+  padding: 0 16px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
 }
 
 .automobile-example-note {
   margin: 18px 0 0;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .automobile-table-wrap td,
@@ -1907,7 +1988,7 @@ body[data-page="automobile"] .site-footer {
 .automobile-access-panel p:not(.lead) {
   max-width: 76ch;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .automobile-status-pill {
@@ -1921,7 +2002,7 @@ body[data-page="automobile"] .site-footer {
   background: rgba(223, 92, 47, 0.1);
   color: var(--red);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -1949,7 +2030,7 @@ body[data-page="automobile"] .site-footer {
 .pedestrian-method p {
   margin: 12px 0 18px;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .pedestrian-method dl,
@@ -1971,14 +2052,14 @@ body[data-page="automobile"] .site-footer {
 .ped-radius-row dt {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
 .pedestrian-method dd,
 .ped-radius-row dd {
   margin: 4px 0 0;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .pedestrian-panels {
@@ -2019,7 +2100,7 @@ body[data-page="automobile"] .site-footer {
   margin-top: 4px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 500;
 }
 
 .ped-radius-track {
@@ -2046,14 +2127,14 @@ body[data-page="automobile"] .site-footer {
 .ped-type-card span:first-child {
   color: var(--muted);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
 .ped-type-card strong {
   display: block;
   margin-top: 6px;
-  color: var(--red);
+  color: var(--mortalite);
   font-size: 28px;
   line-height: 1;
 }
@@ -2062,7 +2143,7 @@ body[data-page="automobile"] .site-footer {
   display: block;
   margin-top: 7px;
   color: var(--muted);
-  font-weight: 750;
+  font-weight: 500;
 }
 
 .ped-mini-bar {
@@ -2111,7 +2192,7 @@ body[data-page="automobile"] .site-footer {
 .ped-compact-row span {
   color: var(--muted);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 500;
 }
 
 .animation-layout {
@@ -2156,20 +2237,20 @@ body[data-page="automobile"] .site-footer {
 .animation-stats dt {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .animation-stats dd {
   margin: 5px 0 0;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   word-break: break-word;
 }
 
 .animation-description {
   margin: 0;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .open-link {
@@ -2235,22 +2316,72 @@ body[data-page="automobile"] .site-footer {
   display: none;
 }
 
+/* Footer sombre : la page se referme sur un bloc de marque au lieu de s'évaporer. */
 .site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 22px max(24px, calc((100vw - 1440px) / 2 + 24px));
-  border-top: 1px solid var(--line);
-  color: var(--muted);
+  margin-top: 56px;
+  padding: 48px max(24px, calc((100vw - 1440px) / 2 + 24px)) 56px;
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.footer-brand p {
+  max-width: 380px;
+  margin: 12px 0;
+  line-height: 1.55;
+}
+
+.footer-nav {
+  display: grid;
+  gap: 9px;
+  align-content: start;
 }
 
 .site-footer a {
+  color: rgba(255, 255, 255, 0.92);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+.site-footer a:hover {
+  color: #ffffff;
+}
+
+.footer-nav a {
+  width: fit-content;
+  text-decoration: none;
+}
+
+.footer-nav a:hover {
+  text-decoration: underline;
+}
+
+.footer-sources summary {
+  width: fit-content;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer-sources p {
+  margin: 10px 0 0;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
 }
 
 .share-btn {
@@ -2264,7 +2395,7 @@ body[data-page="automobile"] .site-footer {
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 }
 
@@ -2288,7 +2419,7 @@ body[data-page="automobile"] .site-footer {
   background: var(--ink);
   color: #fff;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: var(--shadow);
   opacity: 0;
   transform: translateX(-50%) translateY(12px);
@@ -2303,7 +2434,7 @@ body[data-page="automobile"] .site-footer {
 
 @media (max-width: 1060px) {
   .dashboard-grid,
-  .home-entry-grid,
+  .home-kpi-grid,
   .transport-grid,
   .city-choice-grid,
   .coming-soon-grid,
@@ -2592,11 +2723,18 @@ body[data-page="automobile"] .site-footer {
     padding: 8px 14px;
   }
 
+  /* En mode empilé, l'alignement droite des colonnes n'a plus de sens.
+     Même spécificité que la règle globale d'alignement droite pour la battre ici. */
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: left;
+  }
+
   td::before {
     content: attr(data-label);
     color: var(--muted);
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 600;
     text-transform: uppercase;
   }
 
@@ -2696,7 +2834,7 @@ body[data-page="automobile"] .site-footer {
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
 }
 
@@ -2745,7 +2883,7 @@ body[data-page="automobile"] .site-footer {
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: #fff;
-  font-weight: 650;
+  font-weight: 600;
   font-size: 14px;
   text-decoration: none;
 }
@@ -2781,7 +2919,7 @@ body[data-page="automobile"] .site-footer {
   left: 0;
   top: 0;
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .code-sample {
@@ -2807,7 +2945,7 @@ body[data-page="automobile"] .site-footer {
 }
 
 .contribution-band[data-contrib-page="pietons"] {
-  --accent: #5f7a2b;
+  --accent: var(--pieton-strong);
   --accent-strong: var(--pieton-strong);
 }
 
@@ -2821,6 +2959,12 @@ body[data-page="automobile"] .site-footer {
   --accent-strong: #0e2336;
 }
 
+/* Titres de tableaux des fiches contribution : alignés sur les titres de tableaux
+   du reste du site (16px), pas sur le h3 de section (24px). */
+.contribution-band .table-wrap h3 {
+  font-size: 16px;
+}
+
 .contribution-badge {
   display: inline-block;
   padding: 2px 8px;
@@ -2829,7 +2973,7 @@ body[data-page="automobile"] .site-footer {
   background: var(--accent);
   color: #fff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   vertical-align: middle;

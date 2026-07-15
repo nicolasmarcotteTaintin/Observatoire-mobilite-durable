@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://observatoiremobilite.ca/assets/og/automobile.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/og/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="automobile">
@@ -109,8 +110,9 @@
           </p>
 
           <div class="automobile-category-tables" aria-label="Effectifs par catégorie de hauteur">
-            <div class="table-wrap automobile-table-wrap">
-              <h3>Hauteur de capot estimée</h3>
+            <div class="table-wrap automobile-table-wrap exemples-table-wrap">
+              <h3>Capot de 105 cm et plus : 31 morts pour 100 blessés graves, contre 17 pour les capots bas</h3>
+              <p class="section-sub">Hauteur de capot estimée</p>
               <table>
                 <thead>
                   <tr>
@@ -155,8 +157,9 @@
               </table>
             </div>
 
-            <div class="table-wrap automobile-table-wrap">
-              <h3>Hauteur totale du véhicule</h3>
+            <div class="table-wrap automobile-table-wrap exemples-table-wrap">
+              <h3>Véhicule de 180 cm et plus : 31 morts pour 100 blessés graves, contre 19 sous 160 cm</h3>
+              <p class="section-sub">Hauteur totale du véhicule</p>
               <table>
                 <thead>
                   <tr>
@@ -196,7 +199,8 @@
     <section class="content-band automobile-figures-band" aria-labelledby="automobile-figures-title">
       <div class="section-heading">
         <p class="eyebrow">Figures</p>
-        <h2 id="automobile-figures-title">Lecture visuelle des écarts</h2>
+        <h2 id="automobile-figures-title">De 17 à 31 morts pour 100 blessés graves : l'écart se voit d'un graphique à l'autre</h2>
+        <p class="section-sub">Lecture visuelle des écarts</p>
       </div>
 
       <div class="automobile-figure-grid">
@@ -214,7 +218,8 @@
     <section id="gabarit-usagers" class="content-band automobile-band" aria-labelledby="gabarit-usagers-title">
       <div class="section-heading">
         <p class="eyebrow">Piétons et cyclistes</p>
-        <h2 id="gabarit-usagers-title">Un même chiffre, deux dynamiques</h2>
+        <h2 id="gabarit-usagers-title">Face aux véhicules les plus hauts, le risque de mourir grimpe de 1,6x pour un piéton et de 2,5x pour un cycliste</h2>
+        <p class="section-sub">Un même chiffre, deux dynamiques</p>
       </div>
 
       <div class="automobile-layout">
@@ -237,7 +242,8 @@
 
           <div class="automobile-category-tables" aria-label="Létalité par hauteur de véhicule et type d'usager">
             <div class="table-wrap automobile-table-wrap gabarit-table-wrap">
-              <h3>Morts pour 100 blessés graves, par hauteur du véhicule</h3>
+              <h3>Piétons : la létalité monte à chaque palier ; cyclistes : elle bondit au-delà de 180 cm</h3>
+              <p class="section-sub">Morts pour 100 blessés graves, par hauteur du véhicule</p>
               <table>
                 <thead>
                   <tr>
@@ -323,7 +329,8 @@
           </p>
 
           <div class="table-wrap automobile-table-wrap air-priority-wrap">
-            <h3>Top 5 — PM2.5 + trafic + vulnérabilité</h3>
+            <h3>Montréal-Nord et Décarie en tête des secteurs où pollution, trafic et vulnérabilité se cumulent</h3>
+            <p class="section-sub">Top 5 — PM2.5 + trafic + vulnérabilité</p>
             <table>
               <thead>
                 <tr>
@@ -407,7 +414,8 @@
     <section class="content-band automobile-files-band" aria-labelledby="automobile-files-title">
       <div class="section-heading">
         <p class="eyebrow">Reproductibilité</p>
-        <h2 id="automobile-files-title">Analyse copiée et structurée</h2>
+        <h2 id="automobile-files-title">Tout se vérifie : scripts, données et figures publiés dans le dépôt</h2>
+        <p class="section-sub">Analyse copiée et structurée</p>
       </div>
 
       <div class="automobile-file-grid">
@@ -446,8 +454,24 @@
   </main>
 
   <footer class="site-footer">
-    <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources: SAAQ accidents 2012-2022; SAAQ véhicules en circulation; cardata.wiki; Ville de Montréal RSQA multi-polluants et comptages routiers 2023-2025; OMS lignes directrices qualité de l'air 2021.</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">OM</span>
+        <p>L'Observatoire de la mobilité durable — des analyses locales et vérifiables sur le vélo, la marche et l'automobile au Québec.</p>
+        <span id="generatedAt">Données préparées localement.</span>
+      </div>
+      <nav class="footer-nav" aria-label="Navigation de pied de page">
+        <a href="velo.html">Vélo en libre partage</a>
+        <a href="velo-quebec.html">Vélo à Québec</a>
+        <a href="pietons.html">Piétons</a>
+        <a href="automobile.html">Automobile</a>
+        <a href="contribuer.html">Contribuer</a>
+      </nav>
+      <details class="footer-sources">
+        <summary>Sources des données</summary>
+        <p id="sourceReferences">Sources: SAAQ accidents 2012-2022; SAAQ véhicules en circulation; cardata.wiki; Ville de Montréal RSQA multi-polluants et comptages routiers 2023-2025; OMS lignes directrices qualité de l'air 2021.</p>
+      </details>
+    </div>
   </footer>
 
   <script src="data/site-data.js"></script>
