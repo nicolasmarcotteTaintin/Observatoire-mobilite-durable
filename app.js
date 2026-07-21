@@ -1467,11 +1467,12 @@
     const ns = "http://www.w3.org/2000/svg";
     const rows = source.arrondissements;
 
-    // Desserte : arrêts pondérés (métro et gares comptent plus qu'un arrêt de bus),
-    // combinés en moyenne géométrique densité/km² × arrêts/habitant — le volet par
-    // habitant amortit le biais des limites OSM qui incluent des plans d'eau.
+    // Desserte : arrêts pondérés (métro, REM et gares comptent plus qu'un arrêt de
+    // bus), combinés en moyenne géométrique densité/km² × arrêts/habitant — le volet
+    // par habitant amortit le biais des limites OSM qui incluent des plans d'eau.
     const desserte = (row) => {
-      const weighted = row.arretsBus + 10 * row.stationsMetro + 6 * row.garesTrain;
+      const weighted =
+        row.arretsBus + 10 * row.stationsMetro + 10 * (row.stationsRem || 0) + 6 * row.garesTrain;
       const perKm2 = weighted / Math.max(0.1, row.areaKm2);
       const perCapita = (weighted / Math.max(1, row.population)) * 1000;
       return Math.sqrt(perKm2 * perCapita);
@@ -1482,46 +1483,60 @@
         key: "autos",
         label: "Autos par habitant",
         raw: (row) => row.vehiculesPer1000,
-        display: (row) => `${row.vehiculesPer1000} véh./1 000 hab.`,
+        display: (row) =>
+          row.vehiculesPer1000 === null
+            ? "véhicules : donnée indisponible"
+            : `${row.vehiculesPer1000} véh./1 000 hab.${row.approx ? " (approx.)" : ""}`,
         invert: false, // plus d'autos = plus chaud
       },
       {
         key: "desserte",
         label: "Faible desserte",
         raw: desserte,
-        display: (row) =>
-          `${row.arretsBus} arrêts bus, ${row.stationsMetro} métro, ${row.garesTrain} gare${row.garesTrain > 1 ? "s" : ""}`,
+        display: (row) => {
+          const parts = [`${row.arretsBus} arrêts bus`];
+          if (row.stationsMetro) parts.push(`${row.stationsMetro} métro`);
+          if (row.stationsRem) parts.push(`${row.stationsRem} REM`);
+          if (row.garesTrain) parts.push(`${row.garesTrain} gare${row.garesTrain > 1 ? "s" : ""}`);
+          return parts.join(", ");
+        },
         invert: true, // desserte faible = plus chaud
       },
       {
         key: "revenu",
         label: "Revenu médian (bas = chaud)",
         raw: (row) => row.revenuMedian,
-        display: (row) => `${number.format(row.revenuMedian)} $ (ménages, 2020)`,
+        display: (row) =>
+          row.revenuMedian === null
+            ? "revenu : donnée indisponible"
+            : `${number.format(row.revenuMedian)} $ (ménages, 2020)`,
         invert: true, // revenu bas = plus chaud
       },
     ];
     const active = new Set(PARAMS.map((p) => p.key));
 
-    // Rang percentile 0..1 par paramètre (0 = froid, 1 = chaud).
+    // Rang percentile 0..1 par paramètre (0 = froid, 1 = chaud);
+    // null quand la donnée manque (l'unité est alors notée sur les autres paramètres).
     const percentiles = {};
     PARAMS.forEach((param) => {
-      const sorted = rows
+      const entries = rows
         .map((row, index) => ({ index, value: param.raw(row) }))
+        .filter((entry) => entry.value !== null && Number.isFinite(entry.value))
         .sort((a, b) => a.value - b.value);
-      const pct = new Array(rows.length).fill(0);
-      sorted.forEach((entry, rank) => {
-        pct[entry.index] = sorted.length > 1 ? rank / (sorted.length - 1) : 0.5;
+      const pct = new Array(rows.length).fill(null);
+      entries.forEach((entry, rank) => {
+        pct[entry.index] = entries.length > 1 ? rank / (entries.length - 1) : 0.5;
       });
-      percentiles[param.key] = param.invert ? pct.map((v) => 1 - v) : pct;
+      percentiles[param.key] = param.invert ? pct.map((v) => (v === null ? null : 1 - v)) : pct;
     });
 
     const scoreOf = (index) => {
       const keys = PARAMS.filter((p) => active.has(p.key)).map((p) => p.key);
-      if (!keys.length) {
+      const values = keys.map((k) => percentiles[k][index]).filter((v) => v !== null);
+      if (!values.length) {
         return null;
       }
-      return keys.reduce((sum, k) => sum + percentiles[k][index], 0) / keys.length;
+      return values.reduce((sum, v) => sum + v, 0) / values.length;
     };
 
     // Échelle froid -> chaud : bleu transit -> sable -> rouge danger.
