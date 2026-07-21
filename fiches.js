@@ -134,9 +134,61 @@ window.OBS_FICHES = {
           </div>
         </section>`,
     },
+    // --- Montréal : potentiel non réalisé de transport en commun (carte de chaleur) ---
+    "potentiel-tc-montreal": {
+      share: {
+        slug: "potentiel-tc-montreal",
+        page: "transit",
+        eyebrow: "Transport en commun · Montréal",
+        title: "Potentiel non réalisé de transport en commun",
+        description:
+          "Carte de chaleur par arrondissement combinant motorisation, faible desserte et revenu médian — chaque paramètre peut être retiré de l'indice.",
+        parent: "transport-commun.html#potentiel-tc",
+      },
+      markup: `
+        <section id="potentiel-tc" class="city-module" aria-labelledby="tcpot-title">
+          <div class="section-heading">
+            <p class="eyebrow">Carte de chaleur · Par arrondissement</p>
+            <h4 id="tcpot-title">Où le transport en commun a-t-il le plus de potentiel non réalisé?</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              L'indice combine trois paramètres par arrondissement — <strong>autos par habitant</strong> (SAAQ, ordres de grandeur publiés), <strong>faible desserte</strong> (arrêts de bus, stations de métro et gares recensés dans OpenStreetMap, rapportés à la superficie) et <strong>revenu médian des ménages</strong> (Recensement 2021; plus le revenu est bas, plus la carte est chaude). Chaque paramètre peut être retiré de l'indice ci-dessous. Plus une zone est <strong>chaude</strong>, plus le potentiel d'amélioration du transport en commun y est grand.
+            </p>
+          </div>
+
+          <div id="tcPotentialParams" class="chart-tabs tcpot-params" role="group" aria-label="Paramètres de l'indice"></div>
+
+          <div class="tcpot-layout">
+            <figure class="chart-panel tcpot-map-panel">
+              <div class="tcpot-map-wrap">
+                <svg id="tcPotentialMap" viewBox="0 0 940 620" role="img" aria-labelledby="tcpotMapTitle tcpotMapDesc"></svg>
+              </div>
+              <div id="tcPotentialLegend" class="tcpot-legend" aria-hidden="true"></div>
+              <figcaption id="tcPotentialCaption">Indice de potentiel non réalisé de transport en commun, par arrondissement de Montréal.</figcaption>
+            </figure>
+
+            <aside class="annual-panel tcpot-ranking-panel" aria-labelledby="tcpot-ranking-title">
+              <h4 id="tcpot-ranking-title">Arrondissements les plus chauds</h4>
+              <div id="tcPotentialRanking" class="annual-bars"></div>
+            </aside>
+          </div>
+
+          <p class="qcec-source">
+            Sources : géométrie et desserte <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL, juillet 2026); population et revenu médian des ménages, Recensement 2021; véhicules de promenade par habitant, SAAQ (ordres de grandeur publiés, à valider).
+          </p>
+        </section>`,
+    },
   },
 
   pages: {
+    "transport-commun": {
+      eyebrow: "Montréal",
+      title: "Transport en commun",
+      intro:
+        "Premier volet transport en commun de l'Observatoire : une carte de chaleur du potentiel non réalisé par arrondissement, construite à partir de la motorisation, de la desserte actuelle et du revenu médian.",
+      fiches: ["potentiel-tc-montreal"],
+    },
     "velo-quebec": {
       eyebrow: "Québec",
       title: "Vélo à Québec",

@@ -83,6 +83,13 @@ body[data-page="contribuer"] {
   --accent-tint: rgba(22, 50, 79, 0.10);
 }
 
+body[data-page="transit"] {
+  --accent: var(--transit-strong);
+  --accent-strong: #123954;
+  --accent-bright: var(--transit);
+  --accent-tint: rgba(42, 111, 151, 0.12);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -1382,6 +1389,78 @@ h4 {
   font-weight: 700;
 }
 
+/* --- Transport en commun : carte de chaleur du potentiel non réalisé --- */
+.tcpot-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.tcpot-map-panel {
+  position: relative;
+}
+
+.tcpot-map-wrap {
+  padding: 10px 12px 0;
+  background: #fff;
+}
+
+#tcPotentialMap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tcpot-shape {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  transition: opacity 120ms ease;
+  cursor: pointer;
+}
+
+.tcpot-shape:hover,
+.tcpot-shape:focus {
+  opacity: 0.82;
+  outline: none;
+}
+
+.tcpot-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tcpot-legend-bar {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.tcpot-tip {
+  max-width: 300px;
+}
+
+.tcpot-tip-line {
+  display: block;
+}
+
+.tcpot-tip-name {
+  margin-bottom: 3px;
+}
+
+.tcpot-rank-name {
+  font-size: 12px;
+}
+
+.tcpot-ranking-panel .annual-row {
+  grid-template-columns: minmax(0, 118px) 1fr;
+}
+
 .qcec-chart-wrap {
   max-width: 100%;
   padding: 12px 12px 0;
@@ -2307,6 +2386,7 @@ body[data-page="automobile"] .site-footer {
   .transport-grid,
   .city-choice-grid,
   .coming-soon-grid,
+  .tcpot-layout,
   .trend-layout,
   .coverage-layout,
   .animation-layout,

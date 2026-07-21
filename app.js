@@ -1454,6 +1454,219 @@
     }
   }
 
+  // Carte de chaleur du potentiel non réalisé de transport en commun (Montréal).
+  // Trois paramètres dé-sélectionnables; normalisation par rang (percentile) pour
+  // rester robuste aux valeurs extrêmes (ex. densité d'arrêts de Ville-Marie).
+  function initTransitPotential() {
+    const source = window.OBS_TRANSIT_POTENTIEL;
+    const svg = $("#tcPotentialMap");
+    const paramsHost = $("#tcPotentialParams");
+    if (!source || !svg || !paramsHost) {
+      return;
+    }
+    const ns = "http://www.w3.org/2000/svg";
+    const rows = source.arrondissements;
+
+    // Desserte : arrêts pondérés (métro et gares comptent plus qu'un arrêt de bus),
+    // combinés en moyenne géométrique densité/km² × arrêts/habitant — le volet par
+    // habitant amortit le biais des limites OSM qui incluent des plans d'eau.
+    const desserte = (row) => {
+      const weighted = row.arretsBus + 10 * row.stationsMetro + 6 * row.garesTrain;
+      const perKm2 = weighted / Math.max(0.1, row.areaKm2);
+      const perCapita = (weighted / Math.max(1, row.population)) * 1000;
+      return Math.sqrt(perKm2 * perCapita);
+    };
+
+    const PARAMS = [
+      {
+        key: "autos",
+        label: "Autos par habitant",
+        raw: (row) => row.vehiculesPer1000,
+        display: (row) => `${row.vehiculesPer1000} véh./1 000 hab.`,
+        invert: false, // plus d'autos = plus chaud
+      },
+      {
+        key: "desserte",
+        label: "Faible desserte",
+        raw: desserte,
+        display: (row) =>
+          `${row.arretsBus} arrêts bus, ${row.stationsMetro} métro, ${row.garesTrain} gare${row.garesTrain > 1 ? "s" : ""}`,
+        invert: true, // desserte faible = plus chaud
+      },
+      {
+        key: "revenu",
+        label: "Revenu médian (bas = chaud)",
+        raw: (row) => row.revenuMedian,
+        display: (row) => `${number.format(row.revenuMedian)} $ (ménages, 2020)`,
+        invert: true, // revenu bas = plus chaud
+      },
+    ];
+    const active = new Set(PARAMS.map((p) => p.key));
+
+    // Rang percentile 0..1 par paramètre (0 = froid, 1 = chaud).
+    const percentiles = {};
+    PARAMS.forEach((param) => {
+      const sorted = rows
+        .map((row, index) => ({ index, value: param.raw(row) }))
+        .sort((a, b) => a.value - b.value);
+      const pct = new Array(rows.length).fill(0);
+      sorted.forEach((entry, rank) => {
+        pct[entry.index] = sorted.length > 1 ? rank / (sorted.length - 1) : 0.5;
+      });
+      percentiles[param.key] = param.invert ? pct.map((v) => 1 - v) : pct;
+    });
+
+    const scoreOf = (index) => {
+      const keys = PARAMS.filter((p) => active.has(p.key)).map((p) => p.key);
+      if (!keys.length) {
+        return null;
+      }
+      return keys.reduce((sum, k) => sum + percentiles[k][index], 0) / keys.length;
+    };
+
+    // Échelle froid -> chaud : bleu transit -> sable -> rouge danger.
+    const COLD = [42, 111, 151];
+    const MID = [232, 205, 122];
+    const HOT = [200, 71, 58];
+    const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+    const heatColor = (t) => {
+      const [from, to, u] = t < 0.5 ? [COLD, MID, t * 2] : [MID, HOT, (t - 0.5) * 2];
+      return `rgb(${lerp(from[0], to[0], u)}, ${lerp(from[1], to[1], u)}, ${lerp(from[2], to[2], u)})`;
+    };
+
+    // Construction unique des polygones.
+    svg.replaceChildren();
+    const title = document.createElementNS(ns, "title");
+    title.id = "tcpotMapTitle";
+    title.textContent = "Potentiel non réalisé de transport en commun par arrondissement";
+    const desc = document.createElementNS(ns, "desc");
+    desc.id = "tcpotMapDesc";
+    desc.textContent = "Carte choroplèthe des arrondissements de Montréal; plus la teinte est chaude, plus le potentiel est grand.";
+    svg.append(title, desc);
+
+    const tipHost = svg.closest(".tcpot-map-panel");
+    let tip = null;
+    if (tipHost) {
+      tip = document.createElement("div");
+      tip.className = "qcec-tip tcpot-tip";
+      tip.setAttribute("hidden", "");
+      tipHost.append(tip);
+    }
+
+    const shapes = rows.map((row, index) => {
+      const d = row.rings
+        .map((ring) => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z")
+        .join(" ");
+      const pathEl = document.createElementNS(ns, "path");
+      pathEl.setAttribute("d", d);
+      pathEl.setAttribute("class", "tcpot-shape");
+      pathEl.setAttribute("tabindex", "0");
+      const showTip = () => {
+        if (!tip) return;
+        const score = scoreOf(index);
+        const lines = [
+          `<strong>${row.name}</strong>`,
+          score === null
+            ? "Aucun paramètre sélectionné"
+            : `Indice de potentiel : ${Math.round(score * 100)} / 100`,
+        ];
+        PARAMS.forEach((param) => {
+          if (active.has(param.key)) {
+            lines.push(`${param.label} — ${param.display(row)}`);
+          }
+        });
+        tip.innerHTML = lines
+          .map((l, i) => `<span class="tcpot-tip-line${i === 0 ? " tcpot-tip-name" : ""}">${l}</span>`)
+          .join("");
+        tip.removeAttribute("hidden");
+      };
+      pathEl.addEventListener("mouseenter", showTip);
+      pathEl.addEventListener("focus", showTip);
+      pathEl.addEventListener("mousemove", (event) => {
+        if (!tip || !tipHost) return;
+        const rect = tipHost.getBoundingClientRect();
+        tip.style.left = `${Math.min(rect.width - 20, event.clientX - rect.left + 14)}px`;
+        tip.style.top = `${event.clientY - rect.top + 14}px`;
+      });
+      pathEl.addEventListener("mouseleave", () => tip && tip.setAttribute("hidden", ""));
+      pathEl.addEventListener("blur", () => tip && tip.setAttribute("hidden", ""));
+      svg.append(pathEl);
+      return pathEl;
+    });
+
+    const legend = $("#tcPotentialLegend");
+    if (legend) {
+      const stops = Array.from({ length: 11 }, (_, i) => heatColor(i / 10)).join(", ");
+      legend.innerHTML = `
+        <span>Froid — peu de potentiel</span>
+        <span class="tcpot-legend-bar" style="background: linear-gradient(90deg, ${stops})"></span>
+        <span>Chaud — fort potentiel</span>`;
+    }
+
+    const ranking = $("#tcPotentialRanking");
+    const caption = $("#tcPotentialCaption");
+
+    function render() {
+      const scores = rows.map((_, index) => scoreOf(index));
+      shapes.forEach((shape, index) => {
+        const score = scores[index];
+        shape.style.fill = score === null ? "var(--surface-soft)" : heatColor(score);
+      });
+      if (ranking) {
+        ranking.replaceChildren();
+        rows
+          .map((row, index) => ({ row, score: scores[index] }))
+          .filter((entry) => entry.score !== null)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 6)
+          .forEach(({ row, score }) => {
+            const item = document.createElement("div");
+            item.className = "annual-row";
+            item.innerHTML = `
+              <span class="annual-year tcpot-rank-name">${row.name}</span>
+              <span class="annual-track">
+                <span class="annual-bar" style="width: ${Math.max(6, score * 100).toFixed(1)}%; background: ${heatColor(score)}"></span>
+                <span class="annual-value">${Math.round(score * 100)} / 100</span>
+              </span>`;
+            ranking.append(item);
+          });
+      }
+      if (caption) {
+        const labels = PARAMS.filter((p) => active.has(p.key)).map((p) => p.label.toLowerCase());
+        caption.textContent = labels.length
+          ? `Indice combinant : ${labels.join(", ")}. Normalisation par rang entre arrondissements.`
+          : "Sélectionnez au moins un paramètre pour colorer la carte.";
+      }
+    }
+
+    PARAMS.forEach((param) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "year-toggle";
+      button.setAttribute("aria-pressed", "true");
+      const swatch = document.createElement("span");
+      swatch.className = "year-filter-swatch";
+      swatch.style.background = "var(--accent)";
+      const text = document.createElement("span");
+      text.textContent = param.label;
+      button.append(swatch, text);
+      button.addEventListener("click", () => {
+        const nowOn = !active.has(param.key);
+        if (nowOn) {
+          active.add(param.key);
+        } else {
+          active.delete(param.key);
+        }
+        button.classList.toggle("is-off", !nowOn);
+        button.setAttribute("aria-pressed", String(nowOn));
+        render();
+      });
+      paramsHost.append(button);
+    });
+
+    render();
+  }
+
   // URL de la page isolée d'une fiche (partageable sur les réseaux sociaux).
   function ficheStandaloneUrl(slug) {
     return `fiche-${slug}.html`;
@@ -1582,6 +1795,7 @@
   initAnimations();
   initPedestrians();
   initQuebecEcoCompteur();
+  initTransitPotential();
   applyUiPresentationOverrides();
 })();
 
