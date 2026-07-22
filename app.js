@@ -1769,7 +1769,7 @@
     const caption = $(captionSel);
     if (caption) {
       caption.textContent =
-        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro superposé.";
+        "Part des travailleurs utilisant l'automobile (Recensement 2021)";
     }
   }
 
