@@ -196,7 +196,7 @@ window.OBS_FICHES = {
           </div>
           <div class="method-note">
             <p>
-              Même méthode que la carte du Grand Montréal : la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) par <strong>secteur de recensement</strong> (176 secteurs). L'emprise couvre la ville de Québec (6 arrondissements), Lévis (3 arrondissements), L'Ancienne-Lorette, Saint-Augustin-de-Desmaures et Wendake; les limites des arrondissements sont tracées en repérage. Molette, pincement ou boutons pour zoomer; cliquez un secteur pour son pourcentage.
+              Même méthode que la carte du Grand Montréal : la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) par <strong>secteur de recensement</strong> (176 secteurs). L'emprise couvre la ville de Québec (6 arrondissements), Lévis (3 arrondissements), L'Ancienne-Lorette, Saint-Augustin-de-Desmaures et Wendake; les limites des arrondissements sont tracées en repérage et les lignes <strong>Métrobus</strong> du RTC sont superposées. Molette, pincement ou boutons pour zoomer; cliquez un secteur pour son pourcentage.
             </p>
           </div>
 

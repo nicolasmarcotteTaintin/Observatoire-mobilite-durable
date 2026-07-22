@@ -135,7 +135,18 @@ const project = (rings) =>
 tractRows.forEach((r) => (r.rings = project(r.rings)));
 const unitRows = units.map((u) => ({ name: u.name, hasTracts: true, autoPct: null, rings: project(u.rings) }));
 
-const payload = { updated: "2026-07", view: { width: W, height: H }, unites: unitRows, secteurs: tractRows };
+// Métrobus (RTC) : lignes superposées, sans stations
+const metrobus = JSON.parse(fs.readFileSync(path.join(__dirname, "metrobus.json"), "utf8"));
+const metroLines = metrobus.lines.map((l) => ({
+  ref: l.ref,
+  name: l.name,
+  colour: l.colour,
+  dashed: false,
+  segs: l.segs.map((seg) => seg.map(([lon, lat]) => project([[[lon, lat]]])[0][0])),
+}));
+console.log("métrobus:", metroLines.length, "lignes");
+
+const payload = { updated: "2026-07", view: { width: W, height: H }, unites: unitRows, secteurs: tractRows, metro: { lines: metroLines, stations: [] } };
 const js = `// Navette en auto — ville de Québec et Lévis, par secteur de recensement
 // (Recensement 2021, caractéristique 2604; limites StatCan simplifiées ~35 m).
 // Repérage : arrondissements de Québec et de Lévis, municipalités enclavées (OSM).

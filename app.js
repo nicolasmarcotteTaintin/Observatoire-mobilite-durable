@@ -1545,7 +1545,36 @@
       tip.style.left = `${Math.min(rect.width - 20, event.clientX - rect.left + 14)}px`;
       tip.style.top = `${event.clientY - rect.top + 14}px`;
     };
-    const attachTip = (el, lines) => {
+    // centroïde de l'anneau principal (unités SVG) — point d'ancrage de l'infobulle
+    const ringCentroid = (rings) => {
+      let best = null;
+      for (const ring of rings) {
+        let a = 0, cx = 0, cy = 0;
+        for (let i = 0; i < ring.length - 1; i++) {
+          const cross = ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+          a += cross;
+          cx += (ring[i][0] + ring[i + 1][0]) * cross;
+          cy += (ring[i][1] + ring[i + 1][1]) * cross;
+        }
+        if (!a) continue;
+        const area = Math.abs(a / 2);
+        if (!best || area > best.area) best = { area, x: cx / (3 * a), y: cy / (3 * a) };
+      }
+      return best ? [best.x, best.y] : null;
+    };
+    // place l'infobulle centrée au-dessus d'un point exprimé en unités SVG
+    const placeTipAtAnchor = (anchor) => {
+      if (!tip || !tipHost) return;
+      const svgRect = svg.getBoundingClientRect();
+      const panelRect = tipHost.getBoundingClientRect();
+      const px = svgRect.left - panelRect.left + ((anchor[0] - vb.x) / vb.w) * svgRect.width;
+      const py = svgRect.top - panelRect.top + ((anchor[1] - vb.y) / vb.h) * svgRect.height;
+      const w = tip.offsetWidth || 130;
+      const h = tip.offsetHeight || 46;
+      tip.style.left = `${Math.min(Math.max(px - w / 2, 6), Math.max(6, panelRect.width - w - 6))}px`;
+      tip.style.top = `${Math.max(6, py - h - 12)}px`;
+    };
+    const attachTip = (el, lines, anchor) => {
       const show = () => {
         if (!tip) return;
         tip.innerHTML = lines
@@ -1555,7 +1584,9 @@
       };
       el.addEventListener("click", (event) => {
         show();
-        placeTip(event);
+        // magnétique : l'infobulle s'ancre au centre du secteur choisi
+        if (anchor) placeTipAtAnchor(anchor);
+        else placeTip(event);
         clearTimeout(tipTimer);
         tipTimer = setTimeout(hideTip, 3500);
       });
@@ -1576,7 +1607,7 @@
         el.setAttribute("d", pathOf(row.rings));
         el.setAttribute("class", "tcpot-shape");
         el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
-        attachTip(el, [`<strong>${row.name}</strong>`, pctLabel(row.autoPct)]);
+        attachTip(el, [`<strong>${row.name}</strong>`, pctLabel(row.autoPct)], ringCentroid(row.rings));
         svg.append(el);
       });
 
@@ -1586,7 +1617,7 @@
       el.setAttribute("d", pathOf(row.rings));
       el.setAttribute("class", "tcpot-shape tcpot-tract");
       el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
-      attachTip(el, [`<strong>${row.label || "Secteur"}</strong>`, pctLabel(row.autoPct)]);
+      attachTip(el, [`<strong>${row.label || "Secteur"}</strong>`, pctLabel(row.autoPct)], ringCentroid(row.rings));
       svg.append(el);
     });
 
