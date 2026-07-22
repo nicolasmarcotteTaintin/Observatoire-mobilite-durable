@@ -1524,13 +1524,25 @@ h4 {
   vector-effect: non-scaling-stroke;
 }
 
-#tcPotentialMap {
+#tcPotentialMap,
+#tcPotentialMapQc {
   cursor: grab;
   touch-action: pan-y;
+  /* iOS : pas d'éclair de surlignage (rectangle sombre) au tap */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-#tcPotentialMap.is-zoomed {
+#tcPotentialMap.is-zoomed,
+#tcPotentialMapQc.is-zoomed {
   cursor: grabbing;
+}
+
+.tcpot-shape {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
 }
 
 .tcpot-zoom {
