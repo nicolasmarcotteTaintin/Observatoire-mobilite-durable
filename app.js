@@ -1575,10 +1575,13 @@
       const panelRect = tipHost.getBoundingClientRect();
       const px = svgRect.left - panelRect.left + ((anchor[0] - vb.x) / vb.w) * svgRect.width;
       const py = svgRect.top - panelRect.top + ((anchor[1] - vb.y) / vb.h) * svgRect.height;
+      // le CSS de .qcec-tip centre déjà la fenêtre au-dessus du point
+      // (translate(-50%, -100% - 9px)) : on pose l'ancre telle quelle, bornée
+      // pour que la fenêtre reste dans le panneau.
       const w = tip.offsetWidth || 130;
       const h = tip.offsetHeight || 46;
-      tip.style.left = `${Math.min(Math.max(px - w / 2, 6), Math.max(6, panelRect.width - w - 6))}px`;
-      tip.style.top = `${Math.max(6, py - h - 12)}px`;
+      tip.style.left = `${Math.min(Math.max(px, w / 2 + 6), Math.max(w / 2 + 6, panelRect.width - w / 2 - 6))}px`;
+      tip.style.top = `${Math.max(h + 15, py)}px`;
     };
     const renderTip = (lines) => {
       if (!tip) return;
