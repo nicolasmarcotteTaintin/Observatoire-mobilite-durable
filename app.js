@@ -1586,7 +1586,7 @@
       el.setAttribute("d", pathOf(row.rings));
       el.setAttribute("class", "tcpot-shape tcpot-tract");
       el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
-      attachTip(el, [`<strong>${row.label || "Secteur"} · ${row.id}</strong>`, pctLabel(row.autoPct)]);
+      attachTip(el, [`<strong>${row.label || "Secteur"}</strong>`, pctLabel(row.autoPct)]);
       svg.append(el);
     });
 
