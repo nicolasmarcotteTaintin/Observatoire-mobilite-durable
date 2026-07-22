@@ -153,7 +153,7 @@ window.OBS_FICHES = {
           </div>
           <div class="method-note">
             <p>
-              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> (675 secteurs). L'emprise couvre Laval au nord et, au sud, Longueuil, Brossard et Saint-Lambert; les limites des municipalités et des arrondissements sont tracées en repérage, et le réseau du métro (lignes et stations, en cercles) et les gares de train exo (carrés) sont superposés. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
+              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> (675 secteurs). L'emprise couvre Laval au nord et, au sud, Longueuil, Brossard et Saint-Lambert; les limites des municipalités et des arrondissements sont tracées en repérage, et le réseau du métro (lignes et stations) est superposé. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
             </p>
           </div>
 

@@ -162,23 +162,7 @@ const metroStations = metro.stations
     const [[pt]] = project([[[s.lon, s.lat]]]);
     return { name: s.name, x: pt[0], y: pt[1] };
   });
-// gares : seulement celles situées dans une unité affichée (point-dans-polygone)
-const inRing = (pt, ring) => {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i]; const [xj, yj] = ring[j];
-    if (yi > pt[1] !== yj > pt[1] && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-};
-const keptUnitsRaw = units.filter(keepUnit);
-const gares = (metro.gares || [])
-  .filter((g) => keptUnitsRaw.some((u) => u.rings.some((ring) => inRing([g.lon, g.lat], ring))))
-  .map((g) => {
-    const [[pt]] = project([[[g.lon, g.lat]]]);
-    return { name: g.name, x: pt[0], y: pt[1] };
-  });
-console.log("métro:", metroLines.length, "lignes,", metroStations.length, "stations |", "gares dans le cadre:", gares.length);
+console.log("métro:", metroLines.length, "lignes,", metroStations.length, "stations");
 
 unitRows.sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
@@ -187,7 +171,7 @@ const payload = {
   view: { width: W, height: H },
   unites: unitRows,
   secteurs: tractRows,
-  metro: { lines: metroLines, stations: metroStations, gares },
+  metro: { lines: metroLines, stations: metroStations },
 };
 const js = `// Navette en auto — part des travailleurs se déplaçant en auto, camion ou
 // fourgonnette (Recensement 2021, caractéristique 2604). Granularité : secteurs

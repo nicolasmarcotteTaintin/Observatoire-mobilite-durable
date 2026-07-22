@@ -1589,20 +1589,115 @@
         dot.append(stTitle);
         svg.append(dot);
       });
-      // gares de train (exo / VIA) : petits carrés sombres
-      (source.metro.gares || []).forEach((gare) => {
-        const sq = document.createElementNS(ns, "rect");
-        sq.setAttribute("x", String(gare.x - 2.4));
-        sq.setAttribute("y", String(gare.y - 2.4));
-        sq.setAttribute("width", "4.8");
-        sq.setAttribute("height", "4.8");
-        sq.setAttribute("class", "tcpot-gare");
-        const gTitle = document.createElementNS(ns, "title");
-        gTitle.textContent = `Gare ${gare.name} (train)`;
-        sq.append(gTitle);
-        svg.append(sq);
-      });
     }
+
+    // --- interactivité : zoom (molette, pincement, boutons) et déplacement ---
+    const W = source.view.width;
+    const H = source.view.height;
+    const vb = { x: 0, y: 0, w: W, h: H };
+    const MAX_ZOOM = 12;
+    const applyView = () => {
+      svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+      const zoomed = vb.w < W * 0.999;
+      svg.classList.toggle("is-zoomed", zoomed);
+      // à 1x, un doigt fait défiler la page; zoomé, il déplace la carte
+      svg.style.touchAction = zoomed ? "none" : "pan-y";
+    };
+    const setView = (x, y, w) => {
+      vb.w = Math.min(W, Math.max(W / MAX_ZOOM, w));
+      vb.h = vb.w * (H / W);
+      vb.x = Math.min(Math.max(x, 0), W - vb.w);
+      vb.y = Math.min(Math.max(y, 0), H - vb.h);
+      applyView();
+    };
+    const clientToSvg = (event) => {
+      const rect = svg.getBoundingClientRect();
+      return [
+        vb.x + ((event.clientX - rect.left) / rect.width) * vb.w,
+        vb.y + ((event.clientY - rect.top) / rect.height) * vb.h,
+      ];
+    };
+    const zoomAt = (px, py, factor) => {
+      const w = vb.w * factor;
+      const clamped = Math.min(W, Math.max(W / MAX_ZOOM, w));
+      const ratio = clamped / vb.w;
+      setView(px - (px - vb.x) * ratio, py - (py - vb.y) * ratio, clamped);
+    };
+    svg.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        const [px, py] = clientToSvg(event);
+        zoomAt(px, py, event.deltaY < 0 ? 1 / 1.2 : 1.2);
+      },
+      { passive: false },
+    );
+    svg.addEventListener("dblclick", (event) => {
+      const [px, py] = clientToSvg(event);
+      zoomAt(px, py, 0.5);
+    });
+    // glisser (souris ou doigt une fois zoomé) + pincement à deux doigts
+    const pointers = new Map();
+    let pinchDist = 0;
+    svg.addEventListener("pointerdown", (event) => {
+      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchDist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      }
+      svg.setPointerCapture(event.pointerId);
+    });
+    svg.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      const prev = pointers.get(event.pointerId);
+      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      const rect = svg.getBoundingClientRect();
+      if (pointers.size === 1) {
+        const panOk = event.pointerType === "mouse" ? event.buttons === 1 : vb.w < W * 0.999;
+        if (panOk) {
+          setView(
+            vb.x - ((event.clientX - prev[0]) / rect.width) * vb.w,
+            vb.y - ((event.clientY - prev[1]) / rect.height) * vb.h,
+            vb.w,
+          );
+        }
+      } else if (pointers.size === 2) {
+        event.preventDefault();
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinchDist > 0 && dist > 0) {
+          const mid = { clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 };
+          const [px, py] = clientToSvg(mid);
+          zoomAt(px, py, pinchDist / dist);
+        }
+        pinchDist = dist;
+      }
+    });
+    const releasePointer = (event) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinchDist = 0;
+    };
+    svg.addEventListener("pointerup", releasePointer);
+    svg.addEventListener("pointercancel", releasePointer);
+    // boutons + / − / réinitialiser
+    if (tipHost && !tipHost.querySelector(".tcpot-zoom")) {
+      const controls = document.createElement("div");
+      controls.className = "tcpot-zoom";
+      [
+        ["+", "Zoomer", () => zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 1 / 1.5)],
+        ["−", "Dézoomer", () => zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 1.5)],
+        ["⟲", "Réinitialiser la vue", () => setView(0, 0, W)],
+      ].forEach(([labelText, ariaLabel, onClick]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = labelText;
+        button.setAttribute("aria-label", ariaLabel);
+        button.addEventListener("click", onClick);
+        controls.append(button);
+      });
+      tipHost.append(controls);
+    }
+    applyView();
 
     const legend = $("#tcPotentialLegend");
     if (legend) {
@@ -1636,7 +1731,7 @@
     const caption = $("#tcPotentialCaption");
     if (caption) {
       caption.textContent =
-        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro (cercles) et gares de train (carrés) superposés.";
+        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro superposé.";
     }
   }
 

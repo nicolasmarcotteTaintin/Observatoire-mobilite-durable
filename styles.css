@@ -1463,12 +1463,53 @@ h4 {
   pointer-events: none;
 }
 
-/* Gares de train (exo / VIA) : carrés sombres */
-.tcpot-gare {
-  fill: #15263a;
-  stroke: #ffffff;
-  stroke-width: 1;
-  pointer-events: none;
+/* Carte interactive : traits constants à l'écran quel que soit le zoom */
+.tcpot-shape,
+.tcpot-outline,
+.tcpot-metro-casing,
+.tcpot-metro-line,
+.tcpot-metro-station {
+  vector-effect: non-scaling-stroke;
+}
+
+#tcPotentialMap {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#tcPotentialMap.is-zoomed {
+  cursor: grabbing;
+}
+
+.tcpot-zoom {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+
+.tcpot-zoom button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.tcpot-zoom button:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-tint);
 }
 
 .tcpot-legend {
