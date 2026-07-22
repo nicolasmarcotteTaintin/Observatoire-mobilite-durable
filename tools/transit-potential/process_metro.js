@@ -45,6 +45,19 @@ for (const n of nodes) {
   seen.add(name);
   stations.push({ name, lon: n.lon, lat: n.lat });
 }
-fs.writeFileSync("metro.json", JSON.stringify({ lines: Object.values(byRef), stations }));
+// Gares de train (exo / VIA), hors REM (station=light_rail)
+const garesRaw = JSON.parse(fs.readFileSync("gares_raw.json", "utf8")).elements;
+const gares = [];
+const seenG = new Set();
+for (const n of garesRaw) {
+  const t = n.tags || {};
+  if (t.station === "light_rail") continue;
+  const name = (t.name || "").replace(/^Gare (de |centrale de )?/i, "");
+  if (!name || seenG.has(name)) continue;
+  seenG.add(name);
+  gares.push({ name, lon: n.lon, lat: n.lat });
+}
+fs.writeFileSync("metro.json", JSON.stringify({ lines: Object.values(byRef), stations, gares }));
+console.log("gares (exo/VIA):", gares.length);
 console.log("lignes:", Object.keys(byRef).join(","), "| stations uniques:", stations.length,
   "| points:", Object.values(byRef).reduce((s, l) => s + l.segs.reduce((x, r) => x + r.length, 0), 0));

@@ -1589,6 +1589,19 @@
         dot.append(stTitle);
         svg.append(dot);
       });
+      // gares de train (exo / VIA) : petits carrés sombres
+      (source.metro.gares || []).forEach((gare) => {
+        const sq = document.createElementNS(ns, "rect");
+        sq.setAttribute("x", String(gare.x - 2.4));
+        sq.setAttribute("y", String(gare.y - 2.4));
+        sq.setAttribute("width", "4.8");
+        sq.setAttribute("height", "4.8");
+        sq.setAttribute("class", "tcpot-gare");
+        const gTitle = document.createElementNS(ns, "title");
+        gTitle.textContent = `Gare ${gare.name} (train)`;
+        sq.append(gTitle);
+        svg.append(sq);
+      });
     }
 
     const legend = $("#tcPotentialLegend");
@@ -1623,7 +1636,7 @@
     const caption = $("#tcPotentialCaption");
     if (caption) {
       caption.textContent =
-        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro superposé.";
+        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro (cercles) et gares de train (carrés) superposés.";
     }
   }
 

@@ -1463,6 +1463,14 @@ h4 {
   pointer-events: none;
 }
 
+/* Gares de train (exo / VIA) : carrés sombres */
+.tcpot-gare {
+  fill: #15263a;
+  stroke: #ffffff;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
 .tcpot-legend {
   display: flex;
   align-items: center;
