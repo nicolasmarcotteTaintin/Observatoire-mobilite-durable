@@ -1,0 +1,131 @@
+{
+  "source": {
+    "jeu": "Collisions routières (SAAQ, géolocalisées) — Ville de Montréal, données ouvertes",
+    "url_csv": "https://donnees.montreal.ca/dataset/cd722e22-376b-4b89-9bc2-7c7ab317ef6b/resource/05deae93-d9fc-4acb-9779-e0942b5e962f/download/collisions_routieres.csv",
+    "derniere_maj_ressource": "2022-10-06",
+    "periode_couverte": "2012-01-01 a 2021-12-31",
+    "telechargement": "2026-07-09",
+    "longueurs": "Geobase Ville de Montreal (plus court chemin le long de l axe entre extremites)"
+  },
+  "methodo": {
+    "filtre": "RUE_ACCDN normalise (accents/tirets/abreviations) correspondant au corridor + validation spatiale: distance a l'axe geobase <= 100 m",
+    "variantes_noms_cdn": 89,
+    "variantes_noms_parc": 59,
+    "rejets_spatiaux_cdn": 8,
+    "rejets_spatiaux_parc": 180
+  },
+  "cote_des_neiges": {
+    "longueur_km": 5.168,
+    "periode": "2012-2021",
+    "collisions_total": 1412,
+    "collisions_par_gravite": {
+      "mortel": 3,
+      "grave": 17,
+      "leger": 327,
+      "dommages_materiels": 1065
+    },
+    "morts": 3,
+    "blesses_graves": 20,
+    "blesses_legers": 398,
+    "victimes_total": 421,
+    "victimes_par_mode": {
+      "pietons": 98,
+      "velo": 44,
+      "moto": 10,
+      "occupants_vehicules": 269
+    },
+    "deces_par_mode": {
+      "pietons": 2,
+      "velo": 1,
+      "moto": 0,
+      "occupants_vehicules": 0
+    },
+    "taux": {
+      "collisions_par_km_par_an": 27.32,
+      "victimes_par_km_par_an": 8.15,
+      "victimes_pietons_par_km_par_an": 1.9,
+      "victimes_pietons_par_km_periode": 19.0,
+      "victimes_velo_par_km_par_an": 0.85,
+      "morts_et_blesses_graves_par_km_periode": 4.45
+    },
+    "top5_intersections": [
+      {
+        "intersection": "LINTON",
+        "collisions": 54
+      },
+      {
+        "intersection": "QUEEN MARY",
+        "collisions": 54
+      },
+      {
+        "intersection": "COTE STE CATHERINE",
+        "collisions": 50
+      },
+      {
+        "intersection": "JEAN TALON",
+        "collisions": 39
+      },
+      {
+        "intersection": "DOCTEUR PENFIELD",
+        "collisions": 38
+      }
+    ]
+  },
+  "avenue_du_parc": {
+    "longueur_km": 4.66,
+    "periode": "2012-2021",
+    "collisions_total": 1122,
+    "collisions_par_gravite": {
+      "mortel": 8,
+      "grave": 21,
+      "leger": 331,
+      "dommages_materiels": 762
+    },
+    "morts": 8,
+    "blesses_graves": 24,
+    "blesses_legers": 416,
+    "victimes_total": 448,
+    "victimes_par_mode": {
+      "pietons": 88,
+      "velo": 67,
+      "moto": 23,
+      "occupants_vehicules": 270
+    },
+    "deces_par_mode": {
+      "pietons": 5,
+      "velo": 3,
+      "moto": 0,
+      "occupants_vehicules": 0
+    },
+    "taux": {
+      "collisions_par_km_par_an": 24.08,
+      "victimes_par_km_par_an": 9.61,
+      "victimes_pietons_par_km_par_an": 1.89,
+      "victimes_pietons_par_km_periode": 18.9,
+      "victimes_velo_par_km_par_an": 1.44,
+      "morts_et_blesses_graves_par_km_periode": 6.87
+    },
+    "top5_intersections": [
+      {
+        "intersection": "MONT ROYAL",
+        "collisions": 79
+      },
+      {
+        "intersection": "PINS",
+        "collisions": 74
+      },
+      {
+        "intersection": "BEAUBIEN",
+        "collisions": 56
+      },
+      {
+        "intersection": "DULUTH",
+        "collisions": 52
+      },
+      {
+        "intersection": "BERNARD",
+        "collisions": 52
+      }
+    ]
+  }
+}

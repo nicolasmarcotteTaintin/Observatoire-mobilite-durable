@@ -1,0 +1,36 @@
+rang_priorite,selectionne_par,site,type,latitude,longitude
+1,Ville,King Ouest / Alexandre,Intersection,45.399678,-71.894091
+2,Ville,Jacques-Cartier Nord / Belœil,Intersection,45.399663,-71.918712
+3,Ville,McManamy / Kingston,Intersection,45.389598,-71.901479
+4,Ville,"Tronçon King Ouest, de Vimy à Argyll",Tronçon,45.398657,-71.913357
+5,Ville,Queen-Victoria / des Sables,Intersection,45.420148,-71.908124
+6,Ville,McManamy / Larocque,Intersection,45.389968,-71.890414
+7,Ville,Conseil / 11e Avenue Sud,Intersection,45.403737,-71.871528
+8,Ville,"Tronçon Belvédère Sud, de McManamy à King-George",Tronçon,45.390783,-71.89602
+9,Ville,Papineau / 10e Avenue Nord,Intersection,45.411347,-71.872808
+10,Ville,King Est / 14e Avenue Sud,Intersection,45.408042,-71.868577
+11,Ville,"Tronçon Belvédère Nord, de Marquette à Frontenac",Tronçon,45.4013,-71.898633
+12,Ville,Jacques-Cartier Sud / Wigget,Intersection,45.396858,-71.918797
+13,Ville,Galt Ouest / Cabana,Intersection,45.386997,-71.927379
+14,Ville,Galt Ouest / Saint-Louis,Intersection,45.394306,-71.891601
+15,Ville,"Tronçon King Est, de Alphonse-Laramée à Thérèse-Lefebvre",Tronçon,45.408047,-71.867325
+16,Ville,Conseil / 10e Avenue Sud,Intersection,45.40372,-71.872587
+17,Ville,King Ouest / Victoria,Intersection,45.398847,-71.90611
+18,Ville,King Ouest / Metcalfe,Intersection,45.398734,-71.909113
+19,Ville,Galt Ouest / Saint-Antoine,Intersection,45.394428,-71.893477
+20,Ville,McManamy / Fairmount,Intersection,45.389548,-71.903054
+21,Ville,"Tronçon McManamy, de Galt Ouest à Fairmount",Tronçon,45.389728,-71.905451
+22,Ville,"Tronçon King Ouest, de Wood à Jacques-Cartier",Tronçon,45.398576,-71.920636
+23,Ville,Belvédère Sud / Short,Intersection,45.392894,-71.896107
+24,Ville,Belvédère Sud / King-George,Intersection,45.391968,-71.896035
+25,Ville,Kennedy Nord / Eymard,Intersection,45.410288,-71.891003
+26,Ville,Dunant / Kingston,Intersection,45.382854,-71.900359
+27,Ville,Terrill / Lomer-Gouin,Intersection,45.414094,-71.884173
+28,Ville,Galt Est / Lecours,Intersection,45.402865,-71.853198
+29,Ville,Dufferin / Abénaquis,Intersection,45.405194,-71.894256
+30,Ville,Saint-Roch Nord / Lefebvre,Intersection,45.378434,-72.040246
+1,Partenaire,King Ouest / Belvédère,Intersection,45.398658,-71.896683
+2,Partenaire,Galt Ouest / Université,Intersection,45.386899,-71.923649
+3,Partenaire,King Est / Murray / Papineau,Intersection,45.408066,-71.880029
+4,Partenaire,Alexandre / Ball,Intersection,45.397786,-71.892729
+5,Partenaire,Papineau / 8e Avenue Nord,Intersection,45.410675,-71.874832

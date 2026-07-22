@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://observatoiremobilite.ca/assets/og/velo.png">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/og/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="velo">
@@ -82,7 +83,8 @@
         <section id="tendance" class="city-module" aria-labelledby="trend-title">
           <div class="section-heading">
             <p class="eyebrow">BIXI Montréal</p>
-            <h4 id="trend-title">Volumes par année</h4>
+            <h4 id="trend-title">Les trajets BIXI ont plus que doublé depuis 2019, à 14,2 millions en 2025</h4>
+            <p class="section-sub">Volumes par année — réseau BIXI entier (Montréal et municipalités)</p>
           </div>
 
           <div class="annual-panel annual-panel-wide">
@@ -91,14 +93,15 @@
 
           <div class="section-heading">
             <p class="eyebrow">Saisonnalité</p>
-            <h4 id="seasonal-title">Moyenne mobile sur 15 jours</h4>
+            <h4 id="seasonal-title">Chaque saison BIXI bat la précédente : pic de 81 000 trajets par jour en 2025</h4>
+            <p class="section-sub">Moyenne mobile sur 15 jours</p>
           </div>
 
           <figure class="chart-panel seasonal-chart-panel">
             <div id="seasonalYearFilters" class="chart-tabs" role="group" aria-label="Années affichées dans la moyenne mobile"></div>
             <div class="seasonal-chart-wrap">
               <svg id="seasonalRollingChart" viewBox="0 0 900 430" role="img" aria-labelledby="seasonalRollingTitle seasonalRollingDesc">
-                <title id="seasonalRollingTitle">Comparaison des moyennes glissantes sur 15 jours</title>
+                <title id="seasonalRollingTitle">Chaque saison BIXI bat la précédente — moyenne mobile sur 15 jours</title>
                 <desc id="seasonalRollingDesc">Moyenne mobile de 15 jours des trajets BIXI selon les années sélectionnées.</desc>
               </svg>
             </div>
@@ -109,7 +112,8 @@
         <section id="volumes-bixi-villes" class="city-module" aria-labelledby="city-volumes-title">
           <div class="section-heading">
             <p class="eyebrow">Villes et municipalités</p>
-            <h4 id="city-volumes-title">Volumes par année</h4>
+            <h4 id="city-volumes-title">Longueuil ×7, Laval ×5 : la banlieue affiche la croissance la plus rapide du réseau depuis 2022</h4>
+            <p class="section-sub">Volumes par année, par ville et municipalité</p>
           </div>
 
           <p id="bixiCityAnnualNote" class="method-note city-volume-note"></p>
@@ -120,7 +124,8 @@
           <div class="coverage-top">
             <div class="section-heading">
               <p class="eyebrow">Accès aux stations</p>
-              <h4 id="coverage-title">Couverture par arrondissement</h4>
+              <h4 id="coverage-title">L'accès à une station varie de 2 à 40 minutes de marche selon l'arrondissement</h4>
+              <p class="section-sub">Couverture par arrondissement</p>
             </div>
             <div class="segmented-control" role="group" aria-label="Tri des arrondissements">
               <button type="button" class="is-active" data-coverage-sort="coverage">Stations / 10k</button>
@@ -152,7 +157,8 @@
         <section id="flux-montreal" class="city-module animation-module" aria-labelledby="montreal-animation-title">
           <div class="section-heading">
             <p class="eyebrow">Journées animées</p>
-            <h4 id="montreal-animation-title">Flux de déplacements BIXI</h4>
+            <h4 id="montreal-animation-title">Plus de 98 000 trajets en une seule journée, rejoués heure par heure</h4>
+            <p class="section-sub">Flux de déplacements BIXI</p>
           </div>
 
           <div class="animation-layout" data-animation-city="montreal">
@@ -196,11 +202,11 @@
         <section id="volumes-longueuil" class="city-module" aria-labelledby="longueuil-annual-title">
           <div class="section-heading">
             <p class="eyebrow">Volumes</p>
-            <h4 id="longueuil-annual-title">Trajets touchant Longueuil</h4>
+            <h4 id="longueuil-annual-title">Les trajets BIXI touchant Longueuil ont été multipliés par 7 en trois ans</h4>
+            <p class="section-sub">Trajets touchant Longueuil, volumes par année</p>
           </div>
 
           <aside class="annual-panel annual-panel-wide">
-            <h4>Volumes par année</h4>
             <div id="longueuilAnnualBars" class="annual-bars annual-bars-wide"></div>
           </aside>
         </section>
@@ -208,7 +214,8 @@
         <section id="flux-longueuil" class="city-module animation-module" aria-labelledby="longueuil-animation-title">
           <div class="section-heading">
             <p class="eyebrow">Journée animée</p>
-            <h4 id="longueuil-animation-title">Flux de déplacements BIXI</h4>
+            <h4 id="longueuil-animation-title">Un réseau naissant : 923 trajets touchant Longueuil rejoués heure par heure (11 juin 2025)</h4>
+            <p class="section-sub">Flux de déplacements BIXI</p>
           </div>
 
           <div class="animation-layout" data-animation-city="longueuil">
@@ -247,8 +254,24 @@
   </main>
 
   <footer class="site-footer">
-    <span id="generatedAt">Données préparées localement.</span>
-    <span id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">OM</span>
+        <p>L'Observatoire de la mobilité durable — des analyses locales et vérifiables sur le vélo, la marche et l'automobile au Québec.</p>
+        <span id="generatedAt">Données préparées localement.</span>
+      </div>
+      <nav class="footer-nav" aria-label="Navigation de pied de page">
+        <a href="velo.html">Vélo en libre partage</a>
+        <a href="velo-quebec.html">Vélo à Québec</a>
+        <a href="pietons.html">Piétons</a>
+        <a href="automobile.html">Automobile</a>
+        <a href="contribuer.html">Contribuer</a>
+      </nav>
+      <details class="footer-sources">
+        <summary>Sources des données</summary>
+        <p id="sourceReferences">Sources: BIXI données ouvertes et GBFS; àVélo GBFS; Ville de Montréal.</p>
+      </details>
+    </div>
   </footer>
 
   <script src="data/site-data.js"></script>

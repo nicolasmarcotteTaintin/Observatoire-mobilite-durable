@@ -1,0 +1,380 @@
+{
+  "meta": {
+    "date_extraction": "2026-07-09",
+    "sources": {
+      "comptages_intersections": "Ville de Montréal — Comptages des véhicules, cyclistes et piétons aux intersections munies de feux de circulation (donnees.montreal.ca, dataset comptage-vehicules-pietons, ressources 2020-2022, 2023-2025 et '3 dernières années', màj 2026-07-01)",
+      "velo": "Ville de Montréal — Compteurs cyclistes permanents (dataset 'cyclistes', màj 2026-07-09)",
+      "bus": "STM — GTFS planifié (gtfs_stm.zip, feed du 2026-06, période 2026-03-23 à 2026-06-12; jour type: mercredi 2026-05-13)"
+    },
+    "definition_corridors": {
+      "CDN": "chemin de la Côte-des-Neiges, de Guy/Sherbrooke (45.4966,-73.5817) à Jean-Talon/Laird (45.5053,-73.6422)",
+      "PARC": "avenue du Parc, de Sherbrooke/Place du Parc à Jean-Talon (45.5301,-73.6223)"
+    },
+    "methode_intersections": "Pour chaque intersection: comptage jour de semaine le plus récent (moyenne si campagne multi-jours). Taux horaires calculés sur la fenêtre standard de comptage de la Ville (6h30-9h30, 11h-13h, 15h30-18h30 = 8 h), en y ramenant aussi les comptages 24 h et 12 h pour comparabilité. Totaux = tous mouvements entrants, 2 directions. Piétons = traversées aux 4 approches.",
+    "unites": "véhicules/h, piétons/h, vélos/h, bus/h sur la fenêtre standard; véh/jour pour comptages 24 h; vélos: passages/jour aux éco-compteurs"
+  },
+  "intersections_fenetre_standard_8h": {
+    "CDN": {
+      "n_intersections": 16,
+      "periode_comptages": "2020-12 à 2024-05",
+      "vehicules_par_h": {
+        "moyenne": 1546.6,
+        "mediane": 1666.2
+      },
+      "pietons_par_h": {
+        "moyenne": 336.1,
+        "mediane": 171.4
+      },
+      "velos_par_h": {
+        "moyenne": 7.4,
+        "mediane": 6.5
+      },
+      "bus_par_h": {
+        "moyenne": 32.9,
+        "mediane": 31.4
+      }
+    },
+    "PARC": {
+      "n_intersections": 8,
+      "periode_comptages": "2020-09 à 2025-12",
+      "vehicules_par_h": {
+        "moyenne": 1731.9,
+        "mediane": 1745.8
+      },
+      "pietons_par_h": {
+        "moyenne": 304.5,
+        "mediane": 323.0
+      },
+      "velos_par_h": {
+        "moyenne": 49.7,
+        "mediane": 35.6
+      },
+      "bus_par_h": {
+        "moyenne": 30.2,
+        "mediane": 28.4
+      }
+    }
+  },
+  "comptages_24h_veh_jour": [
+    {
+      "corridor": "CDN",
+      "intersection": "Côte-des-Neiges / The Boulevard",
+      "dates": "2021-11-09;2021-11-10;2021-11-11",
+      "vehicules_jour": 12320,
+      "pietons_jour": 363,
+      "velos_jour": 18,
+      "bus_jour": 285
+    },
+    {
+      "corridor": "PARC",
+      "intersection": "Mont-Royal / Parc",
+      "dates": "2025-12-10;2025-12-11",
+      "vehicules_jour": 22474,
+      "pietons_jour": 2826,
+      "velos_jour": 134,
+      "bus_jour": 456
+    },
+    {
+      "corridor": "PARC",
+      "intersection": "Parc / 30 m Sud de Duluth",
+      "dates": "2025-01-14;2025-01-15;2025-01-16",
+      "vehicules_jour": 26224,
+      "pietons_jour": 1215,
+      "velos_jour": 48,
+      "bus_jour": 364
+    },
+    {
+      "corridor": "PARC",
+      "intersection": "Parc / Van Horne",
+      "dates": "2025-01-14;2025-01-15;2025-01-16",
+      "vehicules_jour": 35438,
+      "pietons_jour": 4769,
+      "velos_jour": 140,
+      "bus_jour": 740
+    }
+  ],
+  "velo_ecocompteurs": {
+    "note": "Aucun compteur permanent sur Côte-des-Neiges; proxy = Côte-Sainte-Catherine/Stuart (axe cyclable parallèle au corridor CDN, à ~1 km).",
+    "annuel_passages_jour": [
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2019,
+        "total_annuel": 419085.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1148.2
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2020,
+        "total_annuel": 407478.0,
+        "jours_donnees": 366,
+        "moyenne_journaliere": 1113.3
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2021,
+        "total_annuel": 485868.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1331.1
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2022,
+        "total_annuel": 485826.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1331.0
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2023,
+        "total_annuel": 558449.0,
+        "jours_donnees": 363,
+        "moyenne_journaliere": 1538.4
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2024,
+        "total_annuel": 553818.0,
+        "jours_donnees": 354,
+        "moyenne_journaliere": 1564.5
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2025,
+        "total_annuel": 354011.0,
+        "jours_donnees": 215,
+        "moyenne_journaliere": 1646.6
+      },
+      {
+        "id_compteur": 100003041,
+        "nom": "Côte-Sainte-Catherine / Stuart (proxy CDN)",
+        "annee": 2026,
+        "total_annuel": 259856.0,
+        "jours_donnees": 189,
+        "moyenne_journaliere": 1374.9
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2019,
+        "total_annuel": 555057.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1520.7
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2020,
+        "total_annuel": 324849.0,
+        "jours_donnees": 361,
+        "moyenne_journaliere": 899.9
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2021,
+        "total_annuel": 415998.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1139.7
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2022,
+        "total_annuel": 583338.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1598.2
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2023,
+        "total_annuel": 651257.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1784.3
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2024,
+        "total_annuel": 609825.0,
+        "jours_donnees": 365,
+        "moyenne_journaliere": 1670.8
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2025,
+        "total_annuel": 290644.0,
+        "jours_donnees": 215,
+        "moyenne_journaliere": 1351.8
+      },
+      {
+        "id_compteur": 100003042,
+        "nom": "Parc / Duluth (av. du Parc)",
+        "annee": 2026,
+        "total_annuel": 191261.0,
+        "jours_donnees": 189,
+        "moyenne_journaliere": 1012.0
+      }
+    ],
+    "fenetre_comparable_1jan_8juil_passages_jour": {
+      "Parc / Duluth (av. du Parc)": {
+        "2019": 1029,
+        "2022": 1128,
+        "2023": 1439,
+        "2024": 1400,
+        "2025": 1224,
+        "2026": 1012
+      },
+      "Côte-Sainte-Catherine / Stuart (proxy CDN)": {
+        "2019": 894,
+        "2022": 1053,
+        "2023": 1267,
+        "2024": 1131,
+        "2025": 1512,
+        "2026": 1375
+      }
+    },
+    "tendance": "Parc/Duluth: sommet en 2023 (1 784 passages/j en moyenne annuelle), recul continu depuis (fenêtre jan-juil: -30 % entre 2023 et 2026). CSC/Stuart (proxy CDN): croissance 2019-2025 (+69 % sur la fenêtre jan-juil), repli partiel en 2026."
+  },
+  "bus_gtfs": {
+    "lignes": [
+      {
+        "corridor": "CDN",
+        "route_short_name": 165,
+        "route_long_name": "Côte-des-Neiges",
+        "trips_jour_semaine": 246,
+        "arrets_corridor_max": 23
+      },
+      {
+        "corridor": "CDN",
+        "route_short_name": 66,
+        "route_long_name": "The Boulevard",
+        "trips_jour_semaine": 80,
+        "arrets_corridor_max": 4
+      },
+      {
+        "corridor": "CDN",
+        "route_short_name": 166,
+        "route_long_name": "Queen-Mary",
+        "trips_jour_semaine": 74,
+        "arrets_corridor_max": 11
+      },
+      {
+        "corridor": "CDN",
+        "route_short_name": 465,
+        "route_long_name": "Express Côte-des-Neiges",
+        "trips_jour_semaine": 24,
+        "arrets_corridor_max": 23
+      },
+      {
+        "corridor": "CDN",
+        "route_short_name": 369,
+        "route_long_name": "Côte-des-Neiges",
+        "trips_jour_semaine": 13,
+        "arrets_corridor_max": 22
+      },
+      {
+        "corridor": "CDN",
+        "route_short_name": 11,
+        "route_long_name": "Parc-du-Mont-Royal / Ridgewood",
+        "trips_jour_semaine": 11,
+        "arrets_corridor_max": 3
+      },
+      {
+        "corridor": "PARC",
+        "route_short_name": 80,
+        "route_long_name": "Avenue du Parc",
+        "trips_jour_semaine": 132,
+        "arrets_corridor_max": 16
+      },
+      {
+        "corridor": "PARC",
+        "route_short_name": 129,
+        "route_long_name": "Côte-Sainte-Catherine",
+        "trips_jour_semaine": 110,
+        "arrets_corridor_max": 5
+      },
+      {
+        "corridor": "PARC",
+        "route_short_name": 480,
+        "route_long_name": "Express du Parc",
+        "trips_jour_semaine": 25,
+        "arrets_corridor_max": 16
+      },
+      {
+        "corridor": "PARC",
+        "route_short_name": 365,
+        "route_long_name": "Avenue du Parc",
+        "trips_jour_semaine": 12,
+        "arrets_corridor_max": 16
+      },
+      {
+        "corridor": "PARC",
+        "route_short_name": 368,
+        "route_long_name": "Avenue-du-Mont-Royal",
+        "trips_jour_semaine": 10,
+        "arrets_corridor_max": 3
+      }
+    ],
+    "frequences_screenlines_2dir": [
+      {
+        "screenline": "CDN sud (Docteur-Penfield)",
+        "arrets": 1,
+        "bus_jour_2dir": 224,
+        "bus_h_pointe_am_2dir": 12.0,
+        "bus_h_pointe_pm_2dir": 16.5,
+        "max_h": 18
+      },
+      {
+        "screenline": "CDN centre (Cote-Sainte-Catherine)",
+        "arrets": 2,
+        "bus_jour_2dir": 283,
+        "bus_h_pointe_am_2dir": 19.0,
+        "bus_h_pointe_pm_2dir": 21.0,
+        "max_h": 23
+      },
+      {
+        "screenline": "CDN nord (Barclay)",
+        "arrets": 2,
+        "bus_jour_2dir": 330,
+        "bus_h_pointe_am_2dir": 20.5,
+        "bus_h_pointe_pm_2dir": 25.0,
+        "max_h": 26
+      },
+      {
+        "screenline": "PARC sud (des Pins)",
+        "arrets": 2,
+        "bus_jour_2dir": 278,
+        "bus_h_pointe_am_2dir": 21.5,
+        "bus_h_pointe_pm_2dir": 19.0,
+        "max_h": 27
+      },
+      {
+        "screenline": "PARC centre (Mont-Royal)",
+        "arrets": 2,
+        "bus_jour_2dir": 173,
+        "bus_h_pointe_am_2dir": 12.0,
+        "bus_h_pointe_pm_2dir": 11.5,
+        "max_h": 14
+      },
+      {
+        "screenline": "PARC nord (Bernard)",
+        "arrets": 2,
+        "bus_jour_2dir": 169,
+        "bus_h_pointe_am_2dir": 12.5,
+        "bus_h_pointe_pm_2dir": 12.0,
+        "max_h": 13
+      }
+    ],
+    "note": "Fréquences planifiées GTFS, mercredi 2026-05-13, deux directions combinées. Les lignes 711 et 435 n'existent plus; express actuels: 465 (CDN) et 480 (Parc). La 129 n'emprunte le corridor Parc que sur son segment sud (5 arrêts)."
+  }
+}

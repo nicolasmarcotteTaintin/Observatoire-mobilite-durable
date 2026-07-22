@@ -1,0 +1,12 @@
+corridor,route_short_name,route_long_name,trips_jour_semaine,arrets_corridor_max
+CDN,165,Côte-des-Neiges,246,23
+CDN,66,The Boulevard,80,4
+CDN,166,Queen-Mary,74,11
+CDN,465,Express Côte-des-Neiges,24,23
+CDN,369,Côte-des-Neiges,13,22
+CDN,11,Parc-du-Mont-Royal / Ridgewood,11,3
+PARC,80,Avenue du Parc,132,16
+PARC,129,Côte-Sainte-Catherine,110,5
+PARC,480,Express du Parc,25,16
+PARC,365,Avenue du Parc,12,16
+PARC,368,Avenue-du-Mont-Royal,10,3

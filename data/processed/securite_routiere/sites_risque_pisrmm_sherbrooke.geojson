@@ -1,0 +1,565 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.894091,
+     45.399678
+    ]
+   },
+   "properties": {
+    "rang_priorite": 1,
+    "selectionne_par": "Ville",
+    "site": "King Ouest / Alexandre",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.918712,
+     45.399663
+    ]
+   },
+   "properties": {
+    "rang_priorite": 2,
+    "selectionne_par": "Ville",
+    "site": "Jacques-Cartier Nord / Belœil",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.901479,
+     45.389598
+    ]
+   },
+   "properties": {
+    "rang_priorite": 3,
+    "selectionne_par": "Ville",
+    "site": "McManamy / Kingston",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.913357,
+     45.398657
+    ]
+   },
+   "properties": {
+    "rang_priorite": 4,
+    "selectionne_par": "Ville",
+    "site": "Tronçon King Ouest, de Vimy à Argyll",
+    "type": "Tronçon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.908124,
+     45.420148
+    ]
+   },
+   "properties": {
+    "rang_priorite": 5,
+    "selectionne_par": "Ville",
+    "site": "Queen-Victoria / des Sables",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.890414,
+     45.389968
+    ]
+   },
+   "properties": {
+    "rang_priorite": 6,
+    "selectionne_par": "Ville",
+    "site": "McManamy / Larocque",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.871528,
+     45.403737
+    ]
+   },
+   "properties": {
+    "rang_priorite": 7,
+    "selectionne_par": "Ville",
+    "site": "Conseil / 11e Avenue Sud",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.89602,
+     45.390783
+    ]
+   },
+   "properties": {
+    "rang_priorite": 8,
+    "selectionne_par": "Ville",
+    "site": "Tronçon Belvédère Sud, de McManamy à King-George",
+    "type": "Tronçon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.872808,
+     45.411347
+    ]
+   },
+   "properties": {
+    "rang_priorite": 9,
+    "selectionne_par": "Ville",
+    "site": "Papineau / 10e Avenue Nord",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.868577,
+     45.408042
+    ]
+   },
+   "properties": {
+    "rang_priorite": 10,
+    "selectionne_par": "Ville",
+    "site": "King Est / 14e Avenue Sud",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.898633,
+     45.4013
+    ]
+   },
+   "properties": {
+    "rang_priorite": 11,
+    "selectionne_par": "Ville",
+    "site": "Tronçon Belvédère Nord, de Marquette à Frontenac",
+    "type": "Tronçon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.918797,
+     45.396858
+    ]
+   },
+   "properties": {
+    "rang_priorite": 12,
+    "selectionne_par": "Ville",
+    "site": "Jacques-Cartier Sud / Wigget",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.927379,
+     45.386997
+    ]
+   },
+   "properties": {
+    "rang_priorite": 13,
+    "selectionne_par": "Ville",
+    "site": "Galt Ouest / Cabana",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.891601,
+     45.394306
+    ]
+   },
+   "properties": {
+    "rang_priorite": 14,
+    "selectionne_par": "Ville",
+    "site": "Galt Ouest / Saint-Louis",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.867325,
+     45.408047
+    ]
+   },
+   "properties": {
+    "rang_priorite": 15,
+    "selectionne_par": "Ville",
+    "site": "Tronçon King Est, de Alphonse-Laramée à Thérèse-Lefebvre",
+    "type": "Tronçon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.872587,
+     45.40372
+    ]
+   },
+   "properties": {
+    "rang_priorite": 16,
+    "selectionne_par": "Ville",
+    "site": "Conseil / 10e Avenue Sud",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.90611,
+     45.398847
+    ]
+   },
+   "properties": {
+    "rang_priorite": 17,
+    "selectionne_par": "Ville",
+    "site": "King Ouest / Victoria",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.909113,
+     45.398734
+    ]
+   },
+   "properties": {
+    "rang_priorite": 18,
+    "selectionne_par": "Ville",
+    "site": "King Ouest / Metcalfe",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.893477,
+     45.394428
+    ]
+   },
+   "properties": {
+    "rang_priorite": 19,
+    "selectionne_par": "Ville",
+    "site": "Galt Ouest / Saint-Antoine",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.903054,
+     45.389548
+    ]
+   },
+   "properties": {
+    "rang_priorite": 20,
+    "selectionne_par": "Ville",
+    "site": "McManamy / Fairmount",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.905451,
+     45.389728
+    ]
+   },
+   "properties": {
+    "rang_priorite": 21,
+    "selectionne_par": "Ville",
+    "site": "Tronçon McManamy, de Galt Ouest à Fairmount",
+    "type": "Tronçon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.920636,
+     45.398576
+    ]
+   },
+   "properties": {
+    "rang_priorite": 22,
+    "selectionne_par": "Ville",
+    "site": "Tronçon King Ouest, de Wood à Jacques-Cartier",
+    "type": "Tronçon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.896107,
+     45.392894
+    ]
+   },
+   "properties": {
+    "rang_priorite": 23,
+    "selectionne_par": "Ville",
+    "site": "Belvédère Sud / Short",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.896035,
+     45.391968
+    ]
+   },
+   "properties": {
+    "rang_priorite": 24,
+    "selectionne_par": "Ville",
+    "site": "Belvédère Sud / King-George",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.891003,
+     45.410288
+    ]
+   },
+   "properties": {
+    "rang_priorite": 25,
+    "selectionne_par": "Ville",
+    "site": "Kennedy Nord / Eymard",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.900359,
+     45.382854
+    ]
+   },
+   "properties": {
+    "rang_priorite": 26,
+    "selectionne_par": "Ville",
+    "site": "Dunant / Kingston",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.884173,
+     45.414094
+    ]
+   },
+   "properties": {
+    "rang_priorite": 27,
+    "selectionne_par": "Ville",
+    "site": "Terrill / Lomer-Gouin",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.853198,
+     45.402865
+    ]
+   },
+   "properties": {
+    "rang_priorite": 28,
+    "selectionne_par": "Ville",
+    "site": "Galt Est / Lecours",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.894256,
+     45.405194
+    ]
+   },
+   "properties": {
+    "rang_priorite": 29,
+    "selectionne_par": "Ville",
+    "site": "Dufferin / Abénaquis",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.040246,
+     45.378434
+    ]
+   },
+   "properties": {
+    "rang_priorite": 30,
+    "selectionne_par": "Ville",
+    "site": "Saint-Roch Nord / Lefebvre",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.896683,
+     45.398658
+    ]
+   },
+   "properties": {
+    "rang_priorite": 1,
+    "selectionne_par": "Partenaire",
+    "site": "King Ouest / Belvédère",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.923649,
+     45.386899
+    ]
+   },
+   "properties": {
+    "rang_priorite": 2,
+    "selectionne_par": "Partenaire",
+    "site": "Galt Ouest / Université",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.880029,
+     45.408066
+    ]
+   },
+   "properties": {
+    "rang_priorite": 3,
+    "selectionne_par": "Partenaire",
+    "site": "King Est / Murray / Papineau",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.892729,
+     45.397786
+    ]
+   },
+   "properties": {
+    "rang_priorite": 4,
+    "selectionne_par": "Partenaire",
+    "site": "Alexandre / Ball",
+    "type": "Intersection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.874832,
+     45.410675
+    ]
+   },
+   "properties": {
+    "rang_priorite": 5,
+    "selectionne_par": "Partenaire",
+    "site": "Papineau / 8e Avenue Nord",
+    "type": "Intersection"
+   }
+  }
+ ]
+}

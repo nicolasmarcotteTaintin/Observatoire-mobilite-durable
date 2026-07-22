@@ -405,8 +405,26 @@
     const hasAnnualTrend = Boolean(filters && svg && caption);
     const rows = [...data.annualTrips].sort((a, b) => a.year - b.year);
     const selectedYears = new Set(rows.map((row) => row.year));
-    // Palette mobilité : vélo, transport en commun, automobile, piéton, bleu nuit, vert foncé.
-    const colors = ["#3fa37d", "#2a6f97", "#5b6670", "#abc66c", "#16324f", "#258060"];
+    // Année la plus récente en vedette (vert), années passées en rampe de gris
+    // (du plus foncé = récent au plus pâle = ancien) : le présent se lit d'un coup d'œil
+    // et la palette reste lisible pour les daltoniens. La rampe est interpolée entre
+    // deux bornes qui passent toutes deux le contraste non-texte WCAG 3:1 sur blanc,
+    // quel que soit le nombre d'années.
+    const heroColor = "#178a5e";
+    const heroTextColor = "#1f6e51"; // même vert, ton texte (AA sur blanc)
+    const grayDark = [91, 107, 122]; // #5b6b7a — année passée la plus récente (5,5:1)
+    const grayLight = [128, 144, 160]; // #8090a0 — année la plus ancienne (3,3:1)
+    function seriesColor(list, year) {
+      const years = [...new Set(list.map((row) => row.year))].sort((a, b) => b - a);
+      if (year === years[0]) {
+        return heroColor;
+      }
+      const rank = Math.max(0, years.indexOf(year) - 1);
+      const span = Math.max(1, years.length - 2);
+      const t = Math.min(1, rank / span);
+      const channel = (i) => Math.round(grayDark[i] + (grayLight[i] - grayDark[i]) * t);
+      return `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`;
+    }
 
     function renderAnnualBars(container, sourceRows, { valueKey = "trips" } = {}) {
       if (!container || !sourceRows.length) {
@@ -598,7 +616,7 @@
       svg.append(path);
 
       visibleRows.forEach((row) => {
-        const color = colors[rows.findIndex((item) => item.year === row.year) % colors.length];
+        const color = seriesColor(rows, row.year);
         const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
         group.setAttribute("class", row.partial ? "annual-point annual-point-partial" : "annual-point");
         const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -626,7 +644,7 @@
         item.className = "year-filter";
         const swatch = document.createElement("span");
         swatch.className = "year-filter-swatch";
-        swatch.style.background = colors[index % colors.length];
+        swatch.style.background = seriesColor(rows, row.year);
         const text = document.createElement("span");
         text.textContent = `${row.year}${row.partial ? " partiel" : ""}`;
         item.append(swatch, text);
@@ -804,7 +822,8 @@
           if (!rowPoints.length) {
             return;
           }
-          const color = colors[seasonalRows.findIndex((item) => item.year === row.year) % colors.length];
+          const color = seriesColor(seasonalRows, row.year);
+          const isHero = color === heroColor;
           const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
           path.setAttribute(
             "d",
@@ -812,7 +831,7 @@
               .map((point, index) => `${index === 0 ? "M" : "L"} ${x(pointDay(point)).toFixed(2)} ${y(point.rollingAvg).toFixed(2)}`)
               .join(" "),
           );
-          path.setAttribute("class", "seasonal-line");
+          path.setAttribute("class", isHero ? "seasonal-line seasonal-line-hero" : "seasonal-line");
           path.setAttribute("style", `--line-color: ${color}`);
           svg.append(path);
 
@@ -825,8 +844,11 @@
             label.setAttribute("x", String(Math.min(width - margin.right - 6, x(pointDay(lastPoint)) + 8)));
             label.setAttribute("y", String(y(lastPoint.rollingAvg) + 4));
             label.setAttribute("class", "seasonal-line-label");
-            label.setAttribute("style", `--line-color: ${color}`);
-            label.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
+            // Le texte utilise le ton lisible (AA) ; le trait garde le ton vif.
+            label.setAttribute("style", `--line-color: ${isHero ? heroTextColor : color}`);
+            label.textContent = isHero
+              ? `${row.label || row.year} · ${formatCompact(lastPoint.rollingAvg)}/j`
+              : row.label || `${row.year}${row.partial ? " partiel" : ""}`;
             svg.append(label);
           }
         });
@@ -841,7 +863,7 @@
         button.setAttribute("aria-pressed", "true");
         const swatch = document.createElement("span");
         swatch.className = "year-filter-swatch";
-        swatch.style.background = colors[index % colors.length];
+        swatch.style.background = seriesColor(seasonalRows, row.year);
         const text = document.createElement("span");
         text.textContent = row.label || `${row.year}${row.partial ? " partiel" : ""}`;
         button.append(swatch, text);
@@ -866,7 +888,7 @@
       svg: $("#seasonalRollingChart"),
       caption: $("#seasonalChartCaption"),
       sourceRows: data.seasonalRolling,
-      chartTitle: "Comparaison des moyennes glissantes sur 15 jours",
+      chartTitle: "Chaque saison BIXI bat la précédente — moyenne mobile sur 15 jours",
       chartDesc: "Moyenne mobile de 15 jours des trajets BIXI.",
       captionLabel: "Moyenne glissante 15 jours",
       emptyLabel: "Coche au moins une année",
@@ -878,10 +900,13 @@
       svg: $("#aveloSeasonalRollingChart"),
       caption: $("#aveloSeasonalChartCaption"),
       sourceRows: data.aveloSeasonalRolling,
-      chartTitle: "àVélo - moyenne glissante sur 15 jours",
+      chartTitle: "àVélo : chaque saison dépasse la précédente — moyenne glissante sur 15 jours",
       chartDesc: "Séries saisonnières calibrées à partir des repères publiés et des scénarios àVélo, cadrées d'avril à novembre.",
       captionLabel: "Moyenne glissante 15 jours àVélo, avril-novembre",
       emptyLabel: "Coche la série àVélo",
+      // Seule l'année héros est étiquetée en bout de courbe : les étiquettes grises
+      // des années passées ne passaient pas le contraste AA, la légende suffit.
+      endLabelMode: "latest-partial",
       domainStartDay: 91,
       domainEndDay: 334,
     });
@@ -1276,7 +1301,7 @@
     svg.replaceChildren();
     const title = document.createElementNS(ns, "title");
     title.id = "qcecMonthlyTitle";
-    title.textContent = "Passages vélo par mois — réseau de compteurs permanents de Québec";
+    title.textContent = "L'écart hiver-été se compte en multiples — passages vélo par mois à Québec";
     const desc = document.createElementNS(ns, "desc");
     desc.id = "qcecMonthlyDesc";
     desc.textContent = monthly.length
@@ -1852,6 +1877,52 @@
     }
   }
 
+  // Compteurs animés du hero de l'accueil. Le HTML contient déjà la valeur
+  // finale (sans JS, rien ne bouge) ; on anime seulement si le mouvement est accepté.
+  function initKpiCounters() {
+    const counters = document.querySelectorAll("[data-count-to]");
+    if (!counters.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const render = (el, value) => {
+      const decimals = Number(el.dataset.countDecimals || 0);
+      el.textContent = value.toLocaleString("fr-CA", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }) + (el.dataset.countSuffix || "");
+    };
+    const animate = (el) => {
+      const target = Number(el.dataset.countTo);
+      const from = Number(el.dataset.countFrom || 0);
+      const duration = 1100;
+      let start = null;
+      const step = (now) => {
+        if (start === null) {
+          start = now;
+        }
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        render(el, from + (target - from) * eased);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        }
+      };
+      requestAnimationFrame(step);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+          animate(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach((el) => {
+      render(el, Number(el.dataset.countFrom || 0));
+      observer.observe(el);
+    });
+  }
+
   composeFichePages();
   applyUiDataOverrides();
   applyUiPresentationOverrides();
@@ -1864,6 +1935,7 @@
   initPedestrians();
   initQuebecEcoCompteur();
   initTransitPotential();
+  initKpiCounters();
   applyUiPresentationOverrides();
 })();
 

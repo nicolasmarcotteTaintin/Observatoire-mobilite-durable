@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sites à risque élevé d'accident — Sherbrooke (PISRMM)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root{--ville:#d7263d;--part:#1b6ca8;--bg:#f7f7f5;--ink:#1d1d1f;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+  #app{display:flex;height:100vh}
+  #side{width:340px;flex:0 0 340px;overflow-y:auto;background:var(--bg);border-right:1px solid #e2e2e0;padding:18px}
+  #map{flex:1}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{font-size:12px;color:#555;margin:0 0 14px;line-height:1.45}
+  .leg{display:flex;gap:14px;font-size:12px;margin:10px 0 16px}
+  .leg span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #999}
+  .dot.v{background:var(--ville)} .dot.p{background:var(--part)}
+  .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#888;margin:14px 0 6px;font-weight:700}
+  .item{display:flex;gap:9px;padding:6px 7px;border-radius:7px;cursor:pointer;align-items:flex-start}
+  .item:hover{background:#ececea}
+  .badge{flex:0 0 22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .badge.v{background:var(--ville)} .badge.p{background:var(--part)}
+  .nm{font-size:13px;line-height:1.3}
+  .ty{font-size:11px;color:#777}
+  .foot{font-size:11px;color:#888;margin-top:16px;line-height:1.5;border-top:1px solid #e2e2e0;padding-top:10px}
+  .marker-lbl{font-weight:700;color:#fff;font-size:11px;text-align:center;line-height:24px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h1>Sites à risque élevé d'accident</h1>
+    <p class="sub">Sherbrooke — Plan d'intervention de sécurité routière en milieu municipal (PISRMM). Analyse des accidents 2012-2016. <b>35 sites prioritaires</b> sur les 81 sites identifiés (les 46 autres ne sont pas nommés publiquement).</p>
+    <div class="leg">
+      <span><i class="dot v"></i> Choisis par la Ville (30)</span>
+      <span><i class="dot p"></i> Partenaires (5)</span>
+    </div>
+    <div id="list"></div>
+    <p class="foot">Coordonnées géocodées (ArcGIS World Geocoder, score 99-100). Les tronçons sont positionnés sur un point représentatif du segment. Source des sites : La Tribune, 6 oct. 2020.</p>
+  </div>
+  <div id="map"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA=[{"rang_priorite": 1, "selectionne_par": "Ville", "site": "King Ouest / Alexandre", "type": "Intersection", "lat": 45.399678, "lon": -71.894091}, {"rang_priorite": 2, "selectionne_par": "Ville", "site": "Jacques-Cartier Nord / Belœil", "type": "Intersection", "lat": 45.399663, "lon": -71.918712}, {"rang_priorite": 3, "selectionne_par": "Ville", "site": "McManamy / Kingston", "type": "Intersection", "lat": 45.389598, "lon": -71.901479}, {"rang_priorite": 4, "selectionne_par": "Ville", "site": "Tronçon King Ouest, de Vimy à Argyll", "type": "Tronçon", "lat": 45.398657, "lon": -71.913357}, {"rang_priorite": 5, "selectionne_par": "Ville", "site": "Queen-Victoria / des Sables", "type": "Intersection", "lat": 45.420148, "lon": -71.908124}, {"rang_priorite": 6, "selectionne_par": "Ville", "site": "McManamy / Larocque", "type": "Intersection", "lat": 45.389968, "lon": -71.890414}, {"rang_priorite": 7, "selectionne_par": "Ville", "site": "Conseil / 11e Avenue Sud", "type": "Intersection", "lat": 45.403737, "lon": -71.871528}, {"rang_priorite": 8, "selectionne_par": "Ville", "site": "Tronçon Belvédère Sud, de McManamy à King-George", "type": "Tronçon", "lat": 45.390783, "lon": -71.89602}, {"rang_priorite": 9, "selectionne_par": "Ville", "site": "Papineau / 10e Avenue Nord", "type": "Intersection", "lat": 45.411347, "lon": -71.872808}, {"rang_priorite": 10, "selectionne_par": "Ville", "site": "King Est / 14e Avenue Sud", "type": "Intersection", "lat": 45.408042, "lon": -71.868577}, {"rang_priorite": 11, "selectionne_par": "Ville", "site": "Tronçon Belvédère Nord, de Marquette à Frontenac", "type": "Tronçon", "lat": 45.4013, "lon": -71.898633}, {"rang_priorite": 12, "selectionne_par": "Ville", "site": "Jacques-Cartier Sud / Wigget", "type": "Intersection", "lat": 45.396858, "lon": -71.918797}, {"rang_priorite": 13, "selectionne_par": "Ville", "site": "Galt Ouest / Cabana", "type": "Intersection", "lat": 45.386997, "lon": -71.927379}, {"rang_priorite": 14, "selectionne_par": "Ville", "site": "Galt Ouest / Saint-Louis", "type": "Intersection", "lat": 45.394306, "lon": -71.891601}, {"rang_priorite": 15, "selectionne_par": "Ville", "site": "Tronçon King Est, de Alphonse-Laramée à Thérèse-Lefebvre", "type": "Tronçon", "lat": 45.408047, "lon": -71.867325}, {"rang_priorite": 16, "selectionne_par": "Ville", "site": "Conseil / 10e Avenue Sud", "type": "Intersection", "lat": 45.40372, "lon": -71.872587}, {"rang_priorite": 17, "selectionne_par": "Ville", "site": "King Ouest / Victoria", "type": "Intersection", "lat": 45.398847, "lon": -71.90611}, {"rang_priorite": 18, "selectionne_par": "Ville", "site": "King Ouest / Metcalfe", "type": "Intersection", "lat": 45.398734, "lon": -71.909113}, {"rang_priorite": 19, "selectionne_par": "Ville", "site": "Galt Ouest / Saint-Antoine", "type": "Intersection", "lat": 45.394428, "lon": -71.893477}, {"rang_priorite": 20, "selectionne_par": "Ville", "site": "McManamy / Fairmount", "type": "Intersection", "lat": 45.389548, "lon": -71.903054}, {"rang_priorite": 21, "selectionne_par": "Ville", "site": "Tronçon McManamy, de Galt Ouest à Fairmount", "type": "Tronçon", "lat": 45.389728, "lon": -71.905451}, {"rang_priorite": 22, "selectionne_par": "Ville", "site": "Tronçon King Ouest, de Wood à Jacques-Cartier", "type": "Tronçon", "lat": 45.398576, "lon": -71.920636}, {"rang_priorite": 23, "selectionne_par": "Ville", "site": "Belvédère Sud / Short", "type": "Intersection", "lat": 45.392894, "lon": -71.896107}, {"rang_priorite": 24, "selectionne_par": "Ville", "site": "Belvédère Sud / King-George", "type": "Intersection", "lat": 45.391968, "lon": -71.896035}, {"rang_priorite": 25, "selectionne_par": "Ville", "site": "Kennedy Nord / Eymard", "type": "Intersection", "lat": 45.410288, "lon": -71.891003}, {"rang_priorite": 26, "selectionne_par": "Ville", "site": "Dunant / Kingston", "type": "Intersection", "lat": 45.382854, "lon": -71.900359}, {"rang_priorite": 27, "selectionne_par": "Ville", "site": "Terrill / Lomer-Gouin", "type": "Intersection", "lat": 45.414094, "lon": -71.884173}, {"rang_priorite": 28, "selectionne_par": "Ville", "site": "Galt Est / Lecours", "type": "Intersection", "lat": 45.402865, "lon": -71.853198}, {"rang_priorite": 29, "selectionne_par": "Ville", "site": "Dufferin / Abénaquis", "type": "Intersection", "lat": 45.405194, "lon": -71.894256}, {"rang_priorite": 30, "selectionne_par": "Ville", "site": "Saint-Roch Nord / Lefebvre", "type": "Intersection", "lat": 45.378434, "lon": -72.040246}, {"rang_priorite": 1, "selectionne_par": "Partenaire", "site": "King Ouest / Belvédère", "type": "Intersection", "lat": 45.398658, "lon": -71.896683}, {"rang_priorite": 2, "selectionne_par": "Partenaire", "site": "Galt Ouest / Université", "type": "Intersection", "lat": 45.386899, "lon": -71.923649}, {"rang_priorite": 3, "selectionne_par": "Partenaire", "site": "King Est / Murray / Papineau", "type": "Intersection", "lat": 45.408066, "lon": -71.880029}, {"rang_priorite": 4, "selectionne_par": "Partenaire", "site": "Alexandre / Ball", "type": "Intersection", "lat": 45.397786, "lon": -71.892729}, {"rang_priorite": 5, "selectionne_par": "Partenaire", "site": "Papineau / 8e Avenue Nord", "type": "Intersection", "lat": 45.410675, "lon": -71.874832}];
+const map=L.map('map').setView([45.401,-71.895],13);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+  attribution:'&copy; OpenStreetMap, &copy; CARTO',maxZoom:19}).addTo(map);
+const col={Ville:'#d7263d',Partenaire:'#1b6ca8'};
+const markers={};
+function key(d){return d.selectionne_par+'-'+d.rang_priorite}
+DATA.forEach(d=>{
+  const c=col[d.selectionne_par];
+  const ic=L.divIcon({className:'',html:`<div style="background:${c};width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)"><div class="marker-lbl">${d.rang_priorite}</div></div>`,iconSize:[24,24],iconAnchor:[12,12]});
+  const m=L.marker([d.lat,d.lon],{icon:ic}).addTo(map);
+  m.bindPopup(`<b>${d.site}</b><br>${d.type} — ${d.selectionne_par==='Ville'?'priorité Ville n°':'priorité partenaire n°'}${d.rang_priorite}<br><span style="color:#777;font-size:11px">${d.lat.toFixed(5)}, ${d.lon.toFixed(5)}</span>`);
+  markers[key(d)]=m;
+});
+const grp=L.featureGroup(Object.values(markers));
+map.fitBounds(grp.getBounds().pad(0.12));
+// sidebar
+const list=document.getElementById('list');
+['Ville','Partenaire'].forEach(cat=>{
+  const h=document.createElement('div');h.className='grp';
+  h.textContent=cat==='Ville'?'Choisis par la Ville':'Choisis par les partenaires';list.appendChild(h);
+  DATA.filter(d=>d.selectionne_par===cat).forEach(d=>{
+    const it=document.createElement('div');it.className='item';
+    it.innerHTML=`<div class="badge ${cat==='Ville'?'v':'p'}">${d.rang_priorite}</div><div><div class="nm">${d.site}</div><div class="ty">${d.type}</div></div>`;
+    it.onclick=()=>{const m=markers[key(d)];map.setView(m.getLatLng(),16);m.openPopup();};
+    list.appendChild(it);
+  });
+});
+</script>
+</body>
+</html>

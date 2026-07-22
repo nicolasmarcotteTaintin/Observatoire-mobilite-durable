@@ -12,7 +12,7 @@ window.OBS_FICHES = {
         slug: "compteurs-quebec",
         page: "velo",
         eyebrow: "Vélo à Québec · Comptage réel",
-        title: "Passages vélo sur les compteurs permanents de Québec",
+        title: "À Québec, le vélo se compte en millions de passages, hiver compris",
         description:
           "Comptages réels Eco-Counter : tous les cyclistes (vélos personnels comme àVélo) sur le réseau de compteurs permanents de la Ville de Québec, agrégés par mois.",
         parent: "velo-quebec.html#comptage-quebec",
@@ -21,7 +21,8 @@ window.OBS_FICHES = {
         <section id="comptage-quebec" class="city-module" aria-labelledby="qcec-title">
           <div class="section-heading">
             <p class="eyebrow">Comptage réel · Eco-Counter</p>
-            <h4 id="qcec-title">Passages vélo sur le réseau de compteurs permanents</h4>
+            <h4 id="qcec-title">À Québec, le vélo se compte en millions de passages, hiver compris</h4>
+            <p class="section-sub">Passages vélo sur le réseau de compteurs permanents</p>
           </div>
           <div class="method-note">
             <p>
@@ -41,7 +42,8 @@ window.OBS_FICHES = {
           <div class="qcec-growth">
             <div class="section-heading">
               <p class="eyebrow">Croissance · à saison égale</p>
-              <h5 id="qcec-growth-title">Évolution par compteur depuis l'entrée en service</h5>
+              <h5 id="qcec-growth-title">Des écarts marqués d'un compteur à l'autre, à saison égale</h5>
+              <p class="section-sub">Évolution par compteur depuis l'entrée en service</p>
             </div>
             <p id="qcecGrowthNote" class="method-note"></p>
             <div id="qcecGrowthBars" class="annual-bars" aria-labelledby="qcec-growth-title"></div>
@@ -59,7 +61,7 @@ window.OBS_FICHES = {
         slug: "avelo-quebec",
         page: "velo",
         eyebrow: "Vélo à Québec · àVélo",
-        title: "àVélo : saisonnalité et simulation de flux du vélopartage",
+        title: "àVélo : chaque saison dépasse la précédente",
         description:
           "Séries calibrées du vélopartage àVélo (RTC) à Québec : moyenne mobile sur 15 jours, volumes par année et simulation de flux à partir des stations publiques.",
         parent: "velo-quebec.html#tendance-quebec",
@@ -68,7 +70,8 @@ window.OBS_FICHES = {
         <section id="tendance-quebec" class="city-module" aria-labelledby="avelo-seasonal-title">
           <div class="section-heading">
             <p class="eyebrow">àVélo · Saisonnalité</p>
-            <h4 id="avelo-seasonal-title">Comparaison des moyennes glissantes sur 15 jours</h4>
+            <h4 id="avelo-seasonal-title">Chaque saison àVélo dépasse la précédente</h4>
+            <p class="section-sub">Comparaison des moyennes glissantes sur 15 jours</p>
           </div>
           <div class="method-note">
             <p>
@@ -86,7 +89,8 @@ window.OBS_FICHES = {
             </figure>
 
             <aside class="annual-panel" aria-labelledby="avelo-annual-title">
-              <h4 id="avelo-annual-title">Volumes par année</h4>
+              <h4 id="avelo-annual-title">De 185 000 à près de 1,3 million de trajets en trois saisons</h4>
+              <p class="section-sub">Volumes par année</p>
               <div id="aveloAnnualBars" class="annual-bars"></div>
             </aside>
           </div>
@@ -95,7 +99,8 @@ window.OBS_FICHES = {
         <section id="flux-quebec" class="city-module animation-module" aria-labelledby="quebec-animation-title">
           <div class="section-heading">
             <p class="eyebrow">àVélo · Simulations calibrées</p>
-            <h4 id="quebec-animation-title">Simulation de flux</h4>
+            <h4 id="quebec-animation-title">Une journée typique simulée : environ 10 000 trajets sur 221 stations</h4>
+            <p class="section-sub">Simulation de flux</p>
           </div>
           <div class="method-note">
             <p>
