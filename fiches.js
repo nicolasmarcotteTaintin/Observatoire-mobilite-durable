@@ -171,10 +171,6 @@ window.OBS_FICHES = {
               <figcaption id="tcPotentialCaption">Indice de potentiel non réalisé de transport en commun, par arrondissement de Montréal.</figcaption>
             </figure>
 
-            <aside class="annual-panel tcpot-ranking-panel" aria-labelledby="tcpot-ranking-title">
-              <h4 id="tcpot-ranking-title">Zones les plus dépendantes de l'auto</h4>
-              <div id="tcPotentialRanking" class="annual-bars"></div>
-            </aside>
           </div>
 
           <p class="qcec-source">

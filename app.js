@@ -1526,6 +1526,19 @@
     }
     const pathOf = (rings) =>
       rings.map((ring) => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z").join(" ");
+    let tipTimer = null;
+    const hideTip = () => {
+      if (tip) tip.setAttribute("hidden", "");
+      clearTimeout(tipTimer);
+    };
+    // iOS/mobile : l'infobulle se referme d'elle-même et au moindre défilement.
+    window.addEventListener("scroll", hideTip, { passive: true });
+    const placeTip = (event) => {
+      if (!tip || !tipHost) return;
+      const rect = tipHost.getBoundingClientRect();
+      tip.style.left = `${Math.min(rect.width - 20, event.clientX - rect.left + 14)}px`;
+      tip.style.top = `${event.clientY - rect.top + 14}px`;
+    };
     const attachTip = (el, lines) => {
       const show = () => {
         if (!tip) return;
@@ -1534,19 +1547,20 @@
           .join("");
         tip.removeAttribute("hidden");
       };
+      el.addEventListener("click", (event) => {
+        show();
+        placeTip(event);
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(hideTip, 3500);
+      });
       el.addEventListener("mouseenter", show);
       el.addEventListener("focus", show);
-      el.addEventListener("mousemove", (event) => {
-        if (!tip || !tipHost) return;
-        const rect = tipHost.getBoundingClientRect();
-        tip.style.left = `${Math.min(rect.width - 20, event.clientX - rect.left + 14)}px`;
-        tip.style.top = `${event.clientY - rect.top + 14}px`;
-      });
-      el.addEventListener("mouseleave", () => tip && tip.setAttribute("hidden", ""));
-      el.addEventListener("blur", () => tip && tip.setAttribute("hidden", ""));
+      el.addEventListener("mousemove", placeTip);
+      el.addEventListener("mouseleave", hideTip);
+      el.addEventListener("blur", hideTip);
     };
     const pctLabel = (pct) =>
-      pct === null ? "donnée non publiée" : `${fixedOneDecimal.format(pct)} % des navetteurs en auto`;
+      pct === null ? "donnée non publiée" : `${fixedOneDecimal.format(pct)} % en auto`;
 
     // 1) couche de secours : unités CMM hors RMR (aucun secteur ne les couvre)
     unites
@@ -1556,7 +1570,7 @@
         el.setAttribute("d", pathOf(row.rings));
         el.setAttribute("class", "tcpot-shape");
         el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
-        attachTip(el, [`<strong>${row.name}</strong>`, pctLabel(row.autoPct), "Donnée municipale (hors RMR)"]);
+        attachTip(el, [`<strong>${row.name}</strong>`, pctLabel(row.autoPct)]);
         svg.append(el);
       });
 
@@ -1566,11 +1580,7 @@
       el.setAttribute("d", pathOf(row.rings));
       el.setAttribute("class", "tcpot-shape tcpot-tract");
       el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
-      attachTip(el, [
-        `<strong>${row.label || "Secteur"}</strong>`,
-        pctLabel(row.autoPct),
-        `Secteur de recensement ${row.id}`,
-      ]);
+      attachTip(el, [`<strong>${row.label || "Secteur"} · ${row.id}</strong>`, pctLabel(row.autoPct)]);
       svg.append(el);
     });
 
@@ -1731,26 +1741,6 @@
         <span>${MIN} %</span>
         <span class="tcpot-legend-bar" style="background: linear-gradient(90deg, ${stops})"></span>
         <span>${MAX} %+ en auto</span>`;
-    }
-
-    const ranking = $("#tcPotentialRanking");
-    if (ranking) {
-      ranking.replaceChildren();
-      unites
-        .filter((row) => row.autoPct !== null && (row.population || 0) >= 1000)
-        .sort((a, b) => b.autoPct - a.autoPct)
-        .slice(0, 6)
-        .forEach((row) => {
-          const item = document.createElement("div");
-          item.className = "annual-row";
-          item.innerHTML = `
-            <span class="annual-year tcpot-rank-name">${row.name}</span>
-            <span class="annual-track">
-              <span class="annual-bar" style="width: ${row.autoPct.toFixed(1)}%; background: ${heatColor(row.autoPct)}"></span>
-              <span class="annual-value">${fixedOneDecimal.format(row.autoPct)} %</span>
-            </span>`;
-          ranking.append(item);
-        });
     }
 
     const caption = $("#tcPotentialCaption");

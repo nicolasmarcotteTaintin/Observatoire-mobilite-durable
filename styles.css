@@ -1445,9 +1445,8 @@ h4 {
 /* --- Transport en commun : carte de chaleur du potentiel non réalisé --- */
 .tcpot-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.5fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  align-items: start;
 }
 
 .tcpot-map-panel {
@@ -1591,14 +1590,6 @@ h4 {
 
 .tcpot-tip-name {
   margin-bottom: 3px;
-}
-
-.tcpot-rank-name {
-  font-size: 12px;
-}
-
-.tcpot-ranking-panel .annual-row {
-  grid-template-columns: minmax(0, 118px) 1fr;
 }
 
 .qcec-chart-wrap {
