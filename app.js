@@ -1481,13 +1481,13 @@
     const PARAMS = [
       {
         key: "autos",
-        label: "Autos par habitant",
-        raw: (row) => row.vehiculesPer1000,
+        label: "Navette en auto",
+        raw: (row) => row.autoPct,
         display: (row) =>
-          row.vehiculesPer1000 === null
-            ? "véhicules : donnée indisponible"
-            : `${row.vehiculesPer1000} véh./1 000 hab.${row.approx ? " (approx.)" : ""}`,
-        invert: false, // plus d'autos = plus chaud
+          row.autoPct === null
+            ? "navette auto : donnée indisponible"
+            : `${fixedOneDecimal.format(row.autoPct)} % des navetteurs en auto`,
+        invert: false, // plus de navette auto = plus chaud
       },
       {
         key: "desserte",
@@ -1509,7 +1509,7 @@
         display: (row) =>
           row.revenuMedian === null
             ? "revenu : donnée indisponible"
-            : `${number.format(row.revenuMedian)} $ (ménages, 2020)`,
+            : `${number.format(row.revenuMedian)} $ (ménages, 2020)${row.approx ? " (approx.)" : ""}`,
         invert: true, // revenu bas = plus chaud
       },
     ];
@@ -1631,7 +1631,9 @@
         ranking.replaceChildren();
         rows
           .map((row, index) => ({ row, score: scores[index] }))
-          .filter((entry) => entry.score !== null)
+          // micro-municipalités (< 1 000 hab.) : gardées sur la carte mais exclues
+          // du palmarès, où un seul paramètre disponible fausserait le rang.
+          .filter((entry) => entry.score !== null && (entry.row.population || 0) >= 1000)
           .sort((a, b) => b.score - a.score)
           .slice(0, 6)
           .forEach(({ row, score }) => {

@@ -18,12 +18,43 @@ for (const f of fs.readdirSync(path.join(__dirname, "stops2")).filter((x) => /^s
   stops[Number(f.slice(1, -5))] = { bus: c[0] || 0, metro: c[1] || 0, rem: c[2] || 0, train: c[3] || 0 };
 }
 
-// --- SAAQ : véhicules AU par code géographique ---
-const saaq = {};
-for (const line of fs.readFileSync(path.join(__dirname, "saaq_by_cg.txt"), "utf8").trim().split("\n")) {
-  const [cg, n] = line.split(" ");
-  saaq[cg] = Number(n);
+// --- Navette en auto (Recensement 2021, id 2603 total / 2604 auto) ---
+// Municipalités : taux C10 du profil des CSD. Arrondissements : agrégation des
+// secteurs de recensement (comptes C1) affectés via ct_assign.json.
+const TAIL = /,(260[34]),"[^"]*",([^,]*),(\d*),"[^"]*",\d*,"[^"]*",\d*,"[^"]*",([0-9.]*)/;
+const csdAuto = {};
+{
+  const acc = {};
+  for (const line of fs.readFileSync(path.join(__dirname, "csd_commute.txt"), "latin1").trim().split("\n")) {
+    const g = line.match(/^2021,"[^"]*","24(\d{5})","Census subdivision"/);
+    const t = line.match(TAIL);
+    if (!g || !t) continue;
+    (acc[g[1]] = acc[g[1]] || {})[t[1]] = { c1: Number(t[3]), rate: Number(t[4]) };
+  }
+  for (const [cg, v] of Object.entries(acc)) {
+    if (v["2604"] && Number.isFinite(v["2604"].rate) && v["2604"].rate > 0) csdAuto[cg] = v["2604"].rate;
+  }
 }
+const ctAssign = JSON.parse(fs.readFileSync(path.join(__dirname, "ct_assign.json"), "utf8"));
+const arrAuto = {};
+{
+  const acc = {}; // slug -> {total, car}
+  for (const line of fs.readFileSync(path.join(__dirname, "ct_commute.txt"), "latin1").trim().split("\n")) {
+    const g = line.match(/^2021,"[^"]*","([0-9.]+)","Census tract"/);
+    const t = line.match(TAIL);
+    if (!g || !t) continue;
+    const slug = ctAssign[g[1]];
+    if (!slug) continue;
+    const a = (acc[slug] = acc[slug] || { total: 0, car: 0 });
+    if (t[1] === "2603") a.total += Number(t[3]) || 0;
+    else a.car += Number(t[3]) || 0;
+  }
+  for (const [slug, v] of Object.entries(acc)) {
+    if (v.total > 0) arrAuto[slug] = Math.round((1000 * v.car) / v.total) / 10;
+  }
+  console.log("navette arrondissements:", Object.keys(arrAuto).length);
+}
+console.log("navette municipalités:", Object.keys(csdAuto).length);
 
 // --- Recensement : revenu médian des ménages (2020) par CSD (ALT_GEO_CODE=24+mcode) ---
 const income = {};
@@ -41,55 +72,48 @@ console.log("revenus CSD:", Object.keys(income).length);
 //     ordres de grandeur à valider) ; véhicules : estimations publiées (Montréal),
 //     taux municipal SAAQ appliqué (Longueuil). ---
 const ARR = {
-  "ville-marie": { population: 103017, revenuMedian: 58000, vehiculesPer1000: 320 },
-  "le-plateau-mont-royal": { population: 110329, revenuMedian: 62000, vehiculesPer1000: 270 },
-  "lachine": { population: 46971, revenuMedian: 61000, vehiculesPer1000: 520 },
-  "riviere-des-prairies-pointe-aux-trembles": { population: 114434, revenuMedian: 68000, vehiculesPer1000: 570 },
-  "anjou": { population: 45288, revenuMedian: 58000, vehiculesPer1000: 560 },
-  "mercier-hochelaga-maisonneuve": { population: 145589, revenuMedian: 55500, vehiculesPer1000: 420 },
-  "montreal-nord": { population: 86857, revenuMedian: 48000, vehiculesPer1000: 440 },
-  "ahuntsic-cartierville": { population: 134245, revenuMedian: 60500, vehiculesPer1000: 440 },
-  "villeray-saint-michel-parc-extension": { population: 144814, revenuMedian: 49500, vehiculesPer1000: 360 },
-  "saint-leonard": { population: 80983, revenuMedian: 54000, vehiculesPer1000: 540 },
-  "rosemont-la-petite-patrie": { population: 146501, revenuMedian: 59500, vehiculesPer1000: 350 },
-  "outremont": { population: 26505, revenuMedian: 93000, vehiculesPer1000: 420 },
-  "lasalle": { population: 82933, revenuMedian: 59000, vehiculesPer1000: 510 },
-  "verdun": { population: 72820, revenuMedian: 63000, vehiculesPer1000: 390 },
-  "le-sud-ouest": { population: 84930, revenuMedian: 64000, vehiculesPer1000: 380 },
-  "saint-laurent": { population: 104366, revenuMedian: 65000, vehiculesPer1000: 520 },
-  "cote-des-neiges-notre-dame-de-grace": { population: 173729, revenuMedian: 55000, vehiculesPer1000: 380 },
-  "pierrefonds-roxboro": { population: 73194, revenuMedian: 78000, vehiculesPer1000: 600 },
-  "l-ile-bizard-sainte-genevieve": { population: 18948, revenuMedian: 92000, vehiculesPer1000: 680 },
+  "ville-marie": { population: 103017, revenuMedian: 58000 },
+  "le-plateau-mont-royal": { population: 110329, revenuMedian: 62000 },
+  "lachine": { population: 46971, revenuMedian: 61000 },
+  "riviere-des-prairies-pointe-aux-trembles": { population: 114434, revenuMedian: 68000 },
+  "anjou": { population: 45288, revenuMedian: 58000 },
+  "mercier-hochelaga-maisonneuve": { population: 145589, revenuMedian: 55500 },
+  "montreal-nord": { population: 86857, revenuMedian: 48000 },
+  "ahuntsic-cartierville": { population: 134245, revenuMedian: 60500 },
+  "villeray-saint-michel-parc-extension": { population: 144814, revenuMedian: 49500 },
+  "saint-leonard": { population: 80983, revenuMedian: 54000 },
+  "rosemont-la-petite-patrie": { population: 146501, revenuMedian: 59500 },
+  "outremont": { population: 26505, revenuMedian: 93000 },
+  "lasalle": { population: 82933, revenuMedian: 59000 },
+  "verdun": { population: 72820, revenuMedian: 63000 },
+  "le-sud-ouest": { population: 84930, revenuMedian: 64000 },
+  "saint-laurent": { population: 104366, revenuMedian: 65000 },
+  "cote-des-neiges-notre-dame-de-grace": { population: 173729, revenuMedian: 55000 },
+  "pierrefonds-roxboro": { population: 73194, revenuMedian: 78000 },
+  "l-ile-bizard-sainte-genevieve": { population: 18948, revenuMedian: 92000 },
   // Longueuil (arrondissements) — population Recensement 2021 ; revenu : profils publiés.
-  "le-vieux-longueuil": { population: 140103, revenuMedian: 62000, vehiculesPer1000: null },
-  "saint-hubert": { population: 84354, revenuMedian: 70000, vehiculesPer1000: null },
-  "greenfield-park": { population: 17337, revenuMedian: 64000, vehiculesPer1000: null },
+  "le-vieux-longueuil": { population: 140103, revenuMedian: 62000 },
+  "saint-hubert": { population: 84354, revenuMedian: 70000 },
+  "greenfield-park": { population: 17337, revenuMedian: 64000 },
 };
 
 // --- fusion ---
 const rows = units.map((u) => {
   const st = stops[u.osmId];
   if (!st) throw new Error("arrêts manquants: " + u.name + " (" + u.osmId + ")");
-  let population, revenuMedian, vehiculesPer1000;
+  let population, revenuMedian, autoPct;
   let approx = false;
   if (u.type === "arrondissement") {
     const a = ARR[u.slug];
     if (!a) throw new Error("données arr. manquantes: " + u.slug);
     population = a.population;
     revenuMedian = a.revenuMedian;
-    if (a.vehiculesPer1000 === null) {
-      // taux municipal SAAQ (Longueuil) appliqué à l'arrondissement
-      const lgl = units.filter((x) => x.parent === "Longueuil").reduce((s, x) => s + (ARR[x.slug].population || 0), 0);
-      vehiculesPer1000 = Math.round((saaq[u.mcode] / lgl) * 1000);
-    } else {
-      vehiculesPer1000 = a.vehiculesPer1000;
-      approx = true; // estimation publiée, pas de donnée SAAQ par arrondissement
-    }
-    if (u.parent === "Montréal") approx = true;
+    autoPct = arrAuto[u.slug] ?? null;
+    approx = true; // revenu : profil publié, pas de donnée ouverte par arrondissement
   } else {
     population = u.population;
     revenuMedian = income[u.mcode] ?? null;
-    vehiculesPer1000 = population ? Math.round(((saaq[u.mcode] || 0) / population) * 1000) : null;
+    autoPct = csdAuto[u.mcode] ?? null;
   }
   return {
     slug: u.slug,
@@ -99,7 +123,7 @@ const rows = units.map((u) => {
     areaKm2: u.areaKm2,
     population,
     revenuMedian,
-    vehiculesPer1000,
+    autoPct,
     approx,
     arretsBus: st.bus,
     stationsMetro: st.metro,
@@ -111,7 +135,7 @@ const rows = units.map((u) => {
 
 // unités sans revenu (petites municipalités supprimées du recensement) : signaler
 rows.filter((r) => r.revenuMedian === null).forEach((r) => console.log("  sans revenu:", r.name));
-rows.filter((r) => !r.vehiculesPer1000).forEach((r) => console.log("  sans véhicules:", r.name));
+rows.filter((r) => r.autoPct === null).forEach((r) => console.log("  sans navette:", r.name));
 
 // --- projection viewBox ---
 const W = 960;
@@ -143,8 +167,7 @@ const js = `// Potentiel non réalisé de transport en commun — Communauté m�
 // Desserte : arrêts de bus, stations de métro, stations du REM et gares (OSM).
 // Population : MAMH (répertoire des municipalités) et Recensement 2021 (arrondissements).
 // Revenu médian des ménages 2020 : Recensement 2021 (profil des CSD); arrondissements :
-// ordres de grandeur publiés (approx). Véhicules autos/camions légers : SAAQ 2022 par
-// municipalité; arrondissements de Montréal : estimations publiées (approx).
+// ordres de grandeur publiés (approx). Navette en auto : Recensement 2021 (CSD; arrondissements par agrégation des secteurs de recensement).
 window.OBS_TRANSIT_POTENTIEL = ${JSON.stringify({ updated: "2026-07", view: { width: W, height: H }, arrondissements: rows })};
 `;
 fs.writeFileSync(path.join(__dirname, "transit-potential.js"), js);

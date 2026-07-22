@@ -9,16 +9,23 @@ Régénère `data/transit-potential.js` (102 unités : 80 municipalités CMM +
    simplification (~60 m), superficies; écrit `cmm_units.json` + `units.txt`.
 4. `./fetch_stops2.sh` — arrêts de bus, stations de métro, stations du REM
    (`station=light_rail`) et gares par unité (OSM).
-5. `node gen_transit_data2.js` — fusion des indicateurs + projection viewBox,
+5. `node assign_ct.js` — affecte les secteurs de recensement de Montréal et de
+   Longueuil aux arrondissements (points représentatifs des AD du GAF 2021,
+   vote majoritaire par point-dans-polygone) ; écrit `ct_assign.json`.
+6. `node gen_transit_data3.js` — fusion des indicateurs + projection viewBox,
    écrit `transit-potential.js` (copier dans `data/`).
 
 Entrées téléchargées par les scripts ou à déposer dans le dossier de travail :
 - `MUN.csv` — répertoire des municipalités (MAMH, Données Québec) : population,
   codes géographiques, appartenance CMM.
-- `saaq_by_cg.txt` — comptage des véhicules AU (autos + camions légers) par code
-  géographique, extrait en flux du CSV SAAQ « Véhicules en circulation 2022 ».
 - `census_income_csd.txt` — lignes « Median total income of household in 2020 »
-  du profil du recensement 2021 (fichier CSV des subdivisions du Québec).
+  du profil du recensement 2021 (CSV des subdivisions du Québec).
+- `csd_commute.txt` / `ct_commute.txt` — lignes 2603 (total) et 2604 (« Car,
+  truck or van ») des profils 2021 des subdivisions et des secteurs de
+  recensement (navette en auto).
+- `2021_92-151_X.csv` — fichier d'attributs géographiques 2021 (points
+  représentatifs des aires de diffusion), pour `assign_ct.js`.
 
-Arrondissements de Montréal : revenu médian et motorisation issus des profils
-publiés (approximations, drapeau `approx`) — pas de données ouvertes à cette échelle.
+Arrondissements : le revenu médian reste tiré des profils publiés (drapeau
+`approx`) — pas de donnée ouverte à cette échelle. La navette en auto, elle,
+est réelle partout (agrégation des secteurs de recensement).

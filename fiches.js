@@ -142,7 +142,7 @@ window.OBS_FICHES = {
         eyebrow: "Transport en commun · Grand Montréal",
         title: "Potentiel non réalisé de transport en commun",
         description:
-          "Carte de chaleur de la Communauté métropolitaine de Montréal (Montréal et Longueuil par arrondissement) combinant motorisation, faible desserte — métro, REM, gares et bus — et revenu médian. Chaque paramètre peut être retiré de l'indice.",
+          "Carte de chaleur de la Communauté métropolitaine de Montréal (Montréal et Longueuil par arrondissement) combinant navette en auto, faible desserte — métro, REM, gares et bus — et revenu médian. Chaque paramètre peut être retiré de l'indice.",
         parent: "transport-commun.html#potentiel-tc",
       },
       markup: `
@@ -153,7 +153,7 @@ window.OBS_FICHES = {
           </div>
           <div class="method-note">
             <p>
-              L'indice couvre les 82 municipalités de la CMM — Montréal et Longueuil détaillées par arrondissement — et combine trois paramètres : <strong>autos par habitant</strong> (véhicules de promenade SAAQ 2022 par municipalité; arrondissements montréalais : estimations publiées), <strong>faible desserte</strong> (arrêts de bus, stations de métro, <strong>stations du REM</strong> et gares recensés dans OpenStreetMap, croisés à la superficie et à la population) et <strong>revenu médian des ménages</strong> (Recensement 2021; plus le revenu est bas, plus la carte est chaude). Chaque paramètre peut être retiré de l'indice ci-dessous. Plus une zone est <strong>chaude</strong>, plus le potentiel d'amélioration du transport en commun y est grand.
+              L'indice couvre les 82 municipalités de la CMM — Montréal et Longueuil détaillées par arrondissement — et combine trois paramètres : <strong>navette en auto</strong> (part des travailleurs se déplaçant en auto, Recensement 2021; par municipalité, et par agrégation des secteurs de recensement pour les arrondissements), <strong>faible desserte</strong> (arrêts de bus, stations de métro, <strong>stations du REM</strong> et gares recensés dans OpenStreetMap, croisés à la superficie et à la population) et <strong>revenu médian des ménages</strong> (Recensement 2021; plus le revenu est bas, plus la carte est chaude). Chaque paramètre peut être retiré de l'indice ci-dessous. Plus une zone est <strong>chaude</strong>, plus le potentiel d'amélioration du transport en commun y est grand.
             </p>
           </div>
 
@@ -175,7 +175,7 @@ window.OBS_FICHES = {
           </div>
 
           <p class="qcec-source">
-            Sources : géométrie et desserte (métro, REM, gares, bus) <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL, juillet 2026); population, <a href="https://www.donneesquebec.ca/recherche/dataset/repertoire-des-municipalites-du-quebec" target="_blank" rel="noopener noreferrer">répertoire des municipalités (MAMH)</a>; revenu médian des ménages 2020, Recensement 2021 (profil des subdivisions); véhicules autos et camions légers, <a href="https://www.donneesquebec.ca/recherche/dataset/vehicules-en-circulation" target="_blank" rel="noopener noreferrer">SAAQ 2022</a>. Arrondissements de Montréal : revenu et motorisation issus des profils publiés (approximations).
+            Sources : géométrie et desserte (métro, REM, gares, bus) <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL, juillet 2026); population, <a href="https://www.donneesquebec.ca/recherche/dataset/repertoire-des-municipalites-du-quebec" target="_blank" rel="noopener noreferrer">répertoire des municipalités (MAMH)</a>; navette en auto et revenu médian des ménages 2020, Recensement 2021 (profils des subdivisions et des secteurs de recensement, Statistique Canada). Revenu des arrondissements de Montréal et de Longueuil : profils publiés (approximations).
           </p>
         </section>`,
     },
