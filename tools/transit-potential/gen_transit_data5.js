@@ -142,6 +142,7 @@ const metroLines = metro.lines.map((l) => ({
   ref: l.ref,
   name: l.name,
   colour: l.colour,
+  dashed: l.dashed || false,
   segs: l.segs.map((seg) => seg.map(([lon, lat]) => project([[[lon, lat]]])[0][0])),
 }));
 const nearLine = (lon, lat) => {

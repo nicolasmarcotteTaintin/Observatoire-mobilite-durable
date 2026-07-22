@@ -45,6 +45,13 @@ for (const n of nodes) {
   seen.add(name);
   stations.push({ name, lon: n.lon, lat: n.lat });
 }
+// Prolongement de la ligne bleue (en chantier) : tracé pointillé
+const bleu = JSON.parse(fs.readFileSync("bleue_raw.json", "utf8")).elements
+  .filter((w) => /Ligne Bleue \(prolongement\)/i.test(w.tags.name || ""))
+  .map((w) => simplify(w.geometry.map((p) => [p.lon, p.lat]), 12));
+byRef["5p"] = { ref: "5p", name: "Prolongement de la ligne bleue (en chantier)", colour: "#3465B4", dashed: true, segs: bleu };
+console.log("prolongement bleu:", bleu.length, "segments");
+
 // Gares de train (exo / VIA), hors REM (station=light_rail)
 const garesRaw = JSON.parse(fs.readFileSync("gares_raw.json", "utf8")).elements;
 const gares = [];

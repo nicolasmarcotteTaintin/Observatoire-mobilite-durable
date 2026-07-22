@@ -1523,8 +1523,8 @@
     svg.append(title, desc);
 
     const tipHost = svg.closest(".tcpot-map-panel");
-    let tip = null;
-    if (tipHost) {
+    let tip = tipHost ? tipHost.querySelector(".tcpot-tip") : null;
+    if (tipHost && !tip) {
       tip = document.createElement("div");
       tip.className = "qcec-tip tcpot-tip";
       tip.setAttribute("hidden", "");
@@ -1614,6 +1614,9 @@
         el.setAttribute("d", segsPath(line.segs));
         el.setAttribute("class", "tcpot-metro-line");
         el.style.stroke = line.colour;
+        if (line.dashed) {
+          el.setAttribute("stroke-dasharray", "7 6");
+        }
         const lineTitle = document.createElementNS(ns, "title");
         lineTitle.textContent = line.name;
         el.append(lineTitle);
@@ -1635,20 +1638,27 @@
     // --- interactivité : zoom (molette, pincement, boutons) et déplacement ---
     const W = source.view.width;
     const H = source.view.height;
-    const vb = { x: 0, y: 0, w: W, h: H };
+    // Sur écran étroit (mobile), cadre plus vertical : la carte remplit la
+    // hauteur (aspect portrait) et se déplace latéralement d'un glissement —
+    // le défilement vertical de la page reste au navigateur.
+    const isNarrow =
+      typeof window.matchMedia === "function" && window.matchMedia("(max-width: 760px)").matches;
+    const ASPECT = isNarrow ? Math.max(H / W, 1.25) : H / W;
+    const FIT_W = Math.min(W, H / ASPECT);
+    const vb = { x: (W - FIT_W) / 2, y: 0, w: FIT_W, h: FIT_W * ASPECT };
     const MAX_ZOOM = 12;
     const applyView = () => {
       svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
-      const zoomed = vb.w < W * 0.999;
+      const zoomed = vb.w < FIT_W * 0.999;
       svg.classList.toggle("is-zoomed", zoomed);
       // à 1x, un doigt fait défiler la page; zoomé, il déplace la carte
       svg.style.touchAction = zoomed ? "none" : "pan-y";
     };
     const setView = (x, y, w) => {
-      vb.w = Math.min(W, Math.max(W / MAX_ZOOM, w));
-      vb.h = vb.w * (H / W);
+      vb.w = Math.min(FIT_W, Math.max(W / MAX_ZOOM, w));
+      vb.h = vb.w * ASPECT;
       vb.x = Math.min(Math.max(x, 0), W - vb.w);
-      vb.y = Math.min(Math.max(y, 0), H - vb.h);
+      vb.y = Math.min(Math.max(y, 0), Math.max(0, H - vb.h));
       applyView();
     };
     const clientToSvg = (event) => {
@@ -1660,7 +1670,7 @@
     };
     const zoomAt = (px, py, factor) => {
       const w = vb.w * factor;
-      const clamped = Math.min(W, Math.max(W / MAX_ZOOM, w));
+      const clamped = Math.min(FIT_W, Math.max(W / MAX_ZOOM, w));
       const ratio = clamped / vb.w;
       setView(px - (px - vb.x) * ratio, py - (py - vb.y) * ratio, clamped);
     };
@@ -1727,7 +1737,7 @@
       [
         ["+", "Zoomer", () => zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 1 / 1.5)],
         ["−", "Dézoomer", () => zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 1.5)],
-        ["⟲", "Réinitialiser la vue", () => setView(0, 0, W)],
+        ["⟲", "Réinitialiser la vue", () => setView((W - FIT_W) / 2, 0, FIT_W)],
       ].forEach(([labelText, ariaLabel, onClick]) => {
         const button = document.createElement("button");
         button.type = "button";
@@ -1739,6 +1749,13 @@
       tipHost.append(controls);
     }
     applyView();
+    // recadrer si l'orientation/la largeur d'écran change de catégorie
+    if (typeof window.matchMedia === "function") {
+      const mq = window.matchMedia("(max-width: 760px)");
+      if (mq.addEventListener) {
+        mq.addEventListener("change", () => renderCommuteMap({ data: source, svg: svgSel, legend: legendSel, caption: captionSel }));
+      }
+    }
 
     const legend = $(legendSel);
     if (legend) {
