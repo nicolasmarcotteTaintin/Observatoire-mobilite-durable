@@ -1533,6 +1533,12 @@
     const pathOf = (rings) =>
       rings.map((ring) => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z").join(" ");
     let tipTimer = null;
+    // iOS émet des événements souris émulés autour du tap : on note le type de
+    // pointeur réel pour ignorer le suivi "hover" quand l'interaction est tactile.
+    let lastPointerType = "mouse";
+    svg.addEventListener("pointerdown", (event) => {
+      lastPointerType = event.pointerType || "mouse";
+    }, true);
     const hideTip = () => {
       if (tip) tip.setAttribute("hidden", "");
       clearTimeout(tipTimer);
@@ -1590,10 +1596,16 @@
         clearTimeout(tipTimer);
         tipTimer = setTimeout(hideTip, 3500);
       });
-      el.addEventListener("mouseenter", show);
+      el.addEventListener("mouseenter", () => {
+        if (lastPointerType !== "touch") show();
+      });
       el.addEventListener("focus", show);
-      el.addEventListener("mousemove", placeTip);
-      el.addEventListener("mouseleave", hideTip);
+      el.addEventListener("mousemove", (event) => {
+        if (lastPointerType !== "touch") placeTip(event);
+      });
+      el.addEventListener("mouseleave", () => {
+        if (lastPointerType !== "touch") hideTip();
+      });
       el.addEventListener("blur", hideTip);
     };
     const pctLabel = (pct) =>
@@ -1722,20 +1734,29 @@
     const pointers = new Map();
     let pinchDist = 0;
     svg.addEventListener("pointerdown", (event) => {
-      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      pointers.set(event.pointerId, { last: [event.clientX, event.clientY], start: [event.clientX, event.clientY], panning: false });
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        pinchDist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        pinchDist = Math.hypot(a.last[0] - b.last[0], a.last[1] - b.last[1]);
       }
-      svg.setPointerCapture(event.pointerId);
+      if (svg.setPointerCapture) {
+        try { svg.setPointerCapture(event.pointerId); } catch (error) { /* pointeur déjà relâché */ }
+      }
     });
     svg.addEventListener("pointermove", (event) => {
       if (!pointers.has(event.pointerId)) return;
-      const prev = pointers.get(event.pointerId);
-      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      const state = pointers.get(event.pointerId);
+      const prev = state.last;
+      state.last = [event.clientX, event.clientY];
       const rect = svg.getBoundingClientRect();
       if (pointers.size === 1) {
-        const panOk = event.pointerType === "mouse" ? event.buttons === 1 : vb.w < W * 0.999;
+        // zone morte : un léger tremblement pendant un tap ne déplace pas la carte
+        if (!state.panning && Math.hypot(event.clientX - state.start[0], event.clientY - state.start[1]) > 6) {
+          state.panning = true;
+        }
+        const panOk =
+          state.panning &&
+          (event.pointerType === "mouse" ? event.buttons === 1 : vb.w < W * 0.999);
         if (panOk) {
           setView(
             vb.x - ((event.clientX - prev[0]) / rect.width) * vb.w,
@@ -1746,9 +1767,9 @@
       } else if (pointers.size === 2) {
         event.preventDefault();
         const [a, b] = [...pointers.values()];
-        const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const dist = Math.hypot(a.last[0] - b.last[0], a.last[1] - b.last[1]);
         if (pinchDist > 0 && dist > 0) {
-          const mid = { clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 };
+          const mid = { clientX: (a.last[0] + b.last[0]) / 2, clientY: (a.last[1] + b.last[1]) / 2 };
           const [px, py] = clientToSvg(mid);
           zoomAt(px, py, pinchDist / dist);
         }
