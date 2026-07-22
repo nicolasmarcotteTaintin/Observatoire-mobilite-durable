@@ -153,7 +153,7 @@ window.OBS_FICHES = {
           </div>
           <div class="method-note">
             <p>
-              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> (675 secteurs). L'emprise couvre Laval au nord, l'île de Montréal et Longueuil au sud; les limites des municipalités et des arrondissements sont tracées en repérage. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
+              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> (675 secteurs). L'emprise couvre Laval au nord, l'île de Montréal et Longueuil au sud; les limites des municipalités et des arrondissements sont tracées en repérage, et le réseau du métro (lignes et stations) est superposé. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
             </p>
           </div>
 
@@ -173,7 +173,7 @@ window.OBS_FICHES = {
           </div>
 
           <p class="qcec-source">
-            Sources : navette en auto, Recensement 2021 (profils des secteurs de recensement et des subdivisions, Statistique Canada); limites des secteurs, fichier des limites cartographiques 2021 (Statistique Canada); limites municipales, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL); population, <a href="https://www.donneesquebec.ca/recherche/dataset/repertoire-des-municipalites-du-quebec" target="_blank" rel="noopener noreferrer">répertoire des municipalités (MAMH)</a>.
+            Sources : navette en auto, Recensement 2021 (profils des secteurs de recensement et des subdivisions, Statistique Canada); limites des secteurs, fichier des limites cartographiques 2021 (Statistique Canada); limites municipales et tracé du métro, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL); population, <a href="https://www.donneesquebec.ca/recherche/dataset/repertoire-des-municipalites-du-quebec" target="_blank" rel="noopener noreferrer">répertoire des municipalités (MAMH)</a>.
           </p>
         </section>`,
     },

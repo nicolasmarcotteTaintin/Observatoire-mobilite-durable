@@ -22,6 +22,7 @@ const keepUnit = (u) => u.type === "arrondissement" || ISLAND_MUNIS.has(u.name);
 const tracts = JSON.parse(fs.readFileSync(path.join(__dirname, "mtl_tracts.json"), "utf8"));
 const ctCsd = JSON.parse(fs.readFileSync(path.join(__dirname, "ct_csd.json"), "utf8"));
 const ctAssign = JSON.parse(fs.readFileSync(path.join(__dirname, "ct_assign.json"), "utf8"));
+const metro = JSON.parse(fs.readFileSync(path.join(__dirname, "metro.json"), "utf8"));
 
 // --- taux de navette en auto ---
 const TAIL = /,(260[34]),"[^"]*",([^,]*),(\d*),"[^"]*",\d*,"[^"]*",\d*,"[^"]*",([0-9.]*)/;
@@ -129,6 +130,33 @@ const project = (rings) =>
 unitRows.forEach((r) => (r.rings = project(r.rings)));
 tractRows.forEach((r) => (r.rings = project(r.rings)));
 
+// --- métro : lignes (couleurs officielles OSM) + stations proches d'une ligne ---
+const metroLines = metro.lines.map((l) => ({
+  ref: l.ref,
+  name: l.name,
+  colour: l.colour,
+  segs: l.segs.map((seg) => seg.map(([lon, lat]) => project([[[lon, lat]]])[0][0])),
+}));
+const nearLine = (lon, lat) => {
+  const mx = 111320 * Math.cos(45.5 * Math.PI / 180), my = 110540;
+  for (const l of metro.lines) for (const seg of l.segs) for (let i = 0; i < seg.length - 1; i++) {
+    const ax = seg[i][0] * mx, ay = seg[i][1] * my;
+    const bx = seg[i + 1][0] * mx, by = seg[i + 1][1] * my;
+    const px = lon * mx, py = lat * my;
+    const dx = bx - ax, dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(px - (ax + t * dx), py - (ay + t * dy)) < 250) return true;
+  }
+  return false;
+};
+const metroStations = metro.stations
+  .filter((s) => nearLine(s.lon, s.lat))
+  .map((s) => {
+    const [[pt]] = project([[[s.lon, s.lat]]]);
+    return { name: s.name, x: pt[0], y: pt[1] };
+  });
+console.log("métro:", metroLines.length, "lignes,", metroStations.length, "stations retenues");
+
 unitRows.sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
 const payload = {
@@ -136,6 +164,7 @@ const payload = {
   view: { width: W, height: H },
   unites: unitRows,
   secteurs: tractRows,
+  metro: { lines: metroLines, stations: metroStations },
 };
 const js = `// Navette en auto — part des travailleurs se déplaçant en auto, camion ou
 // fourgonnette (Recensement 2021, caractéristique 2604). Granularité : secteurs

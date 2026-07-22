@@ -15,7 +15,10 @@ Régénère `data/transit-potential.js` (102 unités : 80 municipalités CMM +
 6. `node parse_tracts.js` — extrait les ~1 000 secteurs de recensement de la
    RMR de Montréal du fichier des limites cartographiques 2021 (`lct_000b21a_e`,
    SHP/DBF, Lambert StatCan reprojeté en lon/lat, simplifié ~35 m).
-7. `node gen_transit_data5.js` — carte mono-variable « navette en auto »,
+7. `node process_metro.js` — condense les lignes du métro (relations OSM
+   route=subway, couleurs officielles) et déduplique les stations; écrit
+   `metro.json`.
+8. `node gen_transit_data5.js` — carte mono-variable « navette en auto »,
    emprise Laval / île de Montréal / Longueuil : secteurs de recensement
    (taux C10) + limites municipales en repérage; écrit `transit-potential.js`
    (copier dans `data/`). (`gen_transit_data4.js` : variante RMR+CMM complète;

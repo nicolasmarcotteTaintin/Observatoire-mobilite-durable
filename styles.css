@@ -1438,6 +1438,31 @@ h4 {
   pointer-events: none;
 }
 
+/* Métro superposé : liseré blanc + couleur officielle de la ligne + stations */
+.tcpot-metro-casing {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tcpot-metro-line {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tcpot-metro-station {
+  fill: #ffffff;
+  stroke: #15263a;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
 .tcpot-legend {
   display: flex;
   align-items: center;

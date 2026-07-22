@@ -1557,6 +1557,40 @@
       svg.append(el);
     });
 
+    // 4) métro : liseré blanc + trait à la couleur officielle de chaque ligne,
+    // puis stations (non interactif — les infobulles des secteurs restent actives).
+    if (source.metro) {
+      const segsPath = (segs) =>
+        segs.map((seg) => "M" + seg.map(([x, y]) => `${x} ${y}`).join("L")).join(" ");
+      source.metro.lines.forEach((line) => {
+        const casing = document.createElementNS(ns, "path");
+        casing.setAttribute("d", segsPath(line.segs));
+        casing.setAttribute("class", "tcpot-metro-casing");
+        svg.append(casing);
+      });
+      source.metro.lines.forEach((line) => {
+        const el = document.createElementNS(ns, "path");
+        el.setAttribute("d", segsPath(line.segs));
+        el.setAttribute("class", "tcpot-metro-line");
+        el.style.stroke = line.colour;
+        const lineTitle = document.createElementNS(ns, "title");
+        lineTitle.textContent = line.name;
+        el.append(lineTitle);
+        svg.append(el);
+      });
+      source.metro.stations.forEach((station) => {
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", String(station.x));
+        dot.setAttribute("cy", String(station.y));
+        dot.setAttribute("r", "2.3");
+        dot.setAttribute("class", "tcpot-metro-station");
+        const stTitle = document.createElementNS(ns, "title");
+        stTitle.textContent = station.name;
+        dot.append(stTitle);
+        svg.append(dot);
+      });
+    }
+
     const legend = $("#tcPotentialLegend");
     if (legend) {
       const stops = Array.from({ length: 11 }, (_, i) => heatColor(MIN + ((MAX - MIN) * i) / 10)).join(", ");
@@ -1589,7 +1623,7 @@
     const caption = $("#tcPotentialCaption");
     if (caption) {
       caption.textContent =
-        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée.";
+        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro superposé.";
     }
   }
 
