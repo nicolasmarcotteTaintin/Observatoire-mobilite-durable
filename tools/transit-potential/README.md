@@ -38,3 +38,10 @@ Entrées téléchargées par les scripts ou à déposer dans le dossier de trava
 Arrondissements : le revenu médian reste tiré des profils publiés (drapeau
 `approx`) — pas de donnée ouverte à cette échelle. La navette en auto, elle,
 est réelle partout (agrégation des secteurs de recensement).
+
+## Variante Québec
+
+`gen_transit_data_qc.js` produit `transit-potential-quebec.js` (176 secteurs de
+recensement de la RMR de Québec, emprise Québec/Lévis/enclaves; repérage par
+arrondissements OSM niveau 9). Mêmes entrées que la carte de Montréal
+(limites `lct_000b21a_e`, profil des secteurs, GAF), filtrées sur la RMR 421.

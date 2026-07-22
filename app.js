@@ -1483,8 +1483,14 @@
   // maximale : secteurs de recensement de la RMR (986 avec taux publié), avec
   // couche municipale CMM en repérage et en secours hors RMR.
   function initTransitPotential() {
-    const source = window.OBS_TRANSIT_POTENTIEL;
-    const svg = $("#tcPotentialMap");
+    [
+      { data: window.OBS_TRANSIT_POTENTIEL, svg: "#tcPotentialMap", legend: "#tcPotentialLegend", caption: "#tcPotentialCaption" },
+      { data: window.OBS_TRANSIT_POTENTIEL_QC, svg: "#tcPotentialMapQc", legend: "#tcPotentialLegendQc", caption: "#tcPotentialCaptionQc" },
+    ].forEach((config) => renderCommuteMap(config));
+  }
+
+  function renderCommuteMap({ data: source, svg: svgSel, legend: legendSel, caption: captionSel }) {
+    const svg = $(svgSel);
     if (!source || !svg || !source.secteurs) {
       return;
     }
@@ -1508,10 +1514,10 @@
 
     svg.replaceChildren();
     const title = document.createElementNS(ns, "title");
-    title.id = "tcpotMapTitle";
+    title.id = svg.id + "Title";
     title.textContent = "Part de la navette en auto par secteur de recensement";
     const desc = document.createElementNS(ns, "desc");
-    desc.id = "tcpotMapDesc";
+    desc.id = svg.id + "Desc";
     desc.textContent =
       "Carte choroplèthe du Grand Montréal; plus la teinte est chaude, plus la part des travailleurs se déplaçant en auto est élevée.";
     svg.append(title, desc);
@@ -1734,7 +1740,7 @@
     }
     applyView();
 
-    const legend = $("#tcPotentialLegend");
+    const legend = $(legendSel);
     if (legend) {
       const stops = Array.from({ length: 11 }, (_, i) => heatColor(MIN + ((MAX - MIN) * i) / 10)).join(", ");
       legend.innerHTML = `
@@ -1743,7 +1749,7 @@
         <span>${MAX} %+ en auto</span>`;
     }
 
-    const caption = $("#tcPotentialCaption");
+    const caption = $(captionSel);
     if (caption) {
       caption.textContent =
         "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée. Réseau du métro superposé.";

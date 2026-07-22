@@ -165,7 +165,7 @@ window.OBS_FICHES = {
           <div class="tcpot-layout">
             <figure class="chart-panel tcpot-map-panel">
               <div class="tcpot-map-wrap">
-                <svg id="tcPotentialMap" viewBox="0 0 940 620" role="img" aria-labelledby="tcpotMapTitle tcpotMapDesc"></svg>
+                <svg id="tcPotentialMap" viewBox="0 0 940 620" role="img" aria-labelledby="tcPotentialMapTitle tcPotentialMapDesc"></svg>
               </div>
               <div id="tcPotentialLegend" class="tcpot-legend" aria-hidden="true"></div>
               <figcaption id="tcPotentialCaption">Indice de potentiel non réalisé de transport en commun, par arrondissement de Montréal.</figcaption>
@@ -178,6 +178,44 @@ window.OBS_FICHES = {
           </p>
         </section>`,
     },
+    // --- Québec : navette en auto par secteur de recensement ---
+    "navette-auto-quebec": {
+      share: {
+        slug: "navette-auto-quebec",
+        page: "transit",
+        eyebrow: "Transport en commun · Québec",
+        title: "La navette en auto à Québec, secteur par secteur",
+        description:
+          "Part des travailleurs se déplaçant en auto (Recensement 2021) à Québec et Lévis, cartographiée à la granularité la plus fine publiée : les secteurs de recensement.",
+        parent: "transport-commun.html#navette-quebec",
+      },
+      markup: `
+        <section id="navette-quebec" class="city-module" aria-labelledby="tcpotqc-title">
+          <div class="section-heading">
+            <p class="eyebrow">Carte de chaleur · Québec et Lévis</p>
+            <h4 id="tcpotqc-title">À Québec aussi, quelle part des travailleurs va au travail en auto?</h4>
+          </div>
+          <div class="method-note">
+            <p>
+              Même méthode que la carte du Grand Montréal : la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) par <strong>secteur de recensement</strong> (176 secteurs). L'emprise couvre la ville de Québec (6 arrondissements), Lévis (3 arrondissements), L'Ancienne-Lorette, Saint-Augustin-de-Desmaures et Wendake; les limites des arrondissements sont tracées en repérage. Molette, pincement ou boutons pour zoomer; cliquez un secteur pour son pourcentage.
+            </p>
+          </div>
+
+          <div class="tcpot-layout">
+            <figure class="chart-panel tcpot-map-panel">
+              <div class="tcpot-map-wrap">
+                <svg id="tcPotentialMapQc" viewBox="0 0 960 940" role="img" aria-labelledby="tcPotentialMapQcTitle tcPotentialMapQcDesc"></svg>
+              </div>
+              <div id="tcPotentialLegendQc" class="tcpot-legend" aria-hidden="true"></div>
+              <figcaption id="tcPotentialCaptionQc">Part de la navette en auto par secteur de recensement, Québec et Lévis.</figcaption>
+            </figure>
+          </div>
+
+          <p class="qcec-source">
+            Sources : navette en auto, Recensement 2021 (profil des secteurs de recensement, Statistique Canada); limites des secteurs, fichier des limites cartographiques 2021 (Statistique Canada); limites des arrondissements et municipalités, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL).
+          </p>
+        </section>`,
+    },
   },
 
   pages: {
@@ -186,7 +224,7 @@ window.OBS_FICHES = {
       title: "Transport en commun",
       intro:
         "Premier volet transport en commun de l'Observatoire : la part des travailleurs qui vont au travail en auto, cartographiée secteur de recensement par secteur de recensement — là où elle est élevée, le potentiel du transport en commun reste à réaliser.",
-      fiches: ["potentiel-tc-montreal"],
+      fiches: ["potentiel-tc-montreal", "navette-auto-quebec"],
     },
     "velo-quebec": {
       eyebrow: "Québec",
