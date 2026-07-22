@@ -1484,12 +1484,12 @@
   // couche municipale CMM en repérage et en secours hors RMR.
   function initTransitPotential() {
     [
-      { data: window.OBS_TRANSIT_POTENTIEL, svg: "#tcPotentialMap", legend: "#tcPotentialLegend", caption: "#tcPotentialCaption" },
-      { data: window.OBS_TRANSIT_POTENTIEL_QC, svg: "#tcPotentialMapQc", legend: "#tcPotentialLegendQc", caption: "#tcPotentialCaptionQc" },
+      { data: window.OBS_TRANSIT_POTENTIEL, svg: "#tcPotentialMap", legend: "#tcPotentialLegend" },
+      { data: window.OBS_TRANSIT_POTENTIEL_QC, svg: "#tcPotentialMapQc", legend: "#tcPotentialLegendQc" },
     ].forEach((config) => renderCommuteMap(config));
   }
 
-  function renderCommuteMap({ data: source, svg: svgSel, legend: legendSel, caption: captionSel }) {
+  function renderCommuteMap({ data: source, svg: svgSel, legend: legendSel }) {
     const svg = $(svgSel);
     if (!source || !svg || !source.secteurs) {
       return;
@@ -1753,7 +1753,7 @@
     if (typeof window.matchMedia === "function") {
       const mq = window.matchMedia("(max-width: 760px)");
       if (mq.addEventListener) {
-        mq.addEventListener("change", () => renderCommuteMap({ data: source, svg: svgSel, legend: legendSel, caption: captionSel }));
+        mq.addEventListener("change", () => renderCommuteMap({ data: source, svg: svgSel, legend: legendSel }));
       }
     }
 
@@ -1766,11 +1766,6 @@
         <span>${MAX} %+ en auto</span>`;
     }
 
-    const caption = $(captionSel);
-    if (caption) {
-      caption.textContent =
-        "Part des travailleurs utilisant l'automobile (Recensement 2021)";
-    }
   }
 
   // URL de la page isolée d'une fiche (partageable sur les réseaux sociaux).

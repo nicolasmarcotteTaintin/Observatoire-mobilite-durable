@@ -168,7 +168,6 @@ window.OBS_FICHES = {
                 <svg id="tcPotentialMap" viewBox="0 0 940 620" role="img" aria-labelledby="tcPotentialMapTitle tcPotentialMapDesc"></svg>
               </div>
               <div id="tcPotentialLegend" class="tcpot-legend" aria-hidden="true"></div>
-              <figcaption id="tcPotentialCaption">Indice de potentiel non réalisé de transport en commun, par arrondissement de Montréal.</figcaption>
             </figure>
 
           </div>
@@ -207,7 +206,6 @@ window.OBS_FICHES = {
                 <svg id="tcPotentialMapQc" viewBox="0 0 960 940" role="img" aria-labelledby="tcPotentialMapQcTitle tcPotentialMapQcDesc"></svg>
               </div>
               <div id="tcPotentialLegendQc" class="tcpot-legend" aria-hidden="true"></div>
-              <figcaption id="tcPotentialCaptionQc">Part de la navette en auto par secteur de recensement, Québec et Lévis.</figcaption>
             </figure>
           </div>
 
