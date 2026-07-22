@@ -1580,26 +1580,33 @@
       tip.style.left = `${Math.min(Math.max(px - w / 2, 6), Math.max(6, panelRect.width - w - 6))}px`;
       tip.style.top = `${Math.max(6, py - h - 12)}px`;
     };
+    const renderTip = (lines) => {
+      if (!tip) return;
+      tip.innerHTML = lines
+        .map((l, i) => `<span class="tcpot-tip-line${i === 0 ? " tcpot-tip-name" : ""}">${l}</span>`)
+        .join("");
+      tip.removeAttribute("hidden");
+    };
+    // affichage ancré (magnétique) + minuterie de fermeture — utilisé par le tap
+    // tactile (pointerup) et par le clic souris.
+    const showAnchored = (data) => {
+      renderTip(data.lines);
+      if (data.anchor) placeTipAtAnchor(data.anchor);
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(hideTip, 3500);
+    };
     const attachTip = (el, lines, anchor) => {
-      const show = () => {
-        if (!tip) return;
-        tip.innerHTML = lines
-          .map((l, i) => `<span class="tcpot-tip-line${i === 0 ? " tcpot-tip-name" : ""}">${l}</span>`)
-          .join("");
-        tip.removeAttribute("hidden");
-      };
+      el._tipData = { lines, anchor };
       el.addEventListener("click", (event) => {
-        show();
-        // magnétique : l'infobulle s'ancre au centre du secteur choisi
-        if (anchor) placeTipAtAnchor(anchor);
-        else placeTip(event);
-        clearTimeout(tipTimer);
-        tipTimer = setTimeout(hideTip, 3500);
+        // le tap tactile est déjà géré au pointerup; on ignore le click émulé d'iOS
+        if (lastPointerType === "touch") return;
+        showAnchored({ lines, anchor });
+        if (!anchor) placeTip(event);
       });
       el.addEventListener("mouseenter", () => {
-        if (lastPointerType !== "touch") show();
+        if (lastPointerType !== "touch") renderTip(lines);
       });
-      el.addEventListener("focus", show);
+      el.addEventListener("focus", () => renderTip(lines));
       el.addEventListener("mousemove", (event) => {
         if (lastPointerType !== "touch") placeTip(event);
       });
@@ -1777,6 +1784,20 @@
       }
     });
     const releasePointer = (event) => {
+      const state = pointers.get(event.pointerId);
+      // tap tactile (aucun déplacement) : infobulle ancrée sur le secteur sous le
+      // doigt — indépendant du click émulé et du retargeting de la capture.
+      if (event.pointerType === "touch" && state && !state.panning && pointers.size === 1) {
+        let shape = null;
+        try {
+          const target = document.elementFromPoint(event.clientX, event.clientY);
+          shape = target && target.closest ? target.closest(".tcpot-shape") : null;
+        } catch (error) { /* environnement sans elementFromPoint */ }
+        if (!shape && event.target && event.target.closest) {
+          shape = event.target.closest(".tcpot-shape");
+        }
+        if (shape && shape._tipData) showAnchored(shape._tipData);
+      }
       pointers.delete(event.pointerId);
       if (pointers.size < 2) pinchDist = 0;
     };

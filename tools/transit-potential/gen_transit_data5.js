@@ -110,7 +110,7 @@ const tractRows = tracts
   .filter((t) => !(ctCsd[t.id].csd === "2458227" && tractCentroidLat(t) < 45.475))
   .map((t) => {
   const slug = ctAssign[t.id];
-  const label = slug ? slugName[slug] : (ctCsd[t.id] ? ctCsd[t.id].name.replace(/�/g, "é") : "");
+  const label = slug ? slugName[slug] : (ctCsd[t.id] ? ctCsd[t.id].name : "");
   return { id: t.id, label, autoPct: ctRate[t.id] ?? null, rings: t.rings };
 });
 
