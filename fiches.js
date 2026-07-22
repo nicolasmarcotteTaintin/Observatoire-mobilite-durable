@@ -153,7 +153,7 @@ window.OBS_FICHES = {
           </div>
           <div class="method-note">
             <p>
-              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> de la région métropolitaine (environ 1 000 secteurs). Les limites des municipalités et des arrondissements sont tracées en repérage; les municipalités de la CMM situées hors de la RMR — sans secteurs de recensement — affichent leur valeur municipale. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
+              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> (675 secteurs). L'emprise couvre Laval au nord, l'île de Montréal et Longueuil au sud; les limites des municipalités et des arrondissements sont tracées en repérage. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
             </p>
           </div>
 
