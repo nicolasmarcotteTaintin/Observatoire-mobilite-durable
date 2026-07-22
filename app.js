@@ -1533,6 +1533,7 @@
     const pathOf = (rings) =>
       rings.map((ring) => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z").join(" ");
     let tipTimer = null;
+    let activeAnchor = null; // ancre suivie pendant les pan/zoom
     // iOS émet des événements souris émulés autour du tap : on note le type de
     // pointeur réel pour ignorer le suivi "hover" quand l'interaction est tactile.
     let lastPointerType = "mouse";
@@ -1542,6 +1543,7 @@
     const hideTip = () => {
       if (tip) tip.setAttribute("hidden", "");
       clearTimeout(tipTimer);
+      activeAnchor = null;
     };
     // iOS/mobile : l'infobulle se referme d'elle-même et au moindre défilement.
     window.addEventListener("scroll", hideTip, { passive: true });
@@ -1594,6 +1596,7 @@
     // tactile (pointerup) et par le clic souris.
     const showAnchored = (data) => {
       renderTip(data.lines);
+      activeAnchor = data.anchor || null;
       if (data.anchor) placeTipAtAnchor(data.anchor);
       clearTimeout(tipTimer);
       tipTimer = setTimeout(hideTip, 3500);
@@ -1706,6 +1709,19 @@
       svg.classList.toggle("is-zoomed", zoomed);
       // à 1x, un doigt fait défiler la page; zoomé, il déplace la carte
       svg.style.touchAction = zoomed ? "none" : "pan-y";
+      // la fenêtre ouverte suit son secteur pendant les pan/zoom
+      if (activeAnchor && tip && !tip.hasAttribute("hidden")) {
+        const inside =
+          activeAnchor[0] >= vb.x && activeAnchor[0] <= vb.x + vb.w &&
+          activeAnchor[1] >= vb.y && activeAnchor[1] <= vb.y + vb.h;
+        if (!inside) {
+          hideTip();
+        } else {
+          placeTipAtAnchor(activeAnchor);
+          clearTimeout(tipTimer);
+          tipTimer = setTimeout(hideTip, 3500);
+        }
+      }
     };
     const setView = (x, y, w) => {
       vb.w = Math.min(FIT_W, Math.max(W / MAX_ZOOM, w));
