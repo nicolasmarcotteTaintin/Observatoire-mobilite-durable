@@ -104,8 +104,22 @@ for (const line of fs.readFileSync(path.join(__dirname, "ct_commute_qc.txt"), "l
   if (t[4] !== "" && Number.isFinite(Number(t[4]))) ctRate[g[1]] = Number(t[4]);
 }
 const fixName = (s) => s.replace(/�/g, "é");
+// « couche d'oignon » : on écarte les grands secteurs ruraux périphériques
+// (> 15 km²) pour resserrer la carte sur le tissu urbain.
+const tractAreaKm2 = (rings) => {
+  let s = 0;
+  for (const r of rings) {
+    const lat0 = r[0][1];
+    const mx = 111.32 * Math.cos((lat0 * Math.PI) / 180), my = 110.54;
+    let a = 0;
+    for (let i = 0; i < r.length - 1; i++) a += r[i][0] * mx * r[i + 1][1] * my - r[i + 1][0] * mx * r[i][1] * my;
+    s += Math.abs(a / 2);
+  }
+  return s;
+};
 const tractRows = tracts
   .filter((t) => ctCsd[t.id] && KEPT_CSD.has(ctCsd[t.id].csd))
+  .filter((t) => tractAreaKm2(t.rings) <= 15)
   .map((t) => ({
     id: t.id,
     label: ctUnit[t.id] || fixName(ctCsd[t.id].name),
