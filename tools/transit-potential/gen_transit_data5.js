@@ -15,7 +15,7 @@ const ISLAND_MUNIS = new Set([
   "Westmount", "Côte-Saint-Luc", "Hampstead", "Montréal-Ouest", "Mont-Royal",
   "Montréal-Est", "Dorval", "L'Île-Dorval", "Pointe-Claire", "Kirkland",
   "Beaconsfield", "Baie-D'Urfé", "Sainte-Anne-de-Bellevue", "Senneville",
-  "Dollard-des-Ormeaux", "Laval",
+  "Dollard-des-Ormeaux", "Laval", "Brossard", "Saint-Lambert",
 ]);
 const keepUnit = (u) => u.type === "arrondissement" || ISLAND_MUNIS.has(u.name);
 
@@ -99,8 +99,15 @@ console.log("unités CMM sans secteurs (secours):", unitRows.filter((r) => !r.ha
 const keptCsd = new Set(
   units.filter(keepUnit).map((u) => "24" + u.mcode),
 );
+// Sections rurales de Saint-Hubert (Longueuil) débordant au sud : écartées.
+const tractCentroidLat = (t) => {
+  let s = 0, n = 0;
+  for (const r of t.rings) for (const [, lat] of r) { s += lat; n++; }
+  return s / n;
+};
 const tractRows = tracts
   .filter((t) => ctCsd[t.id] && keptCsd.has(ctCsd[t.id].csd))
+  .filter((t) => !(ctCsd[t.id].csd === "2458227" && tractCentroidLat(t) < 45.475))
   .map((t) => {
   const slug = ctAssign[t.id];
   const label = slug ? slugName[slug] : (ctCsd[t.id] ? ctCsd[t.id].name.replace(/�/g, "é") : "");
@@ -118,7 +125,7 @@ const scan = (rings) => {
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
 };
-unitRows.forEach((r) => scan(r.rings));
+tractRows.forEach((r) => scan(r.rings));
 const scale = Math.min((W - 2 * PAD) / (maxX - minX), (H - 2 * PAD) / (maxY - minY));
 const project = (rings) =>
   rings.map((ring) =>
