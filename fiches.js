@@ -140,24 +140,22 @@ window.OBS_FICHES = {
         slug: "potentiel-tc-montreal",
         page: "transit",
         eyebrow: "Transport en commun · Grand Montréal",
-        title: "Potentiel non réalisé de transport en commun",
+        title: "La navette en auto, secteur par secteur",
         description:
-          "Carte de chaleur de la Communauté métropolitaine de Montréal (Montréal et Longueuil par arrondissement) combinant navette en auto, faible desserte — métro, REM, gares et bus — et revenu médian. Chaque paramètre peut être retiré de l'indice.",
+          "Part des travailleurs se déplaçant en auto (Recensement 2021), cartographiée à la granularité la plus fine publiée : les secteurs de recensement de la région de Montréal.",
         parent: "transport-commun.html#potentiel-tc",
       },
       markup: `
         <section id="potentiel-tc" class="city-module" aria-labelledby="tcpot-title">
           <div class="section-heading">
-            <p class="eyebrow">Carte de chaleur · Communauté métropolitaine de Montréal</p>
-            <h4 id="tcpot-title">Où le transport en commun a-t-il le plus de potentiel non réalisé?</h4>
+            <p class="eyebrow">Carte de chaleur · Grand Montréal</p>
+            <h4 id="tcpot-title">Quelle part des travailleurs va au travail en auto?</h4>
           </div>
           <div class="method-note">
             <p>
-              L'indice couvre les 82 municipalités de la CMM — Montréal et Longueuil détaillées par arrondissement — et combine trois paramètres : <strong>navette en auto</strong> (part des travailleurs se déplaçant en auto, Recensement 2021; par municipalité, et par agrégation des secteurs de recensement pour les arrondissements), <strong>faible desserte</strong> (arrêts de bus, stations de métro, <strong>stations du REM</strong> et gares recensés dans OpenStreetMap, croisés à la superficie et à la population) et <strong>revenu médian des ménages</strong> (Recensement 2021; plus le revenu est bas, plus la carte est chaude). Chaque paramètre peut être retiré de l'indice ci-dessous. Plus une zone est <strong>chaude</strong>, plus le potentiel d'amélioration du transport en commun y est grand.
+              La carte montre la <strong>part des travailleurs se déplaçant en auto, camion ou fourgonnette</strong> (Recensement 2021) à la granularité la plus fine publiée : les <strong>secteurs de recensement</strong> de la région métropolitaine (environ 1 000 secteurs). Les limites des municipalités et des arrondissements sont tracées en repérage; les municipalités de la CMM situées hors de la RMR — sans secteurs de recensement — affichent leur valeur municipale. Plus une zone est <strong>chaude</strong>, plus la dépendance à l'auto y est forte — et plus le potentiel du transport en commun y est grand.
             </p>
           </div>
-
-          <div id="tcPotentialParams" class="chart-tabs tcpot-params" role="group" aria-label="Paramètres de l'indice"></div>
 
           <div class="tcpot-layout">
             <figure class="chart-panel tcpot-map-panel">
@@ -169,13 +167,13 @@ window.OBS_FICHES = {
             </figure>
 
             <aside class="annual-panel tcpot-ranking-panel" aria-labelledby="tcpot-ranking-title">
-              <h4 id="tcpot-ranking-title">Zones les plus chaudes</h4>
+              <h4 id="tcpot-ranking-title">Zones les plus dépendantes de l'auto</h4>
               <div id="tcPotentialRanking" class="annual-bars"></div>
             </aside>
           </div>
 
           <p class="qcec-source">
-            Sources : géométrie et desserte (métro, REM, gares, bus) <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL, juillet 2026); population, <a href="https://www.donneesquebec.ca/recherche/dataset/repertoire-des-municipalites-du-quebec" target="_blank" rel="noopener noreferrer">répertoire des municipalités (MAMH)</a>; navette en auto et revenu médian des ménages 2020, Recensement 2021 (profils des subdivisions et des secteurs de recensement, Statistique Canada). Revenu des arrondissements de Montréal et de Longueuil : profils publiés (approximations).
+            Sources : navette en auto, Recensement 2021 (profils des secteurs de recensement et des subdivisions, Statistique Canada); limites des secteurs, fichier des limites cartographiques 2021 (Statistique Canada); limites municipales, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL); population, <a href="https://www.donneesquebec.ca/recherche/dataset/repertoire-des-municipalites-du-quebec" target="_blank" rel="noopener noreferrer">répertoire des municipalités (MAMH)</a>.
           </p>
         </section>`,
     },
@@ -186,7 +184,7 @@ window.OBS_FICHES = {
       eyebrow: "Grand Montréal",
       title: "Transport en commun",
       intro:
-        "Premier volet transport en commun de l'Observatoire : une carte de chaleur du potentiel non réalisé dans la Communauté métropolitaine de Montréal, construite à partir de la motorisation, de la desserte actuelle (métro, REM, gares et bus) et du revenu médian.",
+        "Premier volet transport en commun de l'Observatoire : la part des travailleurs qui vont au travail en auto, cartographiée secteur de recensement par secteur de recensement — là où elle est élevée, le potentiel du transport en commun reste à réaliser.",
       fiches: ["potentiel-tc-montreal"],
     },
     "velo-quebec": {

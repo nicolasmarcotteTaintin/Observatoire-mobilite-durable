@@ -1425,6 +1425,19 @@ h4 {
   outline: none;
 }
 
+/* Secteurs de recensement : trait fin (formes petites et nombreuses) */
+.tcpot-tract {
+  stroke-width: 0.5;
+}
+
+/* Limites municipales/arrondissements en repérage, non interactives */
+.tcpot-outline {
+  fill: none;
+  stroke: rgba(21, 38, 58, 0.38);
+  stroke-width: 0.9;
+  pointer-events: none;
+}
+
 .tcpot-legend {
   display: flex;
   align-items: center;

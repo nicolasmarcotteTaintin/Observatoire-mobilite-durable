@@ -1454,109 +1454,41 @@
     }
   }
 
-  // Carte de chaleur du potentiel non réalisé de transport en commun (Montréal).
-  // Trois paramètres dé-sélectionnables; normalisation par rang (percentile) pour
-  // rester robuste aux valeurs extrêmes (ex. densité d'arrêts de Ville-Marie).
+  // Carte de la navette en auto (Grand Montréal) — mono-variable, granularité
+  // maximale : secteurs de recensement de la RMR (986 avec taux publié), avec
+  // couche municipale CMM en repérage et en secours hors RMR.
   function initTransitPotential() {
     const source = window.OBS_TRANSIT_POTENTIEL;
     const svg = $("#tcPotentialMap");
-    const paramsHost = $("#tcPotentialParams");
-    if (!source || !svg || !paramsHost) {
+    if (!source || !svg || !source.secteurs) {
       return;
     }
     const ns = "http://www.w3.org/2000/svg";
-    const rows = source.arrondissements;
+    const unites = source.unites;
+    const secteurs = source.secteurs;
 
-    // Desserte : arrêts pondérés (métro, REM et gares comptent plus qu'un arrêt de
-    // bus), combinés en moyenne géométrique densité/km² × arrêts/habitant — le volet
-    // par habitant amortit le biais des limites OSM qui incluent des plans d'eau.
-    const desserte = (row) => {
-      const weighted =
-        row.arretsBus + 10 * row.stationsMetro + 10 * (row.stationsRem || 0) + 6 * row.garesTrain;
-      const perKm2 = weighted / Math.max(0.1, row.areaKm2);
-      const perCapita = (weighted / Math.max(1, row.population)) * 1000;
-      return Math.sqrt(perKm2 * perCapita);
-    };
-
-    const PARAMS = [
-      {
-        key: "autos",
-        label: "Navette en auto",
-        raw: (row) => row.autoPct,
-        display: (row) =>
-          row.autoPct === null
-            ? "navette auto : donnée indisponible"
-            : `${fixedOneDecimal.format(row.autoPct)} % des navetteurs en auto`,
-        invert: false, // plus de navette auto = plus chaud
-      },
-      {
-        key: "desserte",
-        label: "Faible desserte",
-        raw: desserte,
-        display: (row) => {
-          const parts = [`${row.arretsBus} arrêts bus`];
-          if (row.stationsMetro) parts.push(`${row.stationsMetro} métro`);
-          if (row.stationsRem) parts.push(`${row.stationsRem} REM`);
-          if (row.garesTrain) parts.push(`${row.garesTrain} gare${row.garesTrain > 1 ? "s" : ""}`);
-          return parts.join(", ");
-        },
-        invert: true, // desserte faible = plus chaud
-      },
-      {
-        key: "revenu",
-        label: "Revenu médian (bas = chaud)",
-        raw: (row) => row.revenuMedian,
-        display: (row) =>
-          row.revenuMedian === null
-            ? "revenu : donnée indisponible"
-            : `${number.format(row.revenuMedian)} $ (ménages, 2020)${row.approx ? " (approx.)" : ""}`,
-        invert: true, // revenu bas = plus chaud
-      },
-    ];
-    const active = new Set(PARAMS.map((p) => p.key));
-
-    // Rang percentile 0..1 par paramètre (0 = froid, 1 = chaud);
-    // null quand la donnée manque (l'unité est alors notée sur les autres paramètres).
-    const percentiles = {};
-    PARAMS.forEach((param) => {
-      const entries = rows
-        .map((row, index) => ({ index, value: param.raw(row) }))
-        .filter((entry) => entry.value !== null && Number.isFinite(entry.value))
-        .sort((a, b) => a.value - b.value);
-      const pct = new Array(rows.length).fill(null);
-      entries.forEach((entry, rank) => {
-        pct[entry.index] = entries.length > 1 ? rank / (entries.length - 1) : 0.5;
-      });
-      percentiles[param.key] = param.invert ? pct.map((v) => (v === null ? null : 1 - v)) : pct;
-    });
-
-    const scoreOf = (index) => {
-      const keys = PARAMS.filter((p) => active.has(p.key)).map((p) => p.key);
-      const values = keys.map((k) => percentiles[k][index]).filter((v) => v !== null);
-      if (!values.length) {
-        return null;
-      }
-      return values.reduce((sum, v) => sum + v, 0) / values.length;
-    };
-
-    // Échelle froid -> chaud : bleu transit -> sable -> rouge danger.
+    // Échelle absolue : 25 % (froid) -> 95 % (chaud), bornée aux extrêmes
+    // observés pour garder de la résolution dans la plage utile.
+    const MIN = 25;
+    const MAX = 95;
     const COLD = [42, 111, 151];
     const MID = [232, 205, 122];
     const HOT = [200, 71, 58];
     const lerp = (a, b, t) => Math.round(a + (b - a) * t);
-    const heatColor = (t) => {
+    const heatColor = (pct) => {
+      const t = Math.min(1, Math.max(0, (pct - MIN) / (MAX - MIN)));
       const [from, to, u] = t < 0.5 ? [COLD, MID, t * 2] : [MID, HOT, (t - 0.5) * 2];
       return `rgb(${lerp(from[0], to[0], u)}, ${lerp(from[1], to[1], u)}, ${lerp(from[2], to[2], u)})`;
     };
 
-    // Construction unique des polygones.
     svg.replaceChildren();
     const title = document.createElementNS(ns, "title");
     title.id = "tcpotMapTitle";
-    title.textContent = "Potentiel non réalisé de transport en commun par arrondissement";
+    title.textContent = "Part de la navette en auto par secteur de recensement";
     const desc = document.createElementNS(ns, "desc");
     desc.id = "tcpotMapDesc";
-    desc.textContent = "Carte choroplèthe des arrondissements de Montréal; plus la teinte est chaude, plus le potentiel est grand.";
+    desc.textContent =
+      "Carte choroplèthe du Grand Montréal; plus la teinte est chaude, plus la part des travailleurs se déplaçant en auto est élevée.";
     svg.append(title, desc);
 
     const tipHost = svg.closest(".tcpot-map-panel");
@@ -1567,121 +1499,98 @@
       tip.setAttribute("hidden", "");
       tipHost.append(tip);
     }
-
-    const shapes = rows.map((row, index) => {
-      const d = row.rings
-        .map((ring) => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z")
-        .join(" ");
-      const pathEl = document.createElementNS(ns, "path");
-      pathEl.setAttribute("d", d);
-      pathEl.setAttribute("class", "tcpot-shape");
-      pathEl.setAttribute("tabindex", "0");
-      const showTip = () => {
+    const pathOf = (rings) =>
+      rings.map((ring) => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z").join(" ");
+    const attachTip = (el, lines) => {
+      const show = () => {
         if (!tip) return;
-        const score = scoreOf(index);
-        const lines = [
-          `<strong>${row.name}</strong>`,
-          score === null
-            ? "Aucun paramètre sélectionné"
-            : `Indice de potentiel : ${Math.round(score * 100)} / 100`,
-        ];
-        PARAMS.forEach((param) => {
-          if (active.has(param.key)) {
-            lines.push(`${param.label} — ${param.display(row)}`);
-          }
-        });
         tip.innerHTML = lines
           .map((l, i) => `<span class="tcpot-tip-line${i === 0 ? " tcpot-tip-name" : ""}">${l}</span>`)
           .join("");
         tip.removeAttribute("hidden");
       };
-      pathEl.addEventListener("mouseenter", showTip);
-      pathEl.addEventListener("focus", showTip);
-      pathEl.addEventListener("mousemove", (event) => {
+      el.addEventListener("mouseenter", show);
+      el.addEventListener("focus", show);
+      el.addEventListener("mousemove", (event) => {
         if (!tip || !tipHost) return;
         const rect = tipHost.getBoundingClientRect();
         tip.style.left = `${Math.min(rect.width - 20, event.clientX - rect.left + 14)}px`;
         tip.style.top = `${event.clientY - rect.top + 14}px`;
       });
-      pathEl.addEventListener("mouseleave", () => tip && tip.setAttribute("hidden", ""));
-      pathEl.addEventListener("blur", () => tip && tip.setAttribute("hidden", ""));
-      svg.append(pathEl);
-      return pathEl;
+      el.addEventListener("mouseleave", () => tip && tip.setAttribute("hidden", ""));
+      el.addEventListener("blur", () => tip && tip.setAttribute("hidden", ""));
+    };
+    const pctLabel = (pct) =>
+      pct === null ? "donnée non publiée" : `${fixedOneDecimal.format(pct)} % des navetteurs en auto`;
+
+    // 1) couche de secours : unités CMM hors RMR (aucun secteur ne les couvre)
+    unites
+      .filter((row) => !row.hasTracts)
+      .forEach((row) => {
+        const el = document.createElementNS(ns, "path");
+        el.setAttribute("d", pathOf(row.rings));
+        el.setAttribute("class", "tcpot-shape");
+        el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
+        attachTip(el, [`<strong>${row.name}</strong>`, pctLabel(row.autoPct), "Donnée municipale (hors RMR)"]);
+        svg.append(el);
+      });
+
+    // 2) secteurs de recensement (granularité maximale)
+    secteurs.forEach((row) => {
+      const el = document.createElementNS(ns, "path");
+      el.setAttribute("d", pathOf(row.rings));
+      el.setAttribute("class", "tcpot-shape tcpot-tract");
+      el.style.fill = row.autoPct === null ? "var(--surface-soft)" : heatColor(row.autoPct);
+      attachTip(el, [
+        `<strong>${row.label || "Secteur"}</strong>`,
+        pctLabel(row.autoPct),
+        `Secteur de recensement ${row.id}`,
+      ]);
+      svg.append(el);
+    });
+
+    // 3) limites des municipalités/arrondissements en repérage (trait seulement)
+    unites.forEach((row) => {
+      const el = document.createElementNS(ns, "path");
+      el.setAttribute("d", pathOf(row.rings));
+      el.setAttribute("class", "tcpot-outline");
+      svg.append(el);
     });
 
     const legend = $("#tcPotentialLegend");
     if (legend) {
-      const stops = Array.from({ length: 11 }, (_, i) => heatColor(i / 10)).join(", ");
+      const stops = Array.from({ length: 11 }, (_, i) => heatColor(MIN + ((MAX - MIN) * i) / 10)).join(", ");
       legend.innerHTML = `
-        <span>Froid — peu de potentiel</span>
+        <span>${MIN} %</span>
         <span class="tcpot-legend-bar" style="background: linear-gradient(90deg, ${stops})"></span>
-        <span>Chaud — fort potentiel</span>`;
+        <span>${MAX} %+ en auto</span>`;
     }
 
     const ranking = $("#tcPotentialRanking");
-    const caption = $("#tcPotentialCaption");
-
-    function render() {
-      const scores = rows.map((_, index) => scoreOf(index));
-      shapes.forEach((shape, index) => {
-        const score = scores[index];
-        shape.style.fill = score === null ? "var(--surface-soft)" : heatColor(score);
-      });
-      if (ranking) {
-        ranking.replaceChildren();
-        rows
-          .map((row, index) => ({ row, score: scores[index] }))
-          // micro-municipalités (< 1 000 hab.) : gardées sur la carte mais exclues
-          // du palmarès, où un seul paramètre disponible fausserait le rang.
-          .filter((entry) => entry.score !== null && (entry.row.population || 0) >= 1000)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 6)
-          .forEach(({ row, score }) => {
-            const item = document.createElement("div");
-            item.className = "annual-row";
-            item.innerHTML = `
-              <span class="annual-year tcpot-rank-name">${row.name}</span>
-              <span class="annual-track">
-                <span class="annual-bar" style="width: ${Math.max(6, score * 100).toFixed(1)}%; background: ${heatColor(score)}"></span>
-                <span class="annual-value">${Math.round(score * 100)} / 100</span>
-              </span>`;
-            ranking.append(item);
-          });
-      }
-      if (caption) {
-        const labels = PARAMS.filter((p) => active.has(p.key)).map((p) => p.label.toLowerCase());
-        caption.textContent = labels.length
-          ? `Indice combinant : ${labels.join(", ")}. Normalisation par rang entre arrondissements.`
-          : "Sélectionnez au moins un paramètre pour colorer la carte.";
-      }
+    if (ranking) {
+      ranking.replaceChildren();
+      unites
+        .filter((row) => row.autoPct !== null && (row.population || 0) >= 1000)
+        .sort((a, b) => b.autoPct - a.autoPct)
+        .slice(0, 6)
+        .forEach((row) => {
+          const item = document.createElement("div");
+          item.className = "annual-row";
+          item.innerHTML = `
+            <span class="annual-year tcpot-rank-name">${row.name}</span>
+            <span class="annual-track">
+              <span class="annual-bar" style="width: ${row.autoPct.toFixed(1)}%; background: ${heatColor(row.autoPct)}"></span>
+              <span class="annual-value">${fixedOneDecimal.format(row.autoPct)} %</span>
+            </span>`;
+          ranking.append(item);
+        });
     }
 
-    PARAMS.forEach((param) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "year-toggle";
-      button.setAttribute("aria-pressed", "true");
-      const swatch = document.createElement("span");
-      swatch.className = "year-filter-swatch";
-      swatch.style.background = "var(--accent)";
-      const text = document.createElement("span");
-      text.textContent = param.label;
-      button.append(swatch, text);
-      button.addEventListener("click", () => {
-        const nowOn = !active.has(param.key);
-        if (nowOn) {
-          active.add(param.key);
-        } else {
-          active.delete(param.key);
-        }
-        button.classList.toggle("is-off", !nowOn);
-        button.setAttribute("aria-pressed", String(nowOn));
-        render();
-      });
-      paramsHost.append(button);
-    });
-
-    render();
+    const caption = $("#tcPotentialCaption");
+    if (caption) {
+      caption.textContent =
+        "Part des travailleurs se déplaçant en auto, camion ou fourgonnette (Recensement 2021), par secteur de recensement; zones grises : donnée non publiée.";
+    }
   }
 
   // URL de la page isolée d'une fiche (partageable sur les réseaux sociaux).
