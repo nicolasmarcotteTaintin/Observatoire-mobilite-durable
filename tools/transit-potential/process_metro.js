@@ -45,12 +45,53 @@ for (const n of nodes) {
   seen.add(name);
   stations.push({ name, lon: n.lon, lat: n.lat });
 }
-// Prolongement de la ligne bleue (en chantier) : tracé pointillé
-const bleu = JSON.parse(fs.readFileSync("bleue_raw.json", "utf8")).elements
-  .filter((w) => /Ligne Bleue \(prolongement\)/i.test(w.tags.name || ""))
-  .map((w) => simplify(w.geometry.map((p) => [p.lon, p.lat]), 12));
-byRef["5p"] = { ref: "5p", name: "Prolongement de la ligne bleue (en chantier)", colour: "#3465B4", dashed: true, segs: bleu };
-console.log("prolongement bleu:", bleu.length, "segments");
+// Prolongement de la ligne bleue (en chantier) : tracé pointillé.
+// On ne garde que la composante connexe la plus longue (écarte les bretelles
+// de garage isolées) et on raccorde l'extrémité ouest à la station Saint-Michel.
+const distM = (a, b) => {
+  const mx = 111320 * Math.cos(((a[1] + b[1]) / 2) * Math.PI / 180);
+  return Math.hypot((a[0] - b[0]) * mx, (a[1] - b[1]) * 110540);
+};
+const segLen = (seg) => seg.slice(1).reduce((s, p, i) => s + distM(seg[i], p), 0);
+{
+  const raw = JSON.parse(fs.readFileSync("bleue_raw.json", "utf8")).elements
+    .filter((w) => /Ligne Bleue \(prolongement\)/i.test(w.tags.name || ""))
+    .map((w) => simplify(w.geometry.map((p) => [p.lon, p.lat]), 12));
+  // composantes connexes (extrémités à moins de 60 m)
+  const comp = raw.map((_, i) => i);
+  const find = (i) => (comp[i] === i ? i : (comp[i] = find(comp[i])));
+  const ends = (seg) => [seg[0], seg[seg.length - 1]];
+  for (let i = 0; i < raw.length; i++)
+    for (let j = i + 1; j < raw.length; j++)
+      if (ends(raw[i]).some((a) => ends(raw[j]).some((b) => distM(a, b) < 60)))
+        comp[find(i)] = find(j);
+  const byComp = {};
+  raw.forEach((seg, i) => {
+    const c = find(i);
+    (byComp[c] = byComp[c] || []).push(seg);
+  });
+  const main = Object.values(byComp).sort(
+    (a, b) => b.reduce((s, x) => s + segLen(x), 0) - a.reduce((s, x) => s + segLen(x), 0),
+  )[0];
+  // raccord à Saint-Michel : rallonger l'extrémité la plus proche de la station
+  const stMichel = stations.find((s) => s.name === "Saint-Michel");
+  if (stMichel) {
+    const target = [stMichel.lon, stMichel.lat];
+    let best = null;
+    for (const seg of main) {
+      for (const end of [0, seg.length - 1]) {
+        const d = distM(seg[end], target);
+        if (!best || d < best.d) best = { seg, end, d };
+      }
+    }
+    if (best && best.d > 30 && best.d < 2000) {
+      if (best.end === 0) best.seg.unshift(target);
+      else best.seg.push(target);
+    }
+  }
+  byRef["5p"] = { ref: "5p", name: "Prolongement de la ligne bleue (en chantier)", colour: "#3465B4", dashed: true, segs: main };
+  console.log("prolongement bleu:", main.length, "segments retenus /", raw.length);
+}
 
 // Gares de train (exo / VIA), hors REM (station=light_rail)
 const garesRaw = JSON.parse(fs.readFileSync("gares_raw.json", "utf8")).elements;
