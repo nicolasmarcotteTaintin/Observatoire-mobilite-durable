@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le relief du stationnement — Montréal, Laval, Longueuil</title>
+<meta name="description" content="Carte 3D de la densité de stationnement hors rue : places par hectare dans l'agglomération de Montréal, à Laval et dans l'agglomération de Longueuil, d'après OpenStreetMap.">
+<style>
+@font-face{font-family:"Inter";src:url("assets/fonts/InterVariable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --page:#f9f9f7; --surface:#fcfcfb; --surface-2:#f1f1ed; --ink:#0b0b0b; --ink-2:#52514e; --muted:#8a8882;
+  --line:#e1e0d9; --ring:rgba(11,11,11,.09);
+  --accent:#b74115; --accent-ink:#91310d;
+  --shadow:0 10px 30px rgba(11,11,11,.10);
+  --ramp-1:#fcbfac; --ramp-2:#faa387; --ramp-3:#f98059; --ramp-4:#ee6130;
+  --ramp-5:#d44d1b; --ramp-6:#b13f14; --ramp-7:#8e300c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#101214; --surface:#181b1e; --surface-2:#21252a; --ink:#f7f7f5; --ink-2:#c3c2b7; --muted:#8e8d86;
+    --line:#2b2f34; --ring:rgba(255,255,255,.10);
+    --accent:#e55926; --accent-ink:#f97a51;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --ramp-1:#7b2808; --ramp-2:#9e3710; --ramp-3:#c24617; --ramp-4:#e55926;
+    --ramp-5:#f97a51; --ramp-6:#faa58a; --ramp-7:#fccbbb;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#101214; --surface:#181b1e; --surface-2:#21252a; --ink:#f7f7f5; --ink-2:#c3c2b7; --muted:#8e8d86;
+  --line:#2b2f34; --ring:rgba(255,255,255,.10);
+  --accent:#e55926; --accent-ink:#f97a51;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+  --ramp-1:#7b2808; --ramp-2:#9e3710; --ramp-3:#c24617; --ramp-4:#e55926;
+  --ramp-5:#f97a51; --ramp-6:#faa58a; --ramp-7:#fccbbb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:15px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden}
+#app{display:flex;height:100%}
+#panel{width:390px;flex:0 0 390px;height:100%;overflow-y:auto;background:var(--surface);
+  border-right:1px solid var(--line);padding:22px 22px 30px;position:relative;z-index:5}
+#map{position:relative;flex:1;min-width:0;background:var(--surface-2)}
+canvas{outline:none}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:650;margin:0 0 9px}
+h1{font-size:25px;line-height:1.16;letter-spacing:-.018em;margin:0 0 10px;text-wrap:balance;font-weight:680}
+.standfirst{font-size:14px;color:var(--ink-2);margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px}
+.kpi{background:var(--surface-2);border-radius:10px;padding:10px 11px;border:1px solid var(--line)}
+.kpi b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi span{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
+h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:650;
+  margin:22px 0 9px;padding-top:16px;border-top:1px solid var(--line)}
+h2:first-of-type{border-top:none;padding-top:0}
+.seg{display:flex;gap:4px;background:var(--surface-2);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;color:var(--ink-2);font:inherit;font-size:12px;font-weight:550;
+  padding:6px 4px;border-radius:6px;cursor:pointer;transition:background .12s,color .12s}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--ring);font-weight:650}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.row label{font-size:12px;color:var(--ink-2);flex:0 0 74px}
+input[type=range]{flex:1;accent-color:var(--accent);height:18px}
+.val{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 46px;text-align:right}
+.legend{margin-top:4px}
+.bar{display:flex;height:11px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--ring) inset}
+.bar i{flex:1}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);
+  margin-top:5px;font-variant-numeric:tabular-nums}
+.hint{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{text-align:right;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  font-weight:650;padding:0 0 6px}
+th:first-child{text-align:left}
+td{padding:5px 0;border-top:1px solid var(--line);text-align:right;color:var(--ink-2)}
+td:first-child{text-align:left;color:var(--ink)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface-2)}
+tbody tr.on td{background:var(--surface-2);color:var(--ink)}
+.zone{font-size:10px;color:var(--muted);display:block}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5}
+.note b{color:var(--ink-2);font-weight:600}
+.note a{color:inherit}
+#tip{position:absolute;pointer-events:none;z-index:9;background:var(--surface);border:1px solid var(--line);
+  border-radius:9px;padding:9px 11px;font-size:12.5px;box-shadow:var(--shadow);max-width:230px;display:none;
+  line-height:1.45}
+#tip b{font-size:13px;display:block;margin-bottom:4px}
+#tip dl{margin:0;display:grid;grid-template-columns:auto auto;gap:1px 10px;font-variant-numeric:tabular-nums}
+#tip dt{color:var(--muted)}
+#tip dd{margin:0;text-align:right}
+#tip .cap{display:block;margin-top:6px;font-size:10.5px;color:var(--muted)}
+#attrib{position:absolute;right:0;bottom:0;z-index:4;font-size:10px;color:var(--ink-2);
+  background:var(--surface);opacity:.85;padding:2px 7px;border-radius:5px 0 0 0}
+#attrib a{color:inherit}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--muted);z-index:6;padding:24px}
+#loading .erreur{max-width:430px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:18px 20px;box-shadow:var(--shadow);color:var(--ink-2);font-size:13px;line-height:1.55;text-align:left}
+#loading .erreur b{display:block;color:var(--ink);font-size:14px;margin-bottom:8px}
+#loading .erreur code{display:block;margin:8px 0;padding:7px 10px;background:var(--surface-2);
+  border-radius:6px;font-size:12px;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#loading .erreur code.inl{display:inline;margin:0;padding:1px 4px;font-size:11.5px}
+#loading .erreur .det{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+#tilt{position:absolute;left:12px;top:12px;z-index:4;display:flex;gap:6px}
+#tilt button{background:var(--surface);border:1px solid var(--line);color:var(--ink-2);font:inherit;font-size:11.5px;
+  font-weight:550;padding:6px 10px;border-radius:7px;cursor:pointer;box-shadow:0 1px 3px var(--ring)}
+#tilt button:hover{color:var(--ink)}
+@media (max-width:860px){
+  body{overflow:auto}
+  #app{flex-direction:column;height:auto}
+  #panel{width:100%;flex:none;height:auto;border-right:0;border-bottom:1px solid var(--line);order:2}
+  #map{order:1;height:62vh;flex:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <p class="eyebrow">Observatoire · automobile</p>
+    <h1>Le stationnement hors rue couvre 25 km², trois fois la superficie du Plateau</h1>
+    <p class="standfirst">Chaque colonne représente 10,4 hectares de territoire ; sa hauteur et sa couleur donnent
+      le nombre de places de stationnement hors rue qu'on y trouve, par hectare.</p>
+
+    <div class="kpis">
+      <div class="kpi"><b id="k-places">—</b><span>places hors rue recensées</span></div>
+      <div class="kpi"><b id="k-km2">—</b><span>km² de stationnement</span></div>
+      <div class="kpi"><b id="k-m2">—</b><span>m² par place, allées incluses</span></div>
+    </div>
+
+    <h2>Quelles places afficher</h2>
+    <div class="seg" id="filtre">
+      <button data-f="all" aria-pressed="true">Toutes</button>
+      <button data-f="pu" aria-pressed="false">Publiques</button>
+      <button data-f="cl" aria-pressed="false">Clients</button>
+      <button data-f="pr" aria-pressed="false">Privées</button>
+    </div>
+    <div class="row">
+      <label for="scale">Relief</label>
+      <input type="range" id="scale" min="1" max="20" step="0.5" value="6">
+      <span class="val" id="scale-v">×6</span>
+    </div>
+    <div class="row">
+      <label for="cover">Épaisseur</label>
+      <input type="range" id="cover" min="0.2" max="1" step="0.05" value="0.55">
+      <span class="val" id="cover-v">55 %</span>
+    </div>
+
+    <h2>Places par hectare (10 000 m²)</h2>
+    <div class="legend">
+      <div class="bar">
+        <i style="background:var(--ramp-1)"></i><i style="background:var(--ramp-2)"></i>
+        <i style="background:var(--ramp-3)"></i><i style="background:var(--ramp-4)"></i>
+        <i style="background:var(--ramp-5)"></i><i style="background:var(--ramp-6)"></i>
+        <i style="background:var(--ramp-7)"></i>
+      </div>
+      <div class="ticks"><span>0</span><span>5</span><span>15</span><span>30</span><span>50</span><span>80</span><span>120</span><span>+</span></div>
+      <p class="hint">La hauteur code la même valeur, sans classes : deux colonnes de teinte identique
+        restent comparables entre elles.</p>
+    </div>
+
+    <h2>Part du sol en stationnement</h2>
+    <table>
+      <thead><tr><th>Territoire</th><th>Part du sol</th><th>Places</th></tr></thead>
+      <tbody id="classement"></tbody>
+    </table>
+    <p class="hint">Cliquer sur une ligne pour s'y rendre. Superficie terrestre, plans d'eau retranchés.</p>
+
+    <h2>Méthode</h2>
+    <p class="note">Toutes les aires de stationnement cartographiées dans <b>OpenStreetMap</b> (<span id="m-lots">—</span> polygones)
+      ont été projetées en mètres, mesurées, puis <b>rastérisées</b> — un centre commercial est réparti entre
+      toutes les cellules qu'il recouvre, pas imputé à son centroïde. Le nombre de places vient du champ
+      <b>capacity</b> quand il existe (<span id="m-cap">—</span> stationnements) ; sinon il est estimé à partir de
+      l'aire, au ratio médian observé sur ces mêmes stationnements : <b id="m-ratio">—</b> m² par place, allées et
+      manœuvres comprises. Une case seule mesure <b id="m-case-m2">—</b> m² en médiane dans les
+      <span id="m-cases">—</span> cases individuelles cartographiées une à une.</p>
+    <p class="note" style="margin-top:10px">L'estimation a été <b>rejouée</b> sur les
+      <span id="v-n">—</span> stationnements qui déclarent leur capacité : l'erreur absolue médiane est de
+      <b id="v-err">—</b>&nbsp;% par stationnement, <span id="v-25">—</span>&nbsp;% des cas tombent à ±25&nbsp;%, et le
+      total estimé dépasse le total déclaré de <b id="v-biais">—</b>&nbsp;%.</p>
+    <h2>Limites</h2>
+    <p class="note">La carte montre le <b>stationnement hors rue visible du ciel</b>. Elle exclut le stationnement
+      <b>sur rue</b> (non inventorié de façon homogène) et sous-estime fortement les <b>garages souterrains</b>,
+      invisibles sur les images aériennes qui servent à cartographier OSM : le centre-ville apparaît donc plus
+      creux qu'il ne l'est. Les couvertures OSM varient d'un secteur à l'autre. Quelques grandes cours
+      industrielles privées sont comptées comme du stationnement.</p>
+    <p class="note" style="margin-top:10px">Données <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+      (ODbL), extraction du <span id="m-date">—</span> · fond de carte Esri Gray Canvas · rendu deck.gl.</p>
+  </aside>
+
+  <div id="map">
+    <div id="tilt">
+      <button id="btn-reset">Vue d'ensemble</button>
+      <button id="btn-flat">2D / 3D</button>
+      <button id="btn-theme">Sombre</button>
+    </div>
+    <div id="tip"></div>
+    <div id="loading">Chargement des données…</div>
+    <div id="attrib">données © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · fond Esri, HERE, Garmin, © OpenStreetMap</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<script>
+(function(){
+  const RAMP_LIGHT = [[252,191,172],[250,163,135],[249,128,89],[238,97,48],[212,77,27],[177,63,20],[142,48,12]];
+  const RAMP_DARK  = [[123,40,8],[158,55,16],[194,70,23],[229,89,38],[249,122,81],[250,165,138],[252,203,187]];
+  const BREAKS = [5,15,30,50,80,120];           // bornes des 7 classes, places/ha
+  const nf = new Intl.NumberFormat('fr-CA');
+  const fmt = (v,d=0)=>v.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  const dark = () => document.documentElement.dataset.theme === 'dark' ||
+    (document.documentElement.dataset.theme !== 'light' &&
+     window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+  const BASEMAP = () => ESRI + (dark() ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base') +
+    '/MapServer/tile/{z}/{y}/{x}';
+  const LABELS = () => ESRI + (dark() ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference') +
+    '/MapServer/tile/{z}/{y}/{x}';
+
+  let CELLS = [], META = null, FILTER = 'all', SCALE = 6, COVER = 0.55, PITCH = 48, deckgl = null;
+  const tip = document.getElementById('tip');
+
+  const valueOf = c => (FILTER === 'all' ? c.p : c[FILTER]) / META.hex_aire_ha;
+
+  function colorOf(d){
+    const ramp = dark() ? RAMP_DARK : RAMP_LIGHT;
+    const v = valueOf(d);
+    let i = 0; while (i < BREAKS.length && v >= BREAKS[i]) i++;
+    return ramp[i];
+  }
+
+  function tiles(id, url, opacity){
+    return new deck.TileLayer({
+      id: id + '-' + (dark() ? 'sombre' : 'clair'),
+      data: url, minZoom: 0, maxZoom: 18, tileSize: 256,
+      renderSubLayers: p => {
+        const {boundingBox} = p.tile;
+        return new deck.BitmapLayer(p, {
+          data: null, image: p.data,
+          bounds: [boundingBox[0][0], boundingBox[0][1], boundingBox[1][0], boundingBox[1][1]],
+          opacity: opacity
+        });
+      }
+    });
+  }
+
+  function columnLayer(){
+    return new deck.ColumnLayer({
+      id: 'stationnement',
+      data: CELLS,
+      diskResolution: 6,
+      radius: META.hex_rayon_m,
+      coverage: COVER,
+      angle: 30,                       // sommets en haut : pavage sans joint
+      extruded: true,
+      pickable: true,
+      elevationScale: SCALE,
+      getPosition: d => [d.lon, d.lat],
+      getFillColor: colorOf,
+      getElevation: d => valueOf(d),
+      material: {ambient: 0.88, diffuse: 0.22, shininess: 1, specularColor: [40,40,40]},
+      updateTriggers: {getFillColor: [FILTER, dark()], getElevation: [FILTER]},
+      transitions: {elevationScale: 250}
+    });
+  }
+
+  function render(){
+    deckgl.setProps({layers: [tiles('fond', BASEMAP(), 1), tiles('noms', LABELS(), 0.9), columnLayer()]});
+  }
+
+  function tooltip({object, x, y}){
+    if (!object){ tip.style.display = 'none'; return; }
+    const d = object, ha = META.hex_aire_ha;
+    const part = 100 * d.a / META.hex_aire_m2;
+    tip.innerHTML = '<b>' + d.t + '</b><dl>' +
+      '<dt>Places</dt><dd>' + fmt(d.p) + '</dd>' +
+      '<dt>Par hectare</dt><dd>' + fmt(d.p/ha,1) + '</dd>' +
+      '<dt>Surface</dt><dd>' + (d.a >= 10000 ? fmt(d.a/10000,1) + ' ha' : fmt(d.a) + ' m²') + '</dd>' +
+      '<dt>Part du sol</dt><dd>' + fmt(part,1) + ' %</dd>' +
+      '<dt>Publiques</dt><dd>' + fmt(100*d.pu/d.p) + ' %</dd>' +
+      '<dt>Privées</dt><dd>' + fmt(100*d.pr/d.p) + ' %</dd>' +
+      '</dl><span class="cap">cellule de ' + fmt(META.hex_aire_ha,1) + ' ha</span>';
+    tip.style.display = 'block';
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(x + 14, document.getElementById('map').clientWidth - r.width - 8) + 'px';
+    tip.style.top  = Math.max(8, y - r.height - 12) + 'px';
+  }
+
+    // cadrage initial : on vise une largeur de terrain donnée, en pixels disponibles
+  const WIDE = window.innerWidth > 860;
+  const W = Math.max(WIDE ? document.documentElement.clientWidth - 390 : window.innerWidth, 320);
+  const M_PAR_PX_Z0 = 156543.03 * Math.cos(45.52 * Math.PI / 180);   // Web Mercator, 45,5° N
+  const VIEW = {longitude: -73.61, latitude: 45.515, pitch: PITCH, bearing: -20,
+    zoom: Math.max(8.4, Math.min(11.2, Math.log2(M_PAR_PX_Z0 * W / (WIDE ? 92000 : 70000))))};
+
+  fetch('data/processed/stationnement/densite_stationnement_hex.json')
+    .then(r => r.json())
+    .then(j => {
+      META = j.meta; CELLS = j.cells;
+      document.getElementById('loading').remove();
+      document.getElementById('k-places').textContent = fmt(Math.round(META.total_places/1000)*1000);
+      document.getElementById('k-km2').textContent = fmt(META.total_aire_m2/1e6,1);
+      document.getElementById('k-m2').textContent = fmt(META.m2_par_place,1);
+      document.getElementById('m-cap').textContent = fmt(META.n_capacity_tag);
+      document.getElementById('m-lots').textContent = fmt(META.n_stationnements);
+      document.getElementById('m-cases').textContent = fmt(META.n_cases_individuelles);
+      document.getElementById('m-case-m2').textContent = fmt(META.case_seule_m2_mediane,1);
+      document.getElementById('v-n').textContent = fmt(META.validation_n);
+      document.getElementById('v-err').textContent = fmt(META.validation_err_abs_mediane,1);
+      document.getElementById('v-25').textContent = fmt(META.validation_part_25pct);
+      document.getElementById('v-biais').textContent = fmt(META.validation_biais_total,1);
+      document.getElementById('m-ratio').textContent = fmt(META.m2_par_place,1);
+      document.getElementById('m-date').textContent =
+        new Date(META.source.slice(-10)).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'});
+
+      deckgl = new deck.DeckGL({
+        container: 'map',
+        initialViewState: VIEW,
+        controller: {dragRotate: true, touchRotate: true},
+        getTooltip: null,
+        onHover: tooltip,
+        layers: []
+      });
+      render();
+      return fetch('data/processed/stationnement/stationnement_par_territoire.json').then(r => r.json());
+    })
+    .then(j => {
+      if (!j) return;
+      const tb = document.getElementById('classement');
+      j.territoires.slice(0, 14).forEach(t => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + t.territoire + '<span class="zone">' + t.zone + '</span></td>' +
+          '<td>' + fmt(t.part_sol_pct,1) + ' %</td><td>' + fmt(t.places) + '</td>';
+        tr.onclick = () => {
+          document.querySelectorAll('#classement tr').forEach(x => x.classList.remove('on'));
+          tr.classList.add('on');
+          const pts = CELLS.filter(c => c.t === t.territoire);
+          if (!pts.length) return;
+          const lat = pts.reduce((s,c) => s + c.lat*c.p, 0) / pts.reduce((s,c) => s + c.p, 0);
+          const lon = pts.reduce((s,c) => s + c.lon*c.p, 0) / pts.reduce((s,c) => s + c.p, 0);
+          deckgl.setProps({initialViewState: {longitude: lon, latitude: lat, zoom: 12.4,
+            pitch: PITCH, bearing: -17, transitionDuration: 900}});
+        };
+        tb.appendChild(tr);
+      });
+    })
+    .catch(err => {
+      const box = document.getElementById('loading');
+      if (!box) { console.error(err); return; }
+      box.innerHTML = location.protocol === 'file:'
+        ? '<div class="erreur"><b>Cette page doit être servie par un serveur web.</b>' +
+          'Ouverte directement depuis le disque (<code class="inl">file://</code>), le navigateur refuse ' +
+          'de lire ' +
+          'le fichier de données. Depuis la racine du dépôt :<code>python3 -m http.server 8000</code>' +
+          'puis <a href="http://localhost:8000/stationnement.html">localhost:8000/stationnement.html</a>.</div>'
+        : '<div class="erreur"><b>Données introuvables.</b>' +
+          'Le fichier <code>data/processed/stationnement/densite_stationnement_hex.json</code> ' +
+          'n\'a pas pu être chargé.<span class="det">' + err + '</span></div>';
+    });
+
+  document.getElementById('filtre').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    FILTER = b.dataset.f;
+    document.querySelectorAll('#filtre button').forEach(x =>
+      x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  });
+  const sc = document.getElementById('scale');
+  sc.addEventListener('input', () => {
+    SCALE = +sc.value;
+    document.getElementById('scale-v').textContent = '×' + SCALE;
+    render();
+  });
+  const cv = document.getElementById('cover');
+  cv.addEventListener('input', () => {
+    COVER = +cv.value;
+    document.getElementById('cover-v').textContent = Math.round(COVER * 100) + ' %';
+    render();
+  });
+  document.getElementById('btn-reset').onclick = () =>
+    deckgl.setProps({initialViewState: Object.assign({}, VIEW, {pitch: PITCH, transitionDuration: 800})});
+  document.getElementById('btn-flat').onclick = () => {
+    PITCH = PITCH > 5 ? 0 : 48;
+    deckgl.setProps({initialViewState: Object.assign({}, deckgl.viewState || VIEW,
+      {pitch: PITCH, transitionDuration: 600})});
+  };
+  const bt = document.getElementById('btn-theme');
+  const syncTheme = () => { bt.textContent = dark() ? 'Clair' : 'Sombre'; };
+  bt.onclick = () => {
+    document.documentElement.dataset.theme = dark() ? 'light' : 'dark';
+    syncTheme(); render();
+  };
+  syncTheme();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { syncTheme(); if (deckgl) render(); });
+})();
+</script>
+</body>
+</html>

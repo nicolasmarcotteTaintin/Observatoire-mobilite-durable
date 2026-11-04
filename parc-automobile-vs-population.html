@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parc automobile vs population — L'Observatoire de la mobilité durable</title>
+<meta name="description" content="En 20 ans, le parc automobile a crû jusqu'à deux fois plus vite que la population dans les zones denses du Québec. Comparaison SAAQ / ISQ sur 5 et 20 ans.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{
+  font-family:"Inter";
+  src:url("assets/fonts/InterVariable.woff2") format("woff2");
+  font-weight:100 900;font-style:normal;font-display:swap;
+}
+:root{
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --ring:rgba(11,11,11,.10);
+  --vehc:#df5c2f; --pop:#2563c9;
+  --vehc-soft:rgba(223,92,47,.12); --pop-soft:rgba(37,99,201,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-optical-sizing:auto}
+main{max-width:960px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--baseline);text-underline-offset:2px}
+a:hover{text-decoration-color:var(--ink-2)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0 0 14px;text-wrap:balance;letter-spacing:-.015em}
+.standfirst{font-size:18px;color:var(--ink-2);max-width:46em;margin:0 0 10px}
+.meta{font-size:13px;color:var(--muted);margin:0 0 8px}
+h2{font-size:22px;margin:56px 0 4px;letter-spacing:-.01em}
+h2 + .sub{margin-top:0}
+.sub{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+p{max-width:46em}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:8px 0 4px}
+.legend b{color:var(--ink);font-weight:600}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.chip.v{background:var(--vehc)} .chip.p{background:var(--pop)}
+
+/* tuiles verdict */
+.duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:26px 0 8px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:14px 16px}
+.tile .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;margin-bottom:6px}
+.tile .val{font-size:30px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tile .val.v{color:var(--vehc)}
+.tile .note{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.45}
+
+/* cartes graphiques */
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:18px 18px 12px;margin:18px 0}
+.card h3{margin:0 0 2px;font-size:15.5px}
+.card .sub{margin:0 0 12px}
+.card svg{width:100%;height:auto;display:block}
+.card .src{font-size:11.5px;color:var(--muted);margin:10px 0 2px;line-height:1.5}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.cards2 .card{margin:0}
+.grid-multiples{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0}
+.grid-multiples .card{margin:0}
+
+/* SVG communs */
+text{font-family:inherit}
+.ax{font-size:11.5px;fill:var(--muted);font-weight:500}
+.axline{stroke:var(--grid);stroke-width:1}
+.base100{stroke:var(--baseline);stroke-width:1;stroke-dasharray:3 3}
+.zlabel{font-size:12.5px;fill:var(--ink);font-weight:600}
+.blabel{font-size:12px;fill:var(--ink-2);font-variant-numeric:tabular-nums;font-weight:500}
+.endlab{font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums}
+
+details{font-size:13px;color:var(--ink-2);margin:8px 0 2px}
+details summary{cursor:pointer;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;margin:8px 0}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--grid)}
+td{padding:6px 10px 6px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+td.num,th.num{text-align:right;padding-right:0;padding-left:10px}
+.overflow{overflow-x:auto}
+.foot{margin-top:60px;border-top:1px solid var(--grid);padding-top:16px;font-size:12.5px;color:var(--muted);line-height:1.6}
+ul{padding-left:20px;max-width:46em} li{margin:6px 0}
+
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12.5px;line-height:1.45;
+  padding:7px 10px;border-radius:7px;max-width:280px;opacity:0;transition:opacity .12s;z-index:10;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){#tip{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Observatoire de la mobilité durable · Dossier · Québec</p>
+<h1>En vingt ans, le parc automobile a crû jusqu'à deux fois plus vite que la population</h1>
+<p class="standfirst">De 2002 à 2022, le nombre d'automobiles et de camions légers de promenade a augmenté de 21&nbsp;% à 38&nbsp;% dans les zones denses du Québec, contre 9&nbsp;% à 25&nbsp;% pour la population. Les cinq dernières années racontent autre chose&nbsp;: à Montréal, le parc a même crû moins vite que la population — une pause, pas un recul.</p>
+<p class="meta">Parc&nbsp;: SAAQ, dossiers statistiques «&nbsp;Bilan routier, parc automobile et permis de conduire&nbsp;», véhicules de promenade (automobiles + camions légers) selon la région de résidence du propriétaire, au 31&nbsp;décembre · Population&nbsp;: estimations comparables ISQ/MSSS au 1<sup>er</sup>&nbsp;juillet · Détail des définitions et limites en fin de page.</p>
+
+<div class="duel" id="kpis"></div>
+
+<h2>Scénario 1 — depuis 20 ans, le parc distance la population partout</h2>
+<p class="sub">Croissance 2002&nbsp;→&nbsp;2022. L'écart est le plus marqué à l'échelle du Québec (+21,9&nbsp;points) et le plus faible — mais bien réel — sur l'île de Montréal (+11,6&nbsp;points).</p>
+<div class="legend"><span><i class="chip v"></i><b>Parc automobile</b> (autos + camions légers de promenade)</span><span><i class="chip p"></i><b>Population</b></span></div>
+<div class="cards2">
+  <div class="card">
+    <h3>Depuis 20 ans (2002&nbsp;→&nbsp;2022)</h3>
+    <p class="sub">Variation en %</p>
+    <svg id="bars20" role="img" aria-label="Croissance comparée du parc automobile et de la population par zone, 2002 à 2022"></svg>
+  </div>
+  <div class="card">
+    <h3>Ensemble du Québec, prolongé jusqu'en 2024</h3>
+    <p class="sub">Indice, base 100 en 2002 — depuis 2022, la population croît plus vite que le parc</p>
+    <svg id="qcExt" role="img" aria-label="Évolution indexée du parc automobile et de la population, ensemble du Québec, 2002 à 2024"></svg>
+  </div>
+</div>
+
+<h2>Scénario 2 — depuis 5 ans, une pause qui ne compense rien</h2>
+<p class="sub">Sur 2017-2022, la croissance du parc ralentit partout et passe même sous celle de la population à Montréal (+1,3&nbsp;% contre +2,6&nbsp;%) et dans la Capitale-Nationale (+3,6&nbsp;% contre +4,8&nbsp;%). Mais cette pause de cinq ans — années de pandémie comprises — n'efface rien du rattrapage à faire&nbsp;: le taux de motorisation reste bien au-dessus de son niveau de 2002.</p>
+
+<div class="grid-multiples" id="multiples"></div>
+
+<h2>Le taux de motorisation ne redescend pas</h2>
+<p class="sub">Véhicules de promenade pour 1&nbsp;000 habitants — l'écart cumulé entre les deux courbes ci-dessus, résumé en un chiffre.</p>
+<div class="card">
+  <h3>Véhicules pour 1&nbsp;000 habitants, 2002&nbsp;→&nbsp;2022</h3>
+  <p class="sub">Chaque flèche va du niveau de 2002 (○) à celui de 2022 (●)</p>
+  <svg id="dumbbell" style="max-width:560px" role="img" aria-label="Taux de motorisation par zone : 2002 contre 2022"></svg>
+</div>
+
+<details>
+  <summary>Voir les données (tableau)</summary>
+  <div class="overflow" id="datatable"></div>
+</details>
+
+<h2>Méthode et limites</h2>
+<ul>
+  <li><b>Parc automobile</b>&nbsp;: véhicules de promenade — automobiles et camions légers à usage personnel, y compris ceux dont le type de carrosserie est indéterminé — en circulation au 31&nbsp;décembre, selon la <b>région de résidence du propriétaire</b>. Sont exclus&nbsp;: motocyclettes, cyclomoteurs, habitations motorisées et tous les véhicules à usage institutionnel, professionnel ou commercial (taxis et autopartage commercial notamment).</li>
+  <li><b>Sources parc</b>&nbsp;: SAAQ, dossiers statistiques «&nbsp;Bilan routier, parc automobile et permis de conduire&nbsp;» (éditions 2007, 2009, 2010, 2015, 2019 et 2022, tableaux «&nbsp;Véhicules en circulation selon le type d'utilisation, le type de véhicule et la région de résidence&nbsp;»). Pour chaque année, la valeur de l'édition la plus récente est retenue. 2022 est la dernière année publiée avec ce découpage régional.</li>
+  <li><b>Chaînage 2002-2003</b>&nbsp;: la SAAQ a révisé ses séries à la hausse (~+2,1 à +2,5&nbsp;% selon la zone) entre les éditions 2007 et 2009. Les valeurs 2002-2003, publiées seulement avant révision, ont été rehaussées du ratio observé en 2004 (année disponible dans les deux éditions) pour éviter un faux saut de croissance.</li>
+  <li><b>Prolongement 2023-2024 (Québec seulement)</b>&nbsp;: recueil SAAQ «&nbsp;Statistiques de la Société, de 1978 à 2024&nbsp;», colonne «&nbsp;véhicules de promenade (automobiles et camions légers)&nbsp;» — même série que les dossiers statistiques (valeurs identiques de 2004 à 2022 aux chevauchements). Le détail régional n'est pas publié au-delà de 2022, d'où l'absence des trois zones dans ce prolongement. Fait notable&nbsp;: depuis 2022, la population du Québec croît plus vite que le parc (2024&nbsp;: +2,4&nbsp;% contre +0,3&nbsp;%).</li>
+  <li><b>Population</b>&nbsp;: estimations comparables ISQ/MSSS au 1<sup>er</sup>&nbsp;juillet (régions sociosanitaires, identiques aux régions administratives pour les zones retenues). Léger décalage de référence temporelle avec le parc (1<sup>er</sup>&nbsp;juillet vs 31&nbsp;décembre), constant d'une année à l'autre.</li>
+  <li><b>Zones retenues</b>&nbsp;: Montréal (06), Laval (13) et Capitale-Nationale (03), les trois régions administratives les plus densément peuplées du Québec, avec l'ensemble du Québec en référence. La Montérégie (Longueuil) a été écartée&nbsp;: le transfert de deux MRC vers l'Estrie en 2021 crée une rupture de −10&nbsp;% dans sa série.</li>
+  <li><b>Lecture</b>&nbsp;: la comparaison en indices (base 100) neutralise les tailles très différentes des zones; elle ne dit rien du niveau de départ — Montréal part à 348 véhicules/1&nbsp;000 habitants en 2002, Laval à 505.</li>
+</ul>
+
+<p class="foot">
+Sources&nbsp;: <a href="https://saaq.gouv.qc.ca/saaq/documentation/bilan-routier" target="_blank" rel="noreferrer">SAAQ — dossiers statistiques, bilan routier et parc automobile</a> (éditions anciennes consultées via archive.org) ·
+<a href="https://www.donneesquebec.ca/recherche/dataset/911a70f1-1053-4f4a-9c3b-529de857bb16" target="_blank" rel="noreferrer">MSSS/ISQ — Estimations et projections de population comparables</a> ·
+Analyse&nbsp;: L'Observatoire de la mobilité durable, juillet 2026. Chaque valeur du parc est traçable à son tableau source (édition, page); données et script d'extraction disponibles dans le dépôt.
+</p>
+</main>
+
+<div id="tip" role="status" aria-hidden="true"></div>
+
+<script>
+/* Prolongement provincial 2023-2024 : SAAQ, « Statistiques de la Société, de 1978 à 2024 »
+   (recueil du rapport annuel 2024), colonne « véhicules de promenade (automobiles et camions
+   légers) » — même série que les dossiers statistiques (valeurs identiques 2004-2022). */
+const QCX = { parc: { 2023: 5070451, 2024: 5085603 }, pop: { 2023: 8848020, 2024: 9056044 } };
+const DATA ={"zones":[{"name":"Montréal","years":[2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022],"parc":[649532,663912,669342,672224,677675,685398,690287,702231,714839,716842,720948,730061,736956,747565,760063,774048,773016,778536,788987,793711,783883],"pop":[1866524,1870992,1873388,1873881,1876951,1875911,1879857,1895380,1906556,1915417,1926867,1938647,1947513,1951052,1960740,1983795,2023837,2059126,2061967,2015879,2035975]},{"name":"Laval","years":[2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022],"parc":[179164,184783,188823,191652,195583,200080,204645,209870,215569,219289,222342,226218,228697,231719,235026,239601,240738,243786,246831,248118,248020],"pop":[354628,358848,363213,367505,372577,378123,385065,392073,399714,406306,411361,415771,419023,421758,425838,429570,434464,438498,441071,440489,443792]},{"name":"Capitale-Nationale","years":[2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022],"parc":[326977,336672,342453,346505,351875,359586,368330,378743,388028,394310,400208,407695,411983,415852,421215,427642,429388,433410,439604,442798,443129],"pop":[655879,659269,662214,664904,669306,675802,684175,693058,702104,710932,715919,721311,725968,729684,734543,739593,745809,753293,759259,762707,774804]},{"name":"Ensemble du Québec","years":[2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022],"parc":[3607968,3720977,3803547,3862986,3935448,4022129,4105208,4202447,4308814,4365090,4429283,4502414,4543644,4598166,4671968,4758010,4779332,4836544,4936202,4994612,4993645],"pop":[7441305,7485488,7535483,7581467,7631901,7692400,7761614,7843915,7929479,8004736,8059752,8108825,8147535,8175743,8225036,8292832,8386951,8483186,8551095,8572020,8673184]}],"meta":{"parc_def":"Véhicules de promenade — automobiles et camions légers (incl. type indéterminé), usage personnel, selon la région de résidence du propriétaire, au 31 décembre (SAAQ, dossiers statistiques 2007-2022; 2002-2003 chaînés sur la base révisée via le chevauchement 2004)","pop_def":"Population totale au 1er juillet, estimations révisées (ISQ/MSSS, régions sociosanitaires = régions administratives pour ces zones)","chainage":{"Montréal":1.02398,"Laval":1.0221,"Capitale-Nationale":1.02482,"Ensemble du Québec":1.02126}}};
+
+/* ---------- utilitaires ---------- */
+const F = new Intl.NumberFormat("fr-CA");
+const F1 = new Intl.NumberFormat("fr-CA", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const pct = (a, b) => (b / a - 1) * 100;
+const sp = (v) => `${v >= 0 ? "+" : "−"}${F1.format(Math.abs(v))} %`;
+const NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent, text) {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text !== undefined) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const Y = (z) => z.years, iof = (z, y) => z.years.indexOf(y);
+const win = { long: [2002, 2022], court: [2017, 2022] };
+
+/* ---------- tuiles KPI ---------- */
+(function kpis() {
+  const qc = DATA.zones.find(z => z.name === "Ensemble du Québec");
+  const mtl = DATA.zones.find(z => z.name === "Montréal");
+  const g = (z, k, [a, b]) => pct(z[k][iof(z, a)], z[k][iof(z, b)]);
+  const ratio = g(qc, "parc", win.long) / g(qc, "pop", win.long);
+  const ecartMtl = g(mtl, "parc", win.long) - g(mtl, "pop", win.long);
+  const tiles = [
+    { lbl: "Québec · 20 ans", val: "×" + F1.format(ratio), cls: "v",
+      note: `Le parc (+${F1.format(g(qc,"parc",win.long))} %) a crû ${F1.format(ratio).replace(",0","")} fois plus vite que la population (+${F1.format(g(qc,"pop",win.long))} %) entre 2002 et 2022.` },
+    { lbl: "Montréal · 20 ans", val: "+" + F1.format(ecartMtl) + " pt", cls: "v",
+      note: `L'écart de croissance parc-population sur l'île&nbsp;: +${F1.format(g(mtl,"parc",win.long))} % contre +${F1.format(g(mtl,"pop",win.long))} %. Le plus faible des zones étudiées — mais toujours en défaveur de la population.` },
+    { lbl: "Montréal · 5 ans", val: sp(g(mtl, "parc", win.court)), cls: "",
+      note: `Depuis 2017, le parc montréalais croît moins vite que la population (${sp(g(mtl,"pop",win.court))})&nbsp;: première inversion en vingt ans.` },
+  ];
+  document.getElementById("kpis").innerHTML = tiles.map(t =>
+    `<div class="tile"><div class="lbl">${t.lbl}</div><div class="val ${t.cls}">${t.val}</div><div class="note">${t.note}</div></div>`).join("");
+})();
+
+/* ---------- barres appariées (échelle partagée entre scénarios) ---------- */
+function barChart(svgId, window_) {
+  const svg = document.getElementById(svgId);
+  const zones = DATA.zones;
+  const rows = zones.map(z => ({
+    name: z.name,
+    parc: pct(z.parc[iof(z, window_[0])], z.parc[iof(z, window_[1])]),
+    pop:  pct(z.pop[iof(z, window_[0])],  z.pop[iof(z, window_[1])]),
+  }));
+  const XMAX = 40;                       // même échelle pour les deux scénarios
+  const W = 440, ML = 10, MR = 64, MT = 8, rowH = 58, barH = 13, gap = 2;
+  const H = MT + rows.length * rowH + 18;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const x = v => ML + (W - ML - MR) * Math.max(0, v) / XMAX;
+  [0, 10, 20, 30, 40].forEach(v => {
+    el("line", {x1: x(v), x2: x(v), y1: MT + 6, y2: H - 16, class: "axline"}, svg);
+    el("text", {x: x(v), y: H - 4, "text-anchor": "middle", class: "ax"}, svg, v ? "+" + v + " %" : "0");
+  });
+  rows.forEach((r, i) => {
+    const y0 = MT + i * rowH;
+    el("text", {x: ML, y: y0 + 12, class: "zlabel"}, svg, r.name);
+    [["parc", "var(--vehc)", r.parc], ["pop", "var(--pop)", r.pop]].forEach(([k, color, v], j) => {
+      const y = y0 + 18 + j * (barH + gap);
+      const bw = Math.max(2, x(v) - ML);
+      const bar = el("rect", {x: ML, y, width: bw, height: barH, fill: color, rx: 0}, svg);
+      el("rect", {x: ML + bw - 4, y, width: 4, height: barH, rx: 3, fill: color}, svg); // bout arrondi côté donnée
+      el("text", {x: ML + bw + 6, y: y + barH - 3, class: "blabel"}, svg, sp(v));
+      bar.addEventListener("mousemove", e => tip(e, `<b>${r.name}</b><br>${k === "parc" ? "Parc automobile" : "Population"} ${window_[0]}→${window_[1]} : ${sp(v)}`));
+      bar.addEventListener("mouseleave", hideTip);
+    });
+  });
+}
+
+/* ---------- Québec prolongé à 2024 : indices base 100 en 2002 ---------- */
+function qcExt() {
+  const svg = document.getElementById("qcExt");
+  const qc = DATA.zones.find(z => z.name === "Ensemble du Québec");
+  const years = [...qc.years, 2023, 2024];
+  const parc = [...qc.parc, QCX.parc[2023], QCX.parc[2024]];
+  const pop  = [...qc.pop,  QCX.pop[2023],  QCX.pop[2024]];
+  const pIdx = parc.map(v => v / parc[0] * 100), qIdx = pop.map(v => v / pop[0] * 100);
+  const IMIN = 95, IMAX = 148;
+  const W = 460, H = 300, ML = 36, MR = 46, MT = 12, MB = 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = y_ => ML + (W - ML - MR) * (y_ - 2002) / 22;
+  const y = v => MT + (H - MT - MB) * (1 - (v - IMIN) / (IMAX - IMIN));
+  el("rect", {x: x(2022), y: MT, width: x(2024) - x(2022), height: H - MT - MB, fill: "rgba(11,11,11,.045)"}, svg);
+  [100, 120, 140].forEach(v => {
+    el("line", {x1: ML, x2: W - MR, y1: y(v), y2: y(v), class: v === 100 ? "base100" : "axline"}, svg);
+    el("text", {x: ML - 5, y: y(v) + 4, "text-anchor": "end", class: "ax"}, svg, String(v));
+  });
+  [2002, 2012, 2022].forEach(yr => el("text", {x: x(yr), y: H - 8, "text-anchor": "middle", class: "ax"}, svg, String(yr)));
+  el("text", {x: x(2023), y: MT + 12, "text-anchor": "middle", class: "ax"}, svg, "2023-24");
+  const path = (serie, color, wdt) => el("path", {
+    d: serie.map((v, i) => `${i ? "L" : "M"}${x(years[i]).toFixed(1)} ${y(v).toFixed(1)}`).join(" "),
+    fill: "none", stroke: color, "stroke-width": wdt, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+  path(qIdx, "var(--pop)", 2);
+  path(pIdx, "var(--vehc)", 2.4);
+  const last = years.length - 1;
+  el("text", {x: x(2024) + 5, y: y(pIdx[last]) + 4, fill: "var(--vehc)", class: "endlab"}, svg, F1.format(pIdx[last]));
+  el("text", {x: x(2024) + 5, y: y(qIdx[last]) + (Math.abs(y(qIdx[last]) - y(pIdx[last])) < 14 ? 15 : 4), fill: "var(--pop)", class: "endlab"}, svg, F1.format(qIdx[last]));
+  const hover = el("rect", {x: ML, y: MT, width: W - ML - MR, height: H - MT - MB, fill: "transparent"}, svg);
+  const marker = el("line", {x1: 0, x2: 0, y1: MT, y2: H - MB, stroke: "var(--baseline)", "stroke-width": 1, opacity: 0}, svg);
+  hover.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect();
+    const yr = Math.max(2002, Math.min(2024, Math.round(2002 + ((e.clientX - r.left) / r.width * W - ML) / (W - ML - MR) * 22)));
+    const i = years.indexOf(yr);
+    marker.setAttribute("x1", x(yr)); marker.setAttribute("x2", x(yr)); marker.setAttribute("opacity", 1);
+    tip(e, `<b>Ensemble du Québec · ${yr}</b><br>Parc : ${F.format(parc[i])} (indice ${F1.format(pIdx[i])})<br>Population : ${F.format(pop[i])} (indice ${F1.format(qIdx[i])})`);
+  });
+  hover.addEventListener("mouseleave", () => { marker.setAttribute("opacity", 0); hideTip(); });
+}
+
+/* ---------- petits multiples : indices base 100 en 2002 ---------- */
+function multiples() {
+  const host = document.getElementById("multiples");
+  const IMIN = 95, IMAX = 142;
+  DATA.zones.forEach(z => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const idx = k => z[k].map(v => v / z[k][0] * 100);
+    const pIdx = idx("parc"), qIdx = idx("pop");
+    card.innerHTML = `<h3>${z.name}</h3><p class="sub">Indice, base 100 en 2002</p>`;
+    const W = 420, H = 210, ML = 34, MR = 58, MT = 10, MB = 24;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img",
+      "aria-label": `Évolution indexée du parc automobile et de la population, ${z.name}, 2002 à 2022`});
+    const x = y_ => ML + (W - ML - MR) * (y_ - 2002) / 20;
+    const y = v => MT + (H - MT - MB) * (1 - (v - IMIN) / (IMAX - IMIN));
+    // fenêtre 5 ans
+    el("rect", {x: x(2017), y: MT, width: x(2022) - x(2017), height: H - MT - MB, fill: "rgba(11,11,11,.035)"}, svg);
+    [100, 120, 140].forEach(v => {
+      el("line", {x1: ML, x2: W - MR, y1: y(v), y2: y(v), class: v === 100 ? "base100" : "axline"}, svg);
+      el("text", {x: ML - 5, y: y(v) + 4, "text-anchor": "end", class: "ax"}, svg, String(v));
+    });
+    [2002, 2012, 2017, 2022].forEach(yr => {
+      el("text", {x: x(yr), y: H - 6, "text-anchor": "middle", class: "ax"}, svg, String(yr));
+    });
+    const path = (serie, color, wdt) => el("path", {
+      d: serie.map((v, i) => `${i ? "L" : "M"}${x(z.years[i]).toFixed(1)} ${y(v).toFixed(1)}`).join(" "),
+      fill: "none", stroke: color, "stroke-width": wdt, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    path(qIdx, "var(--pop)", 2);
+    path(pIdx, "var(--vehc)", 2.4);
+    const last = z.years.length - 1;
+    el("text", {x: x(2022) + 5, y: y(pIdx[last]) + 4, fill: "var(--vehc)", class: "endlab"}, svg, F1.format(pIdx[last]).replace(",0", ""));
+    el("text", {x: x(2022) + 5, y: y(qIdx[last]) + (Math.abs(y(qIdx[last]) - y(pIdx[last])) < 14 ? 15 : 4), fill: "var(--pop)", class: "endlab"}, svg, F1.format(qIdx[last]).replace(",0", ""));
+    // couche interactive : année la plus proche
+    const hover = el("rect", {x: ML, y: MT, width: W - ML - MR, height: H - MT - MB, fill: "transparent"}, svg);
+    const marker = el("line", {x1: 0, x2: 0, y1: MT, y2: H - MB, stroke: "var(--baseline)", "stroke-width": 1, opacity: 0}, svg);
+    hover.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect();
+      const yr = Math.max(2002, Math.min(2022, Math.round(2002 + ((e.clientX - r.left) / r.width * W - ML) / (W - ML - MR) * 20)));
+      const i = iof(z, yr);
+      marker.setAttribute("x1", x(yr)); marker.setAttribute("x2", x(yr)); marker.setAttribute("opacity", 1);
+      tip(e, `<b>${z.name} · ${yr}</b><br>Parc : ${F.format(z.parc[i])} (indice ${F1.format(pIdx[i])})<br>Population : ${F.format(z.pop[i])} (indice ${F1.format(qIdx[i])})`);
+    });
+    hover.addEventListener("mouseleave", () => { marker.setAttribute("opacity", 0); hideTip(); });
+    card.appendChild(svg);
+    host.appendChild(card);
+  });
+}
+
+/* ---------- haltères : taux de motorisation ---------- */
+function dumbbell() {
+  const svg = document.getElementById("dumbbell");
+  const rows = DATA.zones.map(z => ({
+    name: z.name,
+    a: z.parc[0] / z.pop[0] * 1000,
+    b: z.parc[20] / z.pop[20] * 1000,
+  }));
+  const XMIN = 300, XMAX = 620;
+  const W = 460, ML = 46, MR = 44, MT = 4, rowH = 62;
+  const H = MT + rows.length * rowH + 22;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const x = v => ML + (W - ML - MR) * (v - XMIN) / (XMAX - XMIN);
+  [300, 400, 500, 600].forEach(v => {
+    el("line", {x1: x(v), x2: x(v), y1: MT + 10, y2: H - 18, class: "axline"}, svg);
+    el("text", {x: x(v), y: H - 4, "text-anchor": "middle", class: "ax"}, svg, String(v));
+  });
+  rows.forEach((r, i) => {
+    const yy = MT + i * rowH + 40;
+    el("text", {x: ML - 36, y: yy - 18, class: "zlabel"}, svg, r.name);
+    el("line", {x1: x(r.a), x2: x(r.b) - 9, y1: yy, y2: yy, stroke: "var(--vehc)", "stroke-width": 2.2}, svg);
+    el("path", {d: `M${x(r.b) - 9} ${yy - 4} L${x(r.b) - 1} ${yy} L${x(r.b) - 9} ${yy + 4} Z`, fill: "var(--vehc)"}, svg);
+    el("circle", {cx: x(r.a), cy: yy, r: 5, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 1.8}, svg);
+    const dot = el("circle", {cx: x(r.b), cy: yy, r: 5.5, fill: "var(--vehc)", stroke: "var(--surface)", "stroke-width": 2}, svg);
+    el("text", {x: x(r.a) - 9, y: yy + 4, "text-anchor": "end", class: "blabel"}, svg, F.format(Math.round(r.a)));
+    el("text", {x: x(r.b) + 10, y: yy + 4, class: "blabel", "font-weight": 650, fill: "var(--ink)"}, svg, F.format(Math.round(r.b)));
+    [ [x(r.a), r.a, 2002], [x(r.b), r.b, 2022] ].forEach(() => {});
+    dot.addEventListener("mousemove", e => tip(e, `<b>${r.name}</b><br>2002 : ${F.format(Math.round(r.a))} véh./1 000 hab.<br>2022 : ${F.format(Math.round(r.b))} véh./1 000 hab.`));
+    dot.addEventListener("mouseleave", hideTip);
+  });
+}
+
+/* ---------- tableau de données ---------- */
+function table() {
+  const host = document.getElementById("datatable");
+  const g = (z, k, [a, b]) => sp(pct(z[k][iof(z, a)], z[k][iof(z, b)]));
+  let h = `<table><thead><tr><th>Zone</th><th class="num">Parc 2002</th><th class="num">Parc 2017</th><th class="num">Parc 2022</th><th class="num">Pop. 2002</th><th class="num">Pop. 2017</th><th class="num">Pop. 2022</th><th class="num">Parc 20 ans</th><th class="num">Pop. 20 ans</th><th class="num">Parc 5 ans</th><th class="num">Pop. 5 ans</th></tr></thead><tbody>`;
+  DATA.zones.forEach(z => {
+    const v = y => F.format(z.parc[iof(z, y)]), q = y => F.format(z.pop[iof(z, y)]);
+    h += `<tr><td>${z.name}</td><td class="num">${v(2002)}</td><td class="num">${v(2017)}</td><td class="num">${v(2022)}</td><td class="num">${q(2002)}</td><td class="num">${q(2017)}</td><td class="num">${q(2022)}</td><td class="num">${g(z,"parc",win.long)}</td><td class="num">${g(z,"pop",win.long)}</td><td class="num">${g(z,"parc",win.court)}</td><td class="num">${g(z,"pop",win.court)}</td></tr>`;
+  });
+  host.innerHTML = h + "</tbody></table>";
+}
+
+/* ---------- infobulle ---------- */
+const tipEl = document.getElementById("tip");
+function tip(e, html) {
+  tipEl.innerHTML = html;
+  tipEl.style.opacity = 1;
+  const pad = 14, w = tipEl.offsetWidth;
+  tipEl.style.left = Math.min(window.innerWidth - w - 8, e.clientX + pad) + "px";
+  tipEl.style.top = (e.clientY + pad) + "px";
+}
+function hideTip() { tipEl.style.opacity = 0; }
+
+barChart("bars20", win.long);
+qcExt();
+multiples();
+dumbbell();
+table();
+</script>
+</body>
+</html>
