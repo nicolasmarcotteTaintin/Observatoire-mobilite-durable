@@ -78,3 +78,9 @@ cette fenêtre (`fin_saison_16nov_6dec.png`, données dans
 271 692 en 2024 (+12 %) et 154 525 en 2025.
 
 ![Du 16 novembre au 6 décembre](../../data/processed/records_velo/fin_saison_16nov_6dec.png)
+
+`figure_barres_fin_saison.py` produit la version en barres de la même fenêtre,
+avec la température moyenne (`barres_16nov_6dec_par_annee.png`,
+`total_16nov_6dec_par_annee.csv`).
+
+![Barres, 16 novembre au 6 décembre](../../data/processed/records_velo/barres_16nov_6dec_par_annee.png)
