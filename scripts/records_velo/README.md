@@ -69,3 +69,12 @@ python3 scripts/records_velo/analyse_records.py $RAW             # pandas ; matp
   les autres villes. Aucune série ne remonte avant 2019.
 - **Accès.** Le portail de Montréal refuse le client HTTP par défaut de Python ;
   `fetch_ecocompteurs.py` passe par `curl` et l'API CKAN publique.
+
+## Du 16 novembre au 6 décembre
+
+`figure_fin_saison.py` trace les passages journaliers et cumulés du panel sur
+cette fenêtre (`fin_saison_16nov_6dec.png`, données dans
+`panel_16nov_6dec_par_annee.csv`). Total 2026 : 305 427 passages, contre
+271 692 en 2024 (+12 %) et 154 525 en 2025.
+
+![Du 16 novembre au 6 décembre](../../data/processed/records_velo/fin_saison_16nov_6dec.png)
