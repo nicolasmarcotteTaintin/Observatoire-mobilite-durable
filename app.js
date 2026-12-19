@@ -14,6 +14,11 @@
     timeStyle: "short",
     timeZone: "America/Toronto",
   });
+  const dayMonth = new Intl.DateTimeFormat("fr-CA", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
 
   const $ = (selector) => document.querySelector(selector);
 
@@ -679,6 +684,7 @@
       endLabelMode = "all",
       domainStartDay = null,
       domainEndDay = null,
+      showPartialYearNote = false,
     }) {
       const seasonalRows = [...(sourceRows || [])].sort((a, b) => a.year - b.year);
       if (!filters || !svg || !caption || !seasonalRows.length) {
@@ -852,7 +858,33 @@
             svg.append(label);
           }
         });
-        caption.textContent = `${captionLabel}: ${visibleRows.map((row) => row.label || row.year).join(", ")}.`;
+        caption.textContent = `${captionLabel}: ${visibleRows.map((row) => row.label || row.year).join(", ")}.${partialYearNote()}`;
+      }
+
+      // Année en cours : date de fin des données et cumul comparé à la même période
+      // de l'année précédente (calculé, donc jamais périmé dans un texte statique).
+      function partialYearNote() {
+        if (!showPartialYearNote) {
+          return "";
+        }
+        const current = seasonalRows.find((row) => row.year === latestPartialYear);
+        if (!current || !current.lastDate || !selectedSeasonalYears.has(current.year)) {
+          return "";
+        }
+        const endLabel = dayMonth.format(new Date(`${current.lastDate}T12:00:00Z`));
+        const endKey = current.lastDate.slice(5);
+        const cumulative = (row) => row.points
+          .filter((point) => (point.date || "").slice(5) <= endKey)
+          .reduce((sum, point) => sum + (point.trips || 0), 0);
+        const currentTotal = cumulative(current);
+        let note = ` ${current.year} : données ouvertes jusqu'au ${endLabel}, ${formatCompact(currentTotal)} trajets`;
+        const previous = seasonalRows.find((row) => row.year === current.year - 1 && !row.partial);
+        const previousTotal = previous ? cumulative(previous) : 0;
+        if (previousTotal) {
+          const change = ((currentTotal - previousTotal) / previousTotal) * 100;
+          note += ` (${change >= 0 ? "+" : ""}${fixedOneDecimal.format(change)} % par rapport au ${endLabel} ${previous.year})`;
+        }
+        return `${note}.`;
       }
 
       seasonalRows.forEach((row, index) => {
@@ -888,11 +920,12 @@
       svg: $("#seasonalRollingChart"),
       caption: $("#seasonalChartCaption"),
       sourceRows: data.seasonalRolling,
-      chartTitle: "Chaque saison BIXI bat la précédente — moyenne mobile sur 15 jours",
+      chartTitle: "Chaque saison BIXI a battu la précédente jusqu'en 2025, 2026 fait jeu égal — moyenne mobile sur 15 jours",
       chartDesc: "Moyenne mobile de 15 jours des trajets BIXI.",
       captionLabel: "Moyenne glissante 15 jours",
       emptyLabel: "Coche au moins une année",
       endLabelMode: "latest-partial",
+      showPartialYearNote: true,
     });
 
     initRollingAverageChart({
